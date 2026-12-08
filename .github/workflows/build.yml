@@ -1,0 +1,85 @@
+name: Build PC, Android APK, and Web
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-build
+  cancel-in-progress: false
+
+jobs:
+  build-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build web bundle
+        run: |
+          npm ci
+          npm run sync:android
+
+      - name: Build Android beta APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Package PC and Android artifacts
+        run: |
+          mkdir -p dist/pc-bundle
+          cp index.html manifest.webmanifest icon-192.png icon-512.png play.bat play.sh README.md dist/pc-bundle/
+          cp -r vendor dist/pc-bundle/
+          (cd dist/pc-bundle && zip -r ../Qinghe-1986-pc.zip .)
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Qinghe-1986-android-beta.apk
+
+      - name: Upload web bundle for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: qinghe-1986-builds
+          path: |
+            dist/Qinghe-1986-android-beta.apk
+            dist/Qinghe-1986-pc.zip
+
+      - name: Publish beta release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view beta-latest >/dev/null 2>&1; then
+            gh release upload beta-latest dist/Qinghe-1986-android-beta.apk dist/Qinghe-1986-pc.zip --clobber
+          else
+            gh release create beta-latest dist/Qinghe-1986-android-beta.apk dist/Qinghe-1986-pc.zip --title "Beta Builds (PC & Android)" --notes "Latest automatic PC portable zip and Android beta APK."
+          fi
+
+  deploy-pages:
+    needs: build-packages
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

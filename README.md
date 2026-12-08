@@ -1,0 +1,52 @@
+# The Scent of 1986
+
+In the summer of 1986, Qinghe Village gets its first colour television, and jasmine blooms along the school wall. You play as Max, a quiet boy who sits behind Rine in Class 2. Ten days before she leaves for the city, he tries to make her a perfume that smells like home, and to say what he has kept to himself all year.
+
+You spend those ten days walking around the village and the nearby town, talking to neighbours, running errands, picking flowers and leaves, and bottling scents at your desk before the Harvest Festival. There is also a second summer in 1987 that picks up from the ending you reached.
+
+## Play in your browser
+
+Open the live page on desktop or mobile (no download or install needed):
+
+<https://azzyth.github.io/qinghe-1986/>
+
+On a phone, you can use your browser's "Add to Home screen" option to keep it on your home screen like a standalone app.
+
+## Play on PC
+
+1. Download `Qinghe-1986-pc.zip` from the [latest beta release](https://github.com/azzyth/qinghe-1986/releases/tag/beta-latest), or clone this repository.
+2. Extract the folder and double-click `play.bat` on Windows, or run `./play.sh` on Mac or Linux.
+
+The game uses local ES modules (`./vendor/three.module.js`), so it needs that small local server instead of opening `index.html` straight from `file://`. It works offline once downloaded.
+
+## Install on Android
+
+1. Download `Qinghe-1986-android-beta.apk` from the [latest beta release](https://github.com/azzyth/qinghe-1986/releases/tag/beta-latest) onto your phone.
+2. Open the file and allow installing from unknown sources if Android asks.
+
+If you want to compile the APK yourself with Node.js 20+, JDK 21, and the Android SDK installed:
+
+```powershell
+npm install
+npm run sync:android
+cd android
+.\gradlew assembleDebug
+```
+
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. You can also play over local Wi-Fi from a PC without building an APK by running `python -m http.server 8080 --bind 0.0.0.0` in the folder and opening `http://<your-PC-IP>:8080` on your phone.
+
+## Controls
+
+| Action | Keyboard | Touch (mobile) |
+|---|---|---|
+| Walk and steer | WASD or arrow keys | Virtual D-pad |
+| Talk, pick, sit, or act | E, Enter, or Space | ACT button (or tap choices) |
+| Pick dialog or perfume items | 1 to 9, W/S, or mouse | Tap choice or item |
+| Fast-forward dialog text | Hold E or Space | Press and hold dialog box |
+| Mute or unmute sound | M | Music button at top right |
+| Sound settings and volume sliders | Gear button | Gear button at top right |
+| Switch desktop and mobile UI | Mode button | Mode button at top right |
+
+## Saves and beta backups
+
+Your progress autosaves to local storage after every conversation, pickup, and doorway. Before uninstalling or replacing an older Android beta APK, tap EXPORT SAVE on the title screen to save `qinghe-1986-save.json` (and copy it to your clipboard), then use IMPORT SAVE on the new build.

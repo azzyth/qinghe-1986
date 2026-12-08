@@ -1,0 +1,16 @@
+{
+  "appId": "com.qinghe1986.app",
+  "appName": "The Scent of 1986",
+  "webDir": "www",
+  "backgroundColor": "#18100a",
+  "android": {
+    "backgroundColor": "#18100a"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#18100a"
+    }
+  }
+}

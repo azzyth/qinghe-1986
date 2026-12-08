@@ -1,0 +1,21 @@
+{
+  "name": "qinghe-1986",
+  "version": "1.0.0",
+  "description": "The Scent of 1986 — narrative pixel-art RPG",
+  "private": true,
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "sync:android": "node scripts/build-web.mjs && npx cap sync android",
+    "open:android": "npx cap open android"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/status-bar": "^9.0.2",
+    "three": "^0.170.0"
+  }
+}
