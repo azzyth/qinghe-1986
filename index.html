@@ -55,6 +55,7 @@ body.indoor #topBar{top:calc(10px + var(--sat))}
 .set-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}
 #title,#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(16,12,8,.74);padding:calc(20px + var(--sat)) calc(20px + var(--sar)) calc(20px + var(--sab)) calc(20px + var(--sal));box-sizing:border-box;z-index:25;overflow-y:auto}
 #title h1,#end h1{font-size:44px;margin:0 0 6px;letter-spacing:4px;color:#ffd27a}
+#verTag{font-size:12px;letter-spacing:2px;color:#e8607a;margin:0 0 4px}
 #title p,#end p{max-width:640px;line-height:1.65;margin:7px 0}
 #end{display:none;background:rgba(16,12,8,.62);cursor:pointer}
 #end p{text-shadow:0 1px 3px #000}
@@ -133,6 +134,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="flash"></div>
 <div id="title">
   <h1>THE SCENT OF 1986</h1>
+  <div id="verTag">BETA v0.5.0</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -177,6 +179,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <script type="module">
 import * as THREE from 'three';
 
+const VERSION = '0.5.0';
 const $ = id => document.getElementById(id);
 const T = 32, VIEW = 9 * T;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
@@ -2709,7 +2712,7 @@ go('home', 3.5, 4.6);
 sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && d.picks && d.picks.length === picks.length ? d : null; } catch { return null; } })();
 $('titleBtns').style.display = 'flex';
 applyAudioPrefs(); setUIMode(uiMode, true); initCapacitor();
-if (new URLSearchParams(location.search).has('debug')) window.G = { S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
 requestAnimationFrame(frame);
 </script>
 </body>
