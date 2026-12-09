@@ -53,12 +53,17 @@ body.indoor #topBar{top:calc(10px + var(--sat))}
 .dry-row{font-size:13px;line-height:1.45;padding:4px 0;border-bottom:1px solid rgba(246,237,214,.12)}
 .dry-sub{font-size:12px;opacity:.78;margin-top:2px}
 #flash{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity .26s ease}
-#settings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 24px - var(--sal) - var(--sar)));padding:16px 20px;display:none;z-index:28;box-sizing:border-box}
-#settings h2{margin:0 0 12px;font-size:17px;color:#ffd27a;letter-spacing:1.5px}
-.set-row{margin:10px 0}
+#settings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px - var(--sal) - var(--sar)));max-height:82vh;overflow-y:auto;padding:16px 20px;display:none;z-index:28;box-sizing:border-box}
+#settings h2{margin:0 0 10px;font-size:17px;color:#ffd27a;letter-spacing:1.5px}
+.set-sec{margin:12px 0 6px;font-size:11px;letter-spacing:1.4px;color:#ffd27a;opacity:.88;border-top:1px solid rgba(246,237,214,.16);padding-top:8px}
+.set-row{margin:8px 0}
 .set-lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
 .set-row input[type=range]{width:100%;accent-color:#ffd27a;cursor:pointer;height:22px}
+.set-grid{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .set-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}
+#saveStatus{font-size:12px;opacity:.82;margin:4px 0 6px}
+#saveBox{display:none;margin-top:8px}
+#saveText{width:100%;height:72px;box-sizing:border-box;background:rgba(0,0,0,.45);color:#f6edd6;border:1px solid rgba(246,237,214,.4);font:11px/1.35 "Courier New",monospace;padding:6px;resize:vertical;user-select:text;-webkit-user-select:text}
 #title,#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(16,12,8,.74);padding:calc(20px + var(--sat)) calc(20px + var(--sar)) calc(20px + var(--sab)) calc(20px + var(--sal));box-sizing:border-box;z-index:25;overflow-y:auto}
 #title h1,#end h1{font-size:44px;margin:0 0 6px;letter-spacing:4px;color:#ffd27a}
 #verTag{font-size:12px;letter-spacing:2px;color:#e8607a;margin:0 0 4px}
@@ -120,10 +125,6 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="topBar">
   <button id="btnRun" class="btn mini-btn" type="button">WALK</button>
   <button id="btnDiary" class="btn mini-btn" type="button">DIARY</button>
-  <button id="btnHud" class="btn mini-btn on" type="button">HUD</button>
-  <button id="btnMusic" class="btn mini-btn" type="button">♫ ON</button>
-  <button id="btnSettings" class="btn mini-btn" type="button" aria-label="Sound settings">⚙</button>
-  <button id="btnMode" class="btn mini-btn" type="button">MOBILE</button>
 </div>
 <div id="toast" class="panel"></div>
 <div id="prompt" class="panel"></div>
@@ -143,7 +144,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="flash"></div>
 <div id="title">
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v0.8.0</div>
+  <div id="verTag">BETA v0.8.1</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -158,16 +159,17 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
     <button id="btnStart" class="btn on" type="button">BEGIN</button>
     <button id="btnNew" class="btn" type="button" style="display:none">NEW GAME</button>
     <button id="btnTitleMusic" class="btn" type="button">♫ ON</button>
-    <button id="btnTitleSettings" class="btn" type="button">⚙ SOUND</button>
+    <button id="btnTitleSettings" class="btn" type="button">⚙ SETTINGS</button>
   </div>
   <div id="saveTools">
-    <button id="btnExportSave" class="btn mini-btn" type="button" style="display:none">EXPORT SAVE</button>
-    <button id="btnImportSave" class="btn mini-btn" type="button">IMPORT SAVE</button>
+    <button id="btnTitleExport" class="btn mini-btn" type="button" style="display:none">EXPORT SAVE</button>
+    <button id="btnTitleImport" class="btn mini-btn" type="button">IMPORT SAVE</button>
     <input id="saveFile" type="file" accept=".json,application/json" style="display:none">
   </div>
 </div>
-<div id="settings" class="panel" role="dialog" aria-label="Sound settings">
-  <h2>SOUND &amp; MUSIC</h2>
+<div id="settings" class="panel" role="dialog" aria-label="Settings">
+  <h2>SETTINGS</h2>
+  <div class="set-sec">AUDIO &amp; MUSIC</div>
   <div class="set-row">
     <div class="set-lbl"><span>Music Volume</span><span id="volMusicVal">60%</span></div>
     <input id="volMusic" type="range" min="0" max="100" step="1" value="60">
@@ -176,9 +178,32 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
     <div class="set-lbl"><span>Voices &amp; SFX</span><span id="volSfxVal">75%</span></div>
     <input id="volSfx" type="range" min="0" max="100" step="1" value="75">
   </div>
-  <div class="set-btns">
+  <div class="set-grid">
     <button id="btnSetMute" class="btn mini-btn" type="button">♫ ON</button>
     <button id="btnSetReset" class="btn mini-btn" type="button">DEFAULT</button>
+  </div>
+  <div class="set-sec">DISPLAY &amp; CONTROLS</div>
+  <div class="set-grid">
+    <button id="btnHud" class="btn mini-btn on" type="button">HUD: ON</button>
+    <button id="btnMode" class="btn mini-btn" type="button">MODE: DESKTOP</button>
+  </div>
+  <div class="set-sec">SAVE &amp; BACKUP</div>
+  <div id="saveStatus">No save data yet.</div>
+  <div class="set-grid">
+    <button id="btnManualSave" class="btn mini-btn on" type="button" style="display:none">SAVE NOW</button>
+    <button id="btnExportSave" class="btn mini-btn" type="button">EXPORT SAVE</button>
+    <button id="btnImportSave" class="btn mini-btn" type="button">IMPORT FILE</button>
+    <button id="btnPasteSave" class="btn mini-btn" type="button">PASTE CODE</button>
+  </div>
+  <div id="saveBox">
+    <textarea id="saveText" placeholder="Paste your exported save JSON here..."></textarea>
+    <div class="set-grid">
+      <button id="btnCopySaveText" class="btn mini-btn" type="button">COPY</button>
+      <button id="btnLoadSaveText" class="btn mini-btn on" type="button">LOAD CODE</button>
+      <button id="btnCloseSaveBox" class="btn mini-btn" type="button">HIDE</button>
+    </div>
+  </div>
+  <div class="set-btns">
     <button id="btnSetClose" class="btn mini-btn on" type="button">DONE</button>
   </div>
 </div>
@@ -186,6 +211,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
   <h2 id="diaryTitle">SCENT DIARY</h2>
   <div id="diaryBody"></div>
   <div class="set-btns">
+    <button id="btnSettings" class="btn mini-btn" type="button">⚙ SETTINGS</button>
     <button id="btnDiaryClose" class="btn mini-btn on" type="button">DONE</button>
   </div>
 </div>
@@ -195,7 +221,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <script type="module">
 import * as THREE from 'three';
 
-const VERSION = '0.8.0';
+const VERSION = '0.8.1';
 const $ = id => document.getElementById(id);
 const T = 32, VIEW = 9 * T;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
@@ -901,7 +927,7 @@ const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, att: 0, voice: 0, money: 
   date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false }, letter: false, photo: false, catFed: false, sniffDay: 0, memories: [], bond: 0, ending: '' };
 const has = f => !!S.flags[f];
 const flag = f => { S.flags[f] = true; };
-const addAtt = n => { S.att = Math.max(0, Math.min(100, S.att + n)); };
+const addAtt = n => { const delta = n > 0 ? Math.max(1, Math.round(n * 0.45)) : n; S.att = Math.max(0, Math.min(100, S.att + delta)); };
 const addVoice = n => { S.voice += n; };
 const isRain = () => S.ch === 1 && (S.day === 5 || S.day === 14);
 const isSchoolDay = () => S.ch === 1 && [1, 2, 3, 6, 7, 10, 11, 12, 16, 17, 18].includes(S.day);
@@ -922,13 +948,28 @@ function clue(k, line, onDone) {
 const SAVE = 'qinghe-1986';
 let booted = false, sv = null, confirmNew = false;
 const wipe = () => { try { localStorage.removeItem(SAVE); } catch {} };
-const save = () => { if (booted) try { localStorage.setItem(SAVE, JSON.stringify({ S: { ...S, known: [...S.known], given: [...S.given], clues: [...S.clues], shared: [...S.shared] }, map: cur.id, x: max.x, y: max.y, picks: picks.map(p => p.alive), hinted: [...hinted] })); } catch {} };
+const save = manual => {
+  if (!booted && !manual) return;
+  try {
+    const payload = { ver: VERSION, S: { ...S, known: [...S.known], given: [...S.given], clues: [...S.clues], shared: [...S.shared] }, map: cur.id, x: max.x, y: max.y, picks: picks.map(p => p.alive), hinted: [...hinted] };
+    localStorage.setItem(SAVE, JSON.stringify(payload));
+    sv = payload;
+    if (manual) { syncSaveStatus(); sfx('confirm'); toast('Progress saved!', 2.5); }
+  } catch {}
+};
 const when = d => `Day ${d.S.day} of ${DAYS[d.S.ch]} · ${String(d.S.min / 60 | 0).padStart(2, '0')}:${String(d.S.min % 60 | 0).padStart(2, '0')} · ${MAPS[d.map].name}`;
 function restore(d) {
   lastMoney = null;
-  Object.assign(S, d.S, { known: new Set(d.S.known || []), given: new Set(d.S.given || []), clues: new Set(d.S.clues || []), shared: new Set(d.S.shared || []), flags: d.S.flags || {}, voice: d.S.voice || 0, mode: 'play' });
-  picks.forEach((p, i) => { p.alive = d.picks[i]; p.m.visible = p.alive && !isRain(); });
-  hinted.clear(); d.hinted.forEach(k => hinted.add(k));
+  const src = d.S || {};
+  const dp = Array.isArray(d.picks) ? d.picks : [];
+  Object.assign(S, src, {
+    known: new Set(src.known || []), given: new Set(src.given || []), clues: new Set(src.clues || []), shared: new Set(src.shared || []),
+    flags: src.flags || {}, voice: src.voice || 0, memories: src.memories || [], bond: src.bond || 0,
+    date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false, ...(src.date || {}) },
+    mode: 'play'
+  });
+  picks.forEach((p, i) => { p.alive = i < dp.length ? !!dp[i] : true; p.m.visible = p.alive && !isRain(); });
+  hinted.clear(); (d.hinted || []).forEach(k => hinted.add(k));
   lanterns.forEach(l => l.visible = S.festival);
   S.done ? startCh2() : go(d.map, d.x, d.y);   // a save made at a chapter 1 ending continues into chapter 2
 }
@@ -1704,7 +1745,7 @@ const rinePlace = () => {
   return m === 'school' ? 'school' : m === 'lin' ? 'home' : x > 49 ? 'hill' : y > 38 ? 'bus' : x < 25 ? 'square' : (S.ch === 2 || x < 36) ? 'bridge' : 'field';
 };
 function maybeAskDate(ls) {
-  if (!S.date.done && !S.date.ask && S.att >= 20 && S.day >= 4 && S.day <= 8) {
+  if (!S.date.done && !S.date.ask && S.att >= 15 && S.day >= 4 && S.day <= 8) {
     ls.push(['Rine', 'You\'re looking at me like you want to say something.'], ['Max', '(Ask her to go to town on Day 9?)', ['"There\'s a bus to town. Do you... want to go with me? Day 9, after school."', '"Nothing. Never mind."']]);
     return true;
   }
@@ -1732,14 +1773,14 @@ function talkRine() {
   if (S.day === 18 && place === 'shrine' && !has('shrine18Done')) return sceneShrine18();
   if (S.day === 3 && inClass() && !has('examDone')) return sceneExam3();
   if (S.day === 2 && inClass() && !has('study2Done')) return sceneStudy2();
-  if (place === 'hill' && S.day >= 3 && S.att >= 30 && !S.known.has('osmanthus')) {
+  if (place === 'hill' && S.day >= 3 && S.att >= 22 && !S.known.has('osmanthus')) {
     S.known.add('osmanthus'); S.shared.add('osmanthus'); S.clues.add('osmanthus'); addAtt(6); S.talked.rine = S.day;
     return say([['Rine', 'This tree is older than the village. Grandma Su says it was here when her mother was a girl.'],
       ['Rine', 'Every year, late in the summer, it blooms. Tiny gold flowers. The whole hill smells like... like something I can\'t put in words.'],
       ['Rine', 'If I could put one smell in a bottle, it would be this one. Osmanthus. So I would never forget this hill.'],
       ['Max', '(You say nothing. But something in your chest writes it down.)']], () => {
       hint('bottle', 'You know all three heart notes. Mix them at your desk or keep collecting all 9 scents.');
-      if (S.day >= 4 && S.day <= 8 && !S.date.done && !S.date.ask && S.att >= 20) talkRine();
+      if (S.day >= 4 && S.day <= 8 && !S.date.done && !S.date.ask && S.att >= 15) talkRine();
     });
   }
   if (S.bottle) return giveBottle();
@@ -1801,10 +1842,10 @@ function talkRine() {
   if (S.att >= 10 && first && place === 'hill') ls.push(['Rine', 'Oh. You again. Good.']);
   ls.push(['Rine', (RINE_LINES[place] || RINE_LINES.hill)[(S.att + S.day) % 3]]);
   const asked = maybeAskDate(ls);
-  if (!asked && S.day >= 4 && S.day <= 8 && S.att < 20 && !S.date.done) {
+  if (!asked && S.day >= 4 && S.day <= 8 && S.att < 15 && !S.date.done) {
     ls.push(['Rine', 'You\'re looking at me like you want to say something.'], ['Rine', '...Ask me when you mean it.']);
   }
-  say(ls, i => { if (asked && i === 0) return askOut(); if (S.att < 30) hint('hill', 'Rine goes to the hill every evening. She only opens up to people she notices.'); });
+  say(ls, i => { if (asked && i === 0) return askOut(); if (S.att < 22) hint('hill', 'Rine goes to the hill every evening. She only opens up to people she notices.'); });
 }
 function scenePine8() {
   flag('pine8Done'); S.talked.rine = S.day; addAtt(4); S.clues.add('pine');
@@ -2015,11 +2056,11 @@ function sceneSquare8() {
   ], i => {
     if (i === 0) {
       addVoice(3);
-      if (S.att >= 30) { addAtt(8); flag('claimed'); say([['Kang', 'She is? She didn\'t say so.'], ['Rine', '...I didn\'t. But I am.']]); }
+      if (S.att >= 25) { addAtt(8); flag('claimed'); say([['Kang', 'She is? She didn\'t say so.'], ['Rine', '...I didn\'t. But I am.']]); }
       else { addAtt(-3); flag('rejectedPublic'); say([['Rine', 'Max... don\'t.'], ['Kang', '(quietly) Sorry, tofu boy.'], ['Rine', 'I\'m going with Kang. You can watch, like you watch everything.']]); }
     } else if (i === 1) {
       addVoice(2);
-      if (S.att >= 50) { addAtt(3); flag('claimed'); say([['Rine', 'Thank you. ...I\'ll go with Max.']]); }
+      if (S.att >= 38) { addAtt(3); flag('claimed'); say([['Rine', 'Thank you. ...I\'ll go with Max.']]); }
       else { addAtt(-2); flag('kangDate'); say([['Rine', 'Thank you. ...I\'ll go with Kang. You can watch, like you watch everything.']]); }
     } else if (i === 2) {
       addAtt(-5); flag('walkedAway');
@@ -2041,7 +2082,7 @@ function sceneRiver8() {
     else if (i === 1) { addVoice(1); addAtt(2); say([['Rine', 'I know that too. It\'s not the same as talking.']]); }
     else if (i === 2) {
       addVoice(3);
-      if (S.att >= 40) { addAtt(6); say([['Rine', '(She looks at the water for a long time.)'], ['Rine', 'Then say that at the festival. In front of the tree. Not to the river.']]); }
+      if (S.att >= 32) { addAtt(6); say([['Rine', '(She looks at the water for a long time.)'], ['Rine', 'Then say that at the festival. In front of the tree. Not to the river.']]); }
       else { addAtt(-2); say([['Rine', 'You don\'t get to say that now. You get to say it on Day 20, or not at all.']]); }
     } else {
       addAtt(-3); flag('rineCold');
@@ -2131,8 +2172,8 @@ function talkLing() {
     return say([['Ling', 'The hill. After the lanterns are lit. Bring the bottle. Bring your mouth.'], ['Ling', 'And Max. If it goes badly, I will still talk to you. Somebody has to.']]);
   }
   if (S.day >= 3 && !S.known.has('rose')) return say([['Ling', 'Psst. Ask Grandma Su at the market about Rine\'s mother. There\'s a story there.']]);
-  if (S.day >= 3 && !S.known.has('osmanthus') && S.att >= 30) return say([['Ling', 'She\'s at the hill every evening, you know. Under that big tree. Just standing there. Go talk to her.']]);
-  if (!S.date.done && !S.date.ask && S.att >= 20 && S.day >= 4 && S.day <= 8) return say([['Ling', 'You\'re at twenty. That\'s the number where a girl says yes if you ask her to do something. Wait—go ask her before Day 9.']]);
+  if (S.day >= 3 && !S.known.has('osmanthus') && S.att >= 22) return say([['Ling', 'She\'s at the hill every evening, you know. Under that big tree. Just standing there. Go talk to her.']]);
+  if (!S.date.done && !S.date.ask && S.att >= 15 && S.day >= 4 && S.day <= 8) return say([['Ling', 'You\'re almost there. Keep talking to her—that\'s the warmth where a girl says yes if you ask her out before Day 9.']]);
   say([['Ling', LING_LINES[(S.day + S.att) % LING_LINES.length]]]);
 }
 function talkSu() {
@@ -2393,7 +2434,7 @@ function fireflies() {
 }
 function endDate() {
   S.date.evening = false; S.date.done = true;
-  if (S.date.spark >= 3) { S.known.add('osmanthus'); S.att = Math.min(100, S.att + 10); toast('A perfect day. You know all three scents now.', 6); }
+  if (S.date.spark >= 3) { S.known.add('osmanthus'); addAtt(10); toast('A perfect day. You know all three scents now.', 6); }
   else toast(`The date is over. ${S.date.spark} of 5 sparks.`, 6);
 }
 
@@ -2866,15 +2907,23 @@ function clearVKeys() {
 }
 function syncMusicUI() {
   const txt = muted ? '♫ OFF' : '♫ ON';
-  $('btnMusic').textContent = txt; $('btnTitleMusic').textContent = txt;
+  $('btnTitleMusic').textContent = txt;
+  $('btnTitleMusic').classList.toggle('on', !muted);
   if ($('btnSetMute')) { $('btnSetMute').textContent = txt; $('btnSetMute').classList.toggle('on', !muted); }
-  $('btnMusic').classList.toggle('on', !muted); $('btnTitleMusic').classList.toggle('on', !muted);
+}
+function syncSaveStatus() {
+  const el = $('saveStatus');
+  if (el) el.textContent = sv ? `Saved: ${when(sv)}` : 'No save data yet.';
+  if ($('btnManualSave')) $('btnManualSave').style.display = S.mode === 'title' ? 'none' : 'inline-block';
 }
 function openSettings(open) {
   settingsOpen = !!open;
   if (settingsOpen && diaryOpen) openDiary(false);
   $('settings').style.display = settingsOpen ? 'block' : 'none';
-  if (settingsOpen) { clearVKeys(); applyAudioPrefs(); }
+  if (settingsOpen) {
+    clearVKeys(); applyAudioPrefs(); applyHudPref(); syncTouchUI(); syncSaveStatus();
+    if ($('saveBox')) $('saveBox').style.display = 'none';
+  }
 }
 const HUD_KEY = 'qinghe-1986-hud';
 let hudMin = (() => { try { return localStorage.getItem(HUD_KEY) === '1'; } catch { return false; } })();
@@ -2895,7 +2944,7 @@ function toggleRunMode(silent) {
 function applyHudPref() {
   $('hud').classList.toggle('hud-min', hudMin);
   $('inv').classList.toggle('hud-min', hudMin);
-  $('btnHud').textContent = hudMin ? 'HUD OFF' : 'HUD';
+  $('btnHud').textContent = hudMin ? 'HUD: OFF' : 'HUD: ON';
   $('btnHud').classList.toggle('on', !hudMin);
   try { localStorage.setItem(HUD_KEY, hudMin ? '1' : '0'); } catch {}
 }
@@ -2955,7 +3004,7 @@ function syncTitleUI() {
     ? (uiMode === 'mobile' ? `Tap Continue or press E: ${when(sv)}` : `E — continue: ${when(sv)}   ·   N — new game`)
     : (uiMode === 'mobile' ? 'Tap Begin or press E to start' : 'Press E to begin');
   $('saveTools').style.display = 'flex';
-  $('btnExportSave').style.display = sv ? 'inline-block' : 'none';
+  $('btnTitleExport').style.display = sv ? 'inline-block' : 'none';
 }
 let lastSyncKey = '';
 function syncTouchUI() {
@@ -2963,11 +3012,11 @@ function syncTouchUI() {
   const mgKind = S.mode === 'game' && mg ? (mg.kind || '') : '';
   const mgTouch = S.mode === 'game' && mg ? (mg.touch || '') : '';
   const key = `${on}|${S.mode}|${indoor}|${mgKind}`;
+  $('btnMode').textContent = on ? 'MODE: MOBILE' : 'MODE: DESKTOP';
+  $('btnMode').classList.toggle('on', on);
   if (key === lastSyncKey) return;
   lastSyncKey = key;
   $('topBar').style.display = S.mode === 'title' ? 'none' : 'flex';
-  $('btnMode').textContent = on ? 'MOBILE' : 'DESKTOP';
-  $('btnMode').classList.toggle('on', on);
   document.body.classList.toggle('indoor', indoor);
   if (!on) { $('touchUI').style.display = 'none'; clearVKeys(); return; }
   const showDpad = S.mode === 'play' || mgTouch === 'dpad' || mgTouch === 'both';
@@ -2985,8 +3034,8 @@ function setUIMode(m, silent) {
   $('btnDesktop').classList.toggle('on', uiMode === 'desktop');
   $('btnMobile').classList.toggle('on', uiMode === 'mobile');
   $('ctrlHint').innerHTML = uiMode === 'mobile'
-    ? 'D-pad — move &nbsp;·&nbsp; WALK/RUN — pace &nbsp;·&nbsp; ACT — talk, pick, mix &nbsp;·&nbsp; DIARY / HUD / SOUND at top right'
-    : 'WASD / arrows — move &nbsp;·&nbsp; Shift / R — run &nbsp;·&nbsp; E — talk, pick, mix &nbsp;·&nbsp; J — diary &nbsp;·&nbsp; H — hide HUD &nbsp;·&nbsp; M — mute';
+    ? 'D-pad — move &nbsp;·&nbsp; WALK/RUN — pace &nbsp;·&nbsp; ACT — talk, pick, mix &nbsp;·&nbsp; DIARY &amp; SETTINGS at top right'
+    : 'WASD / arrows — move &nbsp;·&nbsp; Shift / R — run &nbsp;·&nbsp; E — talk, pick, mix &nbsp;·&nbsp; J — diary &nbsp;·&nbsp; Esc — settings &nbsp;·&nbsp; H — HUD &nbsp;·&nbsp; M — mute';
   if (S.mode === 'dialog') { $('next').textContent = uiMode === 'mobile' ? 'TAP ▸' : 'E ▸'; if (opts && typed >= full.length) drawOpts(); }
   if (S.mode === 'craft') drawCraft();
   syncTitleUI(); syncTouchUI(); resize();
@@ -3000,6 +3049,7 @@ function press(k) {
     if (k === 'j') { openDiary(true); sfx('select'); return; }
     if (k === 'h') { toggleHud(); sfx('select'); return; }
     if (k === 'r' && S.mode === 'play') { toggleRunMode(); sfx('select'); return; }
+    if (k === 'escape' && S.mode === 'play') { openSettings(true); sfx('select'); return; }
   }
   if (S.mode === 'title') {
     if (sv && k === 'n') { if (!confirmNew) { confirmNew = true; syncTitleUI(); return; } sv = null; confirmNew = false; wipe(); syncTitleUI(); return; }
@@ -3037,8 +3087,7 @@ $('btnMobile').addEventListener('click', () => { audio(); setUIMode('mobile', tr
 $('btnStart').addEventListener('click', () => { audio(); press('e'); });
 $('btnNew').addEventListener('click', () => { audio(); press('n'); });
 $('btnTitleMusic').addEventListener('click', () => { audio(); press('m'); });
-$('btnMusic').addEventListener('click', () => { audio(); press('m'); });
-$('btnSettings').addEventListener('click', () => { audio(); openSettings(!settingsOpen); });
+$('btnSettings').addEventListener('click', () => { audio(); openSettings(true); sfx('select'); });
 $('btnDiary').addEventListener('click', () => { audio(); openDiary(!diaryOpen); sfx('select'); });
 $('btnDiaryClose').addEventListener('click', () => { audio(); openDiary(false); });
 $('btnHud').addEventListener('click', () => { audio(); toggleHud(); sfx('select'); });
@@ -3050,6 +3099,7 @@ $('btnSetReset').addEventListener('click', () => { audio(); volMusic = 60; volSf
 $('volMusic').addEventListener('input', e => { audio(); volMusic = clampVol(e.target.value, 60); if (muted && volMusic > 0) muted = false; applyAudioPrefs(); });
 $('volSfx').addEventListener('input', e => { audio(); volSfx = clampVol(e.target.value, 75); applyAudioPrefs(); });
 $('btnMode').addEventListener('click', () => { audio(); setUIMode(uiMode === 'mobile' ? 'desktop' : 'mobile'); });
+$('btnManualSave').addEventListener('click', () => { audio(); save(true); });
 $('end').addEventListener('click', () => { audio(); if (S.mode === 'end') press('e'); });
 $('dialog').addEventListener('pointerdown', e => { if (e.target.closest('.opt-btn')) return; holdDownAt = performance.now(); holdingDialog = true; });
 addEventListener('pointerup', () => { holdingDialog = false; });
@@ -3083,6 +3133,7 @@ $('dialog').addEventListener('click', e => {
   mgEl.addEventListener('pointerup', endMg); mgEl.addEventListener('pointercancel', endMg);
 }
 function exportSave() {
+  if (booted && S.mode !== 'title') save();
   const raw = (() => { try { return localStorage.getItem(SAVE); } catch { return null; } })();
   if (!raw) return toast('No save data yet.');
   const name = 'qinghe-1986-save.json';
@@ -3093,19 +3144,47 @@ function exportSave() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   } catch {}
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(raw).catch(() => {});
-  toast('Save exported as ' + name, 3);
+  if ($('saveBox') && $('saveText')) {
+    $('saveText').value = raw;
+    $('saveBox').style.display = 'block';
+  }
+  toast('Save exported! Copy code or save file.', 3.5);
 }
 function importSaveText(raw) {
   try {
-    const d = JSON.parse(raw);
-    if (!d || !d.S || !d.S.ch || !MAPS[d.map] || !Array.isArray(d.picks) || d.picks.length !== picks.length) return toast('Invalid save file.');
+    const d = JSON.parse(String(raw || '').trim());
+    if (!d || !d.S || !d.S.ch || !MAPS[d.map] || !Array.isArray(d.picks)) return toast('Invalid save data.');
     localStorage.setItem(SAVE, JSON.stringify(d));
-    sv = d; confirmNew = false; syncTitleUI();
-    toast('Save imported! Tap Continue.', 4);
-  } catch { toast('Could not read save file.'); }
+    sv = d; confirmNew = false; syncTitleUI(); syncSaveStatus();
+    if (booted && S.mode !== 'title') {
+      restore(d); syncTouchUI(); openSettings(false);
+      toast('Save loaded!', 3);
+    } else {
+      if (settingsOpen) openSettings(false);
+      toast('Save imported! Tap Continue.', 4);
+    }
+  } catch { toast('Could not read save data.'); }
 }
 $('btnExportSave').addEventListener('click', () => { audio(); exportSave(); });
 $('btnImportSave').addEventListener('click', () => { audio(); $('saveFile').click(); });
+$('btnTitleExport').addEventListener('click', () => { audio(); exportSave(); });
+$('btnTitleImport').addEventListener('click', () => { audio(); $('saveFile').click(); });
+$('btnPasteSave').addEventListener('click', () => {
+  audio();
+  $('saveBox').style.display = 'block';
+  $('saveText').value = '';
+  $('saveText').focus();
+});
+$('btnCopySaveText').addEventListener('click', () => {
+  audio();
+  const txt = $('saveText').value.trim();
+  if (!txt) return;
+  $('saveText').select();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+  toast('Save code copied!', 2.5);
+});
+$('btnLoadSaveText').addEventListener('click', () => { audio(); importSaveText($('saveText').value); });
+$('btnCloseSaveBox').addEventListener('click', () => { audio(); $('saveBox').style.display = 'none'; });
 $('saveFile').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -3419,10 +3498,10 @@ console.assert(bottleName(['jasmine', 'rose', 'osmanthus']) === 'Qinghe, 1986' &
 
 cur = MAPS.village; const max = people.find(p => p.name === 'Max'), rine = people.find(p => p.name === 'Rine');
 go('home', 3.5, 4.6);
-sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && d.picks && d.picks.length === picks.length ? d : null; } catch { return null; } })();
+sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && Array.isArray(d.picks) ? d : null; } catch { return null; } })();
 $('titleBtns').style.display = 'flex';
 applyAudioPrefs(); applyHudPref(); applyRunPref(); setUIMode(uiMode, true); initCapacitor();
-if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, DAYS, ING, CORE_NOTES, NOTES, CLUES, worldAct, signpostTravel, clue, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, DAYS, ING, CORE_NOTES, NOTES, CLUES, worldAct, signpostTravel, clue, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
 requestAnimationFrame(frame);
 </script>
 </body>
