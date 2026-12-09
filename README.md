@@ -1,6 +1,6 @@
 # The Scent of 1986
 
-Current version: Beta v0.5.0
+Current version: Beta v0.6.0
 
 this is for my girlfriend, I love her so much!!. In the summer of 1986, Qinghe Village gets its first colour television, and jasmine blooms along the school wall. You play as Max, a quiet boy who sits behind Rine in Class 2. Ten days before she leaves for the city, he tries to make her a perfume that smells like home, and to say what he has kept to himself all year.
 
@@ -45,6 +45,8 @@ The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 | Talk, pick, sit, or act | E, Enter, or Space | ACT button (or tap choices) |
 | Pick dialog or perfume items | 1 to 9, W/S, or mouse | Tap choice or item |
 | Fast-forward dialog text | Hold E or Space | Press and hold dialog box |
+| Open Scent Diary and goals | J | DIARY button at top right |
+| Minimize or restore HUD | H | HUD button at top right |
 | Mute or unmute sound | M | Music button at top right |
 | Sound settings and volume sliders | Gear button | Gear button at top right |
 | Switch desktop and mobile UI | Mode button | Mode button at top right |
