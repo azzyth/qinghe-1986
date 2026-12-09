@@ -142,7 +142,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="flash"></div>
 <div id="title">
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v0.6.0</div>
+  <div id="verTag">BETA v0.7.0</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -194,11 +194,12 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <script type="module">
 import * as THREE from 'three';
 
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const $ = id => document.getElementById(id);
 const T = 32, VIEW = 9 * T;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
-  ROAD = 11, VOID = 12, WALL = 13, WOOD = 14, CEMENT = 15, CARPET = 16, TILES = 17;
+  ROAD = 11, VOID = 12, WALL = 13, WOOD = 14, CEMENT = 15, CARPET = 16, TILES = 17,
+  TEA = 18, BAMBOO_FLOOR = 19, STONE = 20, LOTUS_WATER = 21, WILDFLOWER = 22;
 const MAPS = {}, people = [], picks = [];
 let cur, seed = 1;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -226,7 +227,8 @@ const sprite = (cv, x, y, opt = {}) => {
 
 // ---------- ground: one painted canvas per map ----------
 const BASE = { [G]: '#6aa84a', [PATH]: '#d6b676', [WATER]: '#3d8ec6', [LAV]: '#7d9f55', [SAND]: '#e0cc96', [PLAZA]: '#c8b89e', [GARDEN]: '#4f8f3f', [FOREST]: '#3d7a3a', [ORCHARD]: '#86b65c', [HILL]: '#86c05a', [BRIDGE]: '#a8733b',
-  [ROAD]: '#8f8a82', [VOID]: '#000', [WALL]: '#e6dcc4', [WOOD]: '#b98a55', [CEMENT]: '#a9a59c', [CARPET]: '#8f2f3a', [TILES]: '#d9d2c0' };
+  [ROAD]: '#8f8a82', [VOID]: '#000', [WALL]: '#e6dcc4', [WOOD]: '#b98a55', [CEMENT]: '#a9a59c', [CARPET]: '#8f2f3a', [TILES]: '#d9d2c0',
+  [TEA]: '#589c46', [BAMBOO_FLOOR]: '#4c7e42', [STONE]: '#9e9788', [LOTUS_WATER]: '#2f8096', [WILDFLOWER]: '#74b252' };
 function drawGround() {
   const { W, H, tile } = cur, cv = mk(W * T, H * T), g = cv.getContext('2d');
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -235,10 +237,35 @@ function drawGround() {
     if (t === VOID) continue;
     if (t === WALL) { P(g, 'rgba(0,0,0,.22)', px, py + T - 4, T, 4); P(g, 'rgba(255,255,255,.35)', px, py, T, 2); continue; }
     for (let i = 0; i < 10; i++) { g.fillStyle = rnd() < .5 ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.07)'; g.fillRect(px + r(30), py + r(30), 2, 2); }
-    if (t === G || t === HILL || t === ORCHARD || t === FOREST || t === GARDEN) { g.fillStyle = 'rgba(0,60,0,.25)'; for (let i = 0; i < 3; i++) g.fillRect(px + r(28), py + r(28), 2, 4); }
+    if (t === G || t === HILL || t === ORCHARD || t === FOREST || t === GARDEN || t === BAMBOO_FLOOR || t === WILDFLOWER) { g.fillStyle = 'rgba(0,60,0,.25)'; for (let i = 0; i < 3; i++) g.fillRect(px + r(28), py + r(28), 2, 4); }
     if (t === PATH || t === SAND || t === ROAD) { g.fillStyle = 'rgba(60,40,20,.25)'; for (let i = 0; i < 3; i++) g.fillRect(px + r(28), py + r(28), 3, 2); }
-    if (t === WATER) { g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 2; i++) g.fillRect(px + 4 + r(14), py + 6 + r(20), 8, 1); }
+    if (t === WATER || t === LOTUS_WATER) {
+      g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 2; i++) g.fillRect(px + 4 + r(14), py + 6 + r(20), 8, 1);
+      if (t === LOTUS_WATER && rnd() < .42) {
+        const lx = px + 6 + r(14), ly = py + 6 + r(14);
+        blob(g, '#2e7a42', lx, ly, 5); blob(g, '#3d9954', lx - 1, ly - 1, 3.5); P(g, '#2f8096', lx + 1, ly, 3, 1);
+        if (rnd() < .35) { P(g, '#f7a6c2', lx - 2, ly - 3, 4, 3); P(g, '#ffe6ee', lx - 1, ly - 4, 2, 2); }
+      }
+    }
     if (t === LAV) for (let row = 4; row < T; row += 10) { g.fillStyle = '#5f8a45'; g.fillRect(px, py + row + 5, T, 2); for (let i = 0; i < 8; i++) { g.fillStyle = rnd() < .5 ? '#8d6fd6' : '#a98be8'; g.fillRect(px + 1 + i * 4, py + row - 2 + r(4), 2, 5); } }
+    if (t === TEA) {
+      for (let row = 3; row < T; row += 10) {
+        P(g, '#356a2c', px, py + row + 4, T, 3); P(g, '#4a8a3a', px, py + row, T, 5);
+        for (let i = 0; i < 6; i++) P(g, '#7ec258', px + 2 + i * 5 + r(2), py + row + r(3), 3, 2);
+      }
+    }
+    if (t === BAMBOO_FLOOR) {
+      for (let i = 0; i < 4; i++) P(g, '#96a85a', px + r(26), py + r(28), 5, 1);
+    }
+    if (t === STONE) {
+      P(g, 'rgba(0,0,0,.18)', px, py + 15, T, 1); P(g, 'rgba(0,0,0,.18)', px, py + 31, T, 1);
+      P(g, 'rgba(0,0,0,.16)', px + (y % 2 ? 16 : 8), py, 1, 16); P(g, 'rgba(0,0,0,.16)', px + (y % 2 ? 8 : 22), py + 16, 1, 16);
+      P(g, 'rgba(255,255,255,.12)', px + 2, py + 2, 12, 2);
+    }
+    if (t === WILDFLOWER) {
+      const cols = ['#fff2a6', '#f7b2c8', '#ffffff', '#b89cf0', '#f5b83d'];
+      for (let i = 0; i < 6; i++) { const fx = px + 2 + r(26), fy = py + 2 + r(26); P(g, '#3b7a35', fx, fy + 2, 2, 2); P(g, cols[r(cols.length)], fx, fy, 2, 2); }
+    }
     if (t === GARDEN && cur.id === 'village') for (let i = 0; i < 5; i++) { const a = 2 + r(24), b = 2 + r(24); P(g, '#2f6b2f', px + a, py + b, 5, 5); P(g, '#d8334a', px + a + 1, py + b + 1, 3, 3); }
     if (t === PLAZA || t === TILES) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(px, py, T, 1); g.fillRect(px, py, 1, T); }
     if (t === WOOD) { g.fillStyle = 'rgba(60,30,0,.25)'; for (let i = 0; i < T; i += 8) g.fillRect(px, py + i, T, 1); g.fillRect(px + r(28), py, 1, T); }
@@ -248,8 +275,14 @@ function drawGround() {
   if (cur.id === 'village') for (let i = 5; i >= 1; i--) { g.fillStyle = 'rgba(255,255,170,.05)'; g.beginPath(); g.ellipse(55.5 * T, 6.5 * T, i * 1.5 * T, i * T, 0, 0, 7); g.fill(); }   // the mound
   return cv;
 }
-const LABELS = { village: [['School', 24, 23], ['Market', 24, 62], ['Home', 12, 98], ['Hill', 150, 15], ['Orchard', 147, 41], ['Lavender', 111, 93], ['Forest', 108, 19], ['Roses', 8, 51], ['Bus', 39, 123]],
-  town: [['Cinema', 36, 15], ['Photo', 67, 27], ['Books', 87, 43], ['Store', 114, 19], ['Bus', 9, 60], ['Park', 48, 84]] };
+const LABELS = {
+  village: [['School', 24, 23], ['Market', 24, 62], ['Home', 12, 98], ['Hill', 150, 15], ['Orchard', 147, 41], ['Lavender', 111, 93], ['Forest', 108, 19], ['Roses', 8, 51], ['Bus', 39, 123], ['South Row', 68, 150], ['Creekside', 196, 68]],
+  town: [['Cinema', 36, 15], ['Photo', 67, 27], ['Books', 87, 43], ['Store', 114, 19], ['Bus', 9, 60], ['Park', 48, 84]],
+  pine_ridge: [['Lookout', 46, 16], ['Pine Trail', 42, 74]],
+  lotus_creek: [['Old Mill', 64, 26], ['Lotus Dock', 76, 66]],
+  tea_fields: [['Tea Terraces', 36, 28], ['Pavilion', 72, 64]],
+  hill_shrine: [['Shrine', 42, 24], ['Overlook', 58, 54]],
+};
 function makeMap(id, W, H, opt, build) {
   cur = MAPS[id] = { id, W, H, tile: new Uint8Array(W * H), solid: new Uint8Array(W * H), portals: {}, targets: [], bld: [], poi: [], glows: [], start: opt.start, group: new THREE.Group(), outdoor: !opt.indoor, name: opt.name };
   cur.group.visible = false; scene.add(cur.group);
@@ -270,17 +303,55 @@ const blob = (g, c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r,
 const target = (x, y, label, act) => { cur.targets.push({ x, y, label, act }); check(x, y); };
 
 function building(x0, y0, w, d, st, inside) {   // footprint x0..x0+w-1, rows y0..y0+d; the front wall is drawn one tile lower
-  const cv = mk(w * T, Math.round((d + 1.4) * T)), g = cv.getContext('2d'), wv = cv.width, hv = cv.height;
-  P(g, st.roof, 0, 0, wv, hv - T);
-  for (let y = 0; y < hv - T; y += 6) P(g, 'rgba(0,0,0,.12)', 0, y, wv, 1);
-  P(g, 'rgba(255,255,255,.14)', 0, 0, wv, 3); P(g, 'rgba(0,0,0,.25)', 0, hv - T - 3, wv, 3);
-  P(g, st.wall, 0, hv - T, wv, T); P(g, 'rgba(0,0,0,.2)', 0, hv - T, wv, 2); P(g, 'rgba(0,0,0,.15)', 0, hv - 3, wv, 3);
-  P(g, '#2a1a10', wv / 2 - 11, hv - 28, 22, 3); P(g, st.door, wv / 2 - 9, hv - 25, 18, 25);
-  for (let x = 10; x < wv - 30; x += 40) if (Math.abs(x + 10 - wv / 2) > 24) { P(g, '#7fc4e8', x, hv - 22, 18, 12); P(g, '#3a2a1a', x + 8, hv - 22, 2, 12); P(g, '#3a2a1a', x - 1, hv - 23, 20, 1); }
-  if (st.sign) { g.font = 'bold 11px monospace'; const sw = g.measureText(st.sign).width + 12; P(g, '#f6edd6', wv / 2 - sw / 2, hv - T - 24, sw, 16); g.fillStyle = '#b3202a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(st.sign, wv / 2, hv - T - 15); }
+  const cv = mk(w * T, Math.round((d + 1.45) * T)), g = cv.getContext('2d'), wv = cv.width, hv = cv.height, rh = hv - T;
+  const style = st.style || (st.sign ? 'civic' : 'courtyard');
+  const roofDark = shadeHex(st.roof, -24), roofHi = shadeHex(st.roof, 18), wallShade = shadeHex(st.wall, -16);
+  // roof body + ridge beam + scalloped tiles
+  P(g, st.roof, 0, 2, wv, rh - 2);
+  P(g, roofDark, 0, 0, wv, 4); P(g, roofHi, 2, 1, wv - 4, 2);
+  if (style === 'shrine') {
+    P(g, '#d8a642', 0, 0, 6, 4); P(g, '#d8a642', wv - 6, 0, 6, 4);
+    P(g, '#d8a642', 0, rh - 5, 6, 4); P(g, '#d8a642', wv - 6, rh - 5, 6, 4);
+  }
+  for (let y = 6; y < rh - 3; y += 6) {
+    P(g, 'rgba(0,0,0,.15)', 0, y, wv, 1);
+    for (let x = (y % 12 === 0 ? 4 : 0); x < wv; x += 8) P(g, 'rgba(255,255,255,.09)', x, y - 4, 5, 2);
+  }
+  // overhanging eaves & shadow under roof
+  P(g, roofDark, 0, rh - 4, wv, 4); P(g, '#2a1a10', 2, rh - 1, wv - 4, 2);
+  if (style === 'courtyard' || style === 'tile') {
+    P(g, '#5a3a22', wv - 18, 2, 9, 11); P(g, '#3a2214', wv - 17, 1, 7, 2);   // small brick chimney
+  }
+  // front wall with timber posts & stone base plinth
+  P(g, st.wall, 2, rh, wv - 4, T);
+  P(g, 'rgba(0,0,0,.24)', 2, rh, wv - 4, 3);
+  P(g, wallShade, 2, rh + T - 6, wv - 4, 6);
+  P(g, '#7c7568', 2, rh + T - 4, wv - 4, 4);   // stone foundation
+  for (let x = 2; x < wv - 4; x += 12) P(g, 'rgba(0,0,0,.14)', x, rh + T - 4, 1, 4);
+  const postC = style === 'shrine' ? '#9e2a2b' : '#5e3c22';
+  P(g, postC, 2, rh, 4, T); P(g, postC, wv - 6, rh, 4, T);
+  if (w >= 5) { P(g, postC, Math.floor(wv / 3), rh, 3, T); P(g, postC, Math.floor(wv * 2 / 3), rh, 3, T); }
+  // wooden door with lintel & stone doorstep
+  P(g, '#3a2414', wv / 2 - 12, rh + 3, 24, 3);
+  P(g, st.door, wv / 2 - 9, rh + 6, 18, 26);
+  P(g, shadeHex(st.door, -20), wv / 2 - 1, rh + 6, 2, 26);
+  P(g, '#d8b464', wv / 2 - 4, rh + 18, 2, 2); P(g, '#d8b464', wv / 2 + 2, rh + 18, 2, 2);
+  P(g, '#b6ae9e', wv / 2 - 12, hv - 2, 24, 2);
+  // shuttered windows with sills & glass shine
+  for (let x = 12; x < wv - 30; x += 38) if (Math.abs(x + 9 - wv / 2) > 22) {
+    P(g, '#4a301c', x - 3, rh + 7, 3, 14); P(g, '#4a301c', x + 18, rh + 7, 3, 14);
+    P(g, '#7fc4e8', x, rh + 8, 18, 12); P(g, '#b8e4fa', x + 2, rh + 9, 5, 4);
+    P(g, '#3a2a1a', x + 8, rh + 8, 2, 12); P(g, '#3a2a1a', x, rh + 13, 18, 2);
+    P(g, '#5a3a22', x - 2, rh + 20, 22, 2);
+    if (st.deco === 'flowers') { P(g, '#8a4a2a', x + 2, rh + 22, 14, 4); P(g, '#d84a5a', x + 4, rh + 20, 3, 2); P(g, '#f5b83d', x + 10, rh + 20, 3, 2); }
+  }
+  if (st.deco === 'peppers') {
+    for (let i = 0; i < 4; i++) P(g, '#d8334a', 8 + i * 3, rh + 3, 2, 6);
+  }
+  if (st.sign) { g.font = 'bold 11px monospace'; const sw = g.measureText(st.sign).width + 12; P(g, '#f6edd6', wv / 2 - sw / 2, rh - 24, sw, 16); P(g, '#5a3a1a', wv / 2 - sw / 2, rh - 24, sw, 1); P(g, '#5a3a1a', wv / 2 - sw / 2, rh - 9, sw, 1); g.fillStyle = '#b3202a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(st.sign, wv / 2, rh - 15); }
   if (st.flag) { P(g, '#5a3a1a', wv - 40, 4, 2, 44); P(g, '#d8334a', wv - 38, 4, 16, 10); }
   sprite(cv, x0 + w / 2, y0 + d + 1); block(x0, y0, w, d + 1); cur.bld.push([x0, y0, w, d + 1]);
-  for (let x = 10; x < wv - 30; x += 40) if (Math.abs(x + 10 - wv / 2) > 24) cur.glows.push([x0 * T + x + 9, (y0 + d + 1) * T - 16, 26, 'win']);   // lit windows after dusk
+  for (let x = 12; x < wv - 30; x += 38) if (Math.abs(x + 9 - wv / 2) > 22) cur.glows.push([x0 * T + x + 9, (y0 + d + 1) * T - 18, 26, 'win']);   // lit windows after dusk
   if (inside) target(x0 + w / 2, y0 + d + 1.5, Array.isArray(inside) ? 'Enter ' + st.name : st.name, Array.isArray(inside) ? () => go(...inside) : inside);
 }
 function stall(x0, y, goods) {
@@ -488,14 +559,91 @@ function drawPortrait(who, expr, mouthOpen, blink) {
   }
 }
 const TREES = {
-  pine() { const cv = mk(44, 72), g = cv.getContext('2d'); P(g, '#6b4420', 20, 56, 4, 16);
-    [[22, 2, 40, 30, 4, 30, '#2f6b3c'], [22, 16, 42, 46, 2, 46, '#275a33'], [22, 32, 44, 62, 0, 62, '#1f4a2a']].forEach(([x1, y1, x2, y2, x3, y3, c]) => { g.fillStyle = c; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.fill(); }); return cv; },
-  round() { const cv = mk(48, 64), g = cv.getContext('2d'); P(g, '#6b4420', 22, 44, 4, 20); blob(g, '#3f8f3f', 24, 24, 18); blob(g, '#357d35', 14, 30, 10); blob(g, '#4aa04a', 34, 30, 10); blob(g, '#57b057', 24, 18, 10); return cv; },
-  orange() { const cv = TREES.round(), g = cv.getContext('2d'); for (let i = 0; i < 9; i++) blob(g, '#f08a24', 10 + rnd() * 28, 10 + rnd() * 26, 2.5); blob(g, '#fff', 16, 20, 2); blob(g, '#fff', 30, 30, 2); return cv; },
-  big() { const cv = mk(112, 116), g = cv.getContext('2d'); P(g, '#5a3a1a', 50, 76, 12, 40); P(g, '#5a3a1a', 42, 108, 28, 8);
+  pine() {
+    const cv = mk(48, 76), g = cv.getContext('2d');
+    blob(g, 'rgba(0,0,0,.18)', 24, 72, 12);
+    P(g, '#5a3818', 21, 56, 6, 17); P(g, '#734a24', 22, 56, 2, 16);
+    [[24, 2, 40, 28, 8, 28, '#285e36'], [24, 14, 44, 42, 4, 42, '#21502e'], [24, 28, 46, 58, 2, 58, '#1a4024']].forEach(([x1, y1, x2, y2, x3, y3, c]) => {
+      g.fillStyle = c; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.fill();
+    });
+    for (let i = 0; i < 6; i++) P(g, '#3e844d', 18 + (i % 3) * 4, 12 + i * 7, 3, 2);
+    return cv;
+  },
+  round() {
+    const cv = mk(52, 68), g = cv.getContext('2d');
+    blob(g, 'rgba(0,0,0,.16)', 26, 63, 14);
+    P(g, '#5e3b1c', 23, 44, 6, 20); P(g, '#784e28', 24, 44, 2, 19);
+    blob(g, '#2e6e32', 26, 28, 19); blob(g, '#3b843c', 16, 32, 11); blob(g, '#3b843c', 36, 32, 11);
+    blob(g, '#4b9c46', 26, 22, 14); blob(g, '#66b858', 22, 16, 8);
+    return cv;
+  },
+  orange() {
+    const cv = TREES.round(), g = cv.getContext('2d');
+    for (let i = 0; i < 9; i++) { const ox = 11 + rnd() * 30, oy = 11 + rnd() * 26; blob(g, '#f08a24', ox, oy, 2.6); P(g, '#ffd078', ox - 1, oy - 1, 1, 1); }
+    blob(g, '#fff', 18, 22, 1.8); blob(g, '#fff', 32, 30, 1.8);
+    return cv;
+  },
+  willow() {
+    const cv = mk(60, 74), g = cv.getContext('2d');
+    blob(g, 'rgba(0,0,0,.15)', 30, 69, 16);
+    P(g, '#5a3a1e', 27, 42, 7, 27); P(g, '#704b2a', 28, 42, 2, 26); P(g, '#5a3a1e', 24, 65, 13, 4);
+    blob(g, '#3d7c42', 30, 22, 20); blob(g, '#52964e', 22, 24, 14); blob(g, '#52964e', 38, 24, 14); blob(g, '#70b262', 30, 14, 12);
+    for (let x = 10; x <= 48; x += 4) {
+      const len = 18 + ((x * 7) % 16);
+      P(g, x % 8 === 0 ? '#78bc66' : '#589c50', x, 28, 2, len);
+      P(g, '#8ed07a', x + 1, 30, 1, len - 6);
+    }
+    return cv;
+  },
+  bamboo() {
+    const cv = mk(48, 76), g = cv.getContext('2d');
+    blob(g, 'rgba(0,0,0,.14)', 24, 72, 14);
+    const stalks = [[14, 16], [20, 8], [26, 12], [32, 6], [37, 18]];
+    for (const [sx, sy] of stalks) {
+      P(g, '#4b8a3c', sx, sy, 3, 72 - sy); P(g, '#72b458', sx, sy, 1, 72 - sy);
+      for (let y = sy + 8; y < 70; y += 10) P(g, '#2e5e26', sx, y, 3, 1);
+      P(g, '#5ea248', sx - 5, sy + 2, 6, 2); P(g, '#7ec462', sx + 2, sy - 2, 6, 2);
+      P(g, '#4b8a3c', sx - 4, sy + 12, 5, 2); P(g, '#7ec462', sx + 2, sy + 10, 5, 2);
+    }
+    return cv;
+  },
+  osmanthus() {
+    const cv = TREES.round(), g = cv.getContext('2d');
+    for (let i = 0; i < 24; i++) { const a = rnd() * 6.28, d = rnd() * 17; P(g, i % 3 ? '#f5b83d' : '#ffe388', 26 + Math.cos(a) * d, 24 + Math.sin(a) * d * .8, 2, 2); }
+    return cv;
+  },
+  peach() {
+    const cv = mk(52, 68), g = cv.getContext('2d');
+    blob(g, 'rgba(0,0,0,.15)', 26, 63, 14);
+    P(g, '#5c3a22', 23, 44, 6, 20); P(g, '#764e32', 24, 44, 2, 18);
+    blob(g, '#d87e96', 26, 27, 18); blob(g, '#e89ab0', 16, 31, 11); blob(g, '#e89ab0', 36, 31, 11);
+    blob(g, '#f6bdd0', 26, 20, 13); blob(g, '#ffe0ea', 22, 15, 7);
+    for (let i = 0; i < 14; i++) P(g, '#fff2f6', 12 + rnd() * 28, 12 + rnd() * 22, 2, 2);
+    return cv;
+  },
+  banyan() {
+    const cv = mk(80, 82), g = cv.getContext('2d');
+    blob(g, 'rgba(0,0,0,.18)', 40, 76, 24);
+    P(g, '#54361c', 34, 48, 12, 28); P(g, '#6a4626', 36, 48, 4, 27); P(g, '#54361c', 26, 70, 28, 6);
+    P(g, '#4a3018', 26, 52, 2, 20); P(g, '#4a3018', 52, 52, 2, 20);
+    blob(g, '#295e30', 40, 34, 28); blob(g, '#337238', 18, 38, 16); blob(g, '#337238', 62, 38, 16);
+    blob(g, '#448c44', 32, 22, 18); blob(g, '#448c44', 50, 24, 16); blob(g, '#5da854', 40, 15, 13);
+    return cv;
+  },
+  big() {
+    const cv = mk(112, 116), g = cv.getContext('2d');
+    blob(g, 'rgba(0,0,0,.2)', 56, 110, 32);
+    P(g, '#5a3a1a', 50, 76, 12, 40); P(g, '#724c26', 52, 76, 4, 38); P(g, '#5a3a1a', 42, 108, 28, 8);
     [['#2f6b3c', 56, 44, 40], ['#357d35', 26, 54, 24], ['#357d35', 86, 54, 24], ['#3f8f3f', 40, 26, 22], ['#3f8f3f', 74, 28, 22], ['#4aa04a', 56, 18, 18]].forEach(a => blob(g, ...a));
-    for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, d = rnd() * 44; blob(g, '#f5b83d', 56 + Math.cos(a) * d, 40 + Math.sin(a) * d * .7, 1.6); } return cv; },
-  bush() { const cv = mk(32, 32), g = cv.getContext('2d'); blob(g, '#3f8f3f', 16, 18, 13); blob(g, '#4aa04a', 12, 14, 7); for (let i = 0; i < 6; i++) blob(g, '#fff', 6 + rnd() * 20, 8 + rnd() * 16, 2); return cv; },
+    for (let i = 0; i < 52; i++) { const a = rnd() * 6.28, d = rnd() * 44; blob(g, i % 3 ? '#f5b83d' : '#ffe388', 56 + Math.cos(a) * d, 40 + Math.sin(a) * d * .7, 1.7); }
+    return cv;
+  },
+  bush() {
+    const cv = mk(32, 32), g = cv.getContext('2d');
+    blob(g, '#2e6b32', 16, 19, 13); blob(g, '#3f8f3f', 16, 17, 12); blob(g, '#52a64e', 12, 13, 7);
+    for (let i = 0; i < 6; i++) blob(g, '#fff', 6 + rnd() * 20, 8 + rnd() * 16, 1.8);
+    return cv;
+  },
 };
 const tree = (kind, x, y) => { sprite(TREES[kind](), x + .5, y + 1); cur.solid[at(x, y)] = 1; };
 // furniture: [tiles wide, tiles deep, draw, canvas height px]
@@ -517,6 +665,13 @@ const FURN = {
   cart: [1, 1, g => { for (let i = 0; i < 4; i++) P(g, i % 2 ? '#f6edd6' : '#d8334a', i * 8, 0, 8, 10); P(g, '#6b4420', 15, 10, 2, 12); P(g, '#f6edd6', 2, 22, 28, 18); P(g, '#d8334a', 2, 28, 28, 4); P(g, '#2a2a2a', 5, 40, 6, 6); P(g, '#2a2a2a', 21, 40, 6, 6); }, 48],
   bus: [5, 2, g => { P(g, '#e8dcc0', 0, 6, 160, 46); P(g, '#c23a48', 0, 34, 160, 8); for (let i = 0; i < 6; i++) P(g, '#7fc4e8', 8 + i * 24, 12, 20, 16); P(g, '#5a3a1a', 136, 16, 16, 34); blob(g, '#2a2a2a', 32, 54, 9); blob(g, '#2a2a2a', 124, 54, 9); blob(g, '#8a8a8a', 32, 54, 4); blob(g, '#8a8a8a', 124, 54, 4); }],
   crate: [1, 1, g => { P(g, '#8a6a3a', 0, 0, 32, 32); P(g, '#6b4a22', 0, 10, 32, 2); P(g, '#6b4a22', 0, 22, 32, 2); }],
+  well: [1.5, 1.5, g => { P(g, '#6b4420', 6, 4, 4, 38); P(g, '#6b4420', 38, 4, 4, 38); P(g, '#8a4a3a', 2, 0, 44, 10); P(g, '#6b3228', 2, 8, 44, 2); P(g, '#4a3220', 8, 16, 32, 2); P(g, '#b8a070', 23, 18, 2, 10); P(g, '#7a5228', 20, 26, 8, 6); P(g, '#8c867a', 6, 28, 36, 18); P(g, '#6e685e', 8, 32, 32, 12); P(g, '#3d7a9e', 11, 30, 26, 5); }, 48],
+  laundry: [2, 1, g => { P(g, '#6b4420', 2, 4, 3, 40); P(g, '#6b4420', 59, 4, 3, 40); P(g, '#d8d0c0', 5, 10, 54, 1); P(g, '#f6f2e8', 9, 11, 12, 16); P(g, '#7fa6d4', 25, 11, 13, 18); P(g, '#e89098', 42, 11, 12, 14); }, 44],
+  waterwheel: [2, 2, g => { blob(g, '#5a3a1e', 32, 32, 26); blob(g, '#3d8ec6', 32, 32, 18); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P(g, '#7a5228', 30 + Math.cos(a) * 20, 30 + Math.sin(a) * 20, 6, 6); } P(g, '#6b4420', 30, 8, 4, 48); P(g, '#6b4420', 8, 30, 48, 4); blob(g, '#3a2210', 32, 32, 5); }, 64],
+  shrine_arch: [3, 1, g => { P(g, '#9e2a2b', 10, 14, 10, 58); P(g, '#9e2a2b', 76, 14, 10, 58); P(g, '#7a1e1f', 2, 6, 92, 8); P(g, '#b83435', 0, 2, 96, 6); P(g, '#9e2a2b', 10, 20, 76, 6); P(g, '#d8a642', 44, 14, 8, 12); }, 72],
+  stone_lantern: [1, 1, g => { P(g, '#8c867a', 8, 36, 16, 8); P(g, '#9c968a', 12, 20, 8, 16); P(g, '#7c766a', 8, 12, 16, 10); P(g, '#ffd87a', 11, 14, 10, 6); P(g, '#6e685e', 4, 6, 24, 6); P(g, '#8c867a', 10, 2, 12, 4); }, 44],
+  signpost: [1, 1, g => { P(g, '#6b4420', 14, 8, 4, 36); P(g, '#e8d8b4', 3, 10, 26, 7); P(g, '#5a3a1a', 3, 10, 26, 1); P(g, '#d8c498', 5, 19, 24, 7); P(g, '#5a3a1a', 5, 19, 24, 1); P(g, '#7a5228', 11, 41, 10, 3); }, 44],
+  boxes: [1, 1, g => { P(g, '#b88c58', 2, 14, 18, 16); P(g, '#9a7242', 2, 14, 18, 3); P(g, '#d8c498', 9, 14, 4, 16); P(g, '#c49862', 12, 4, 16, 14); P(g, '#a47a48', 12, 4, 16, 3); P(g, '#d8c498', 18, 4, 4, 14); }, 32],
   // wall art (not solid)
   board: [6, 1.25, g => { P(g, '#6b4420', 0, 0, 192, 40); P(g, '#2f4a3a', 4, 4, 184, 32); g.fillStyle = '#f6edd6'; g.font = '11px monospace'; g.textAlign = 'center'; g.fillText('SUMMER BREAK BEGINS WEDNESDAY', 96, 18); g.fillText('BE SAFE · DO NOT SWIM IN THE RIVER', 96, 31); }],
   screen: [5, 2.25, g => { P(g, '#1a1a1a', 0, 0, 160, 72); P(g, '#e8e8e0', 6, 6, 148, 60); }],
@@ -524,7 +679,7 @@ const FURN = {
   photo: [1, .75, g => { P(g, '#3a2a1a', 0, 0, 32, 24); P(g, '#d8d0c0', 3, 3, 26, 18); blob(g, '#5a5a5a', 11, 11, 3); blob(g, '#7a7a7a', 20, 12, 3); blob(g, '#9a9a9a', 15, 17, 2); }],
   sign: [.7, 1.4, g => { P(g, '#6b4420', 9, 14, 2, 30); P(g, '#f6edd6', 0, 0, 20, 16); g.fillStyle = '#b3202a'; g.font = 'bold 7px monospace'; g.textAlign = 'center'; g.fillText('COUNTY', 10, 8); g.fillText('40 KM', 10, 15); }, 44],
 };
-const furn = (kind, tx, ty) => { const [w, h, draw, hp = h * T] = FURN[kind], cv = mk(w * T, hp); draw(cv.getContext('2d')); sprite(cv, tx + w / 2, ty + h); if (h >= 1) block(tx, ty, w, Math.ceil(h)); };
+const furn = (kind, tx, ty, opt = {}) => { const [w, h, draw, hp = h * T] = FURN[kind], cv = mk(Math.round(w * T), hp); draw(cv.getContext('2d')); const m = sprite(cv, tx + w / 2, ty + h); if (h >= 1 && !opt.walk) block(tx, ty, Math.ceil(w), Math.ceil(h)); return m; };
 const wallArt = (kind, x, y) => { const [w, h, draw, hp = h * T] = FURN[kind], cv = mk(Math.round(w * T), hp); draw(cv.getContext('2d')); sprite(cv, x, y); };
 function icon(k) {
   const cv = mk(16, 16), g = cv.getContext('2d');
@@ -779,9 +934,17 @@ const music = id => { if (id !== theme) { theme = id; step = 0; nextT = 0; } };
 function themeNow() {
   if (S.mode === 'game') return 'game';
   if (S.mode === 'fireworks' || S.mode === 'end') return 'festival';
+  if (cur.id === 'pine_ridge' || cur.id === 'hill_shrine') return S.min >= 20 * 60 ? 'night' : 'hill';
+  if (cur.id === 'lotus_creek' || cur.id === 'tea_fields') return S.min >= 20 * 60 ? 'night' : 'village';
   if (cur.id !== 'village') return cur.id === 'town' ? 'town' : cur.id === 'home' || cur.id === 'lin' ? 'home' : cur.id === 'school' ? 'school' : cur.id === 'shop' ? 'shop' : 'date';
   return S.festival ? 'festival' : max.x > 49 && max.y < 13 ? 'hill' : S.min >= 20 * 60 ? 'night' : 'village';
 }
+const worldAct = () => {
+  if (S.ch !== 1) return 1;
+  const total = DAYS[1] || 10;
+  return S.day <= Math.ceil(total * 0.35) ? 1 : S.day <= Math.ceil(total * 0.7) ? 2 : 3;
+};
+const actBoxes = [];
 
 // ---------- people ----------
 function personSprite(name, look, map, x, y, o = {}) {
@@ -820,6 +983,8 @@ room('home', 9, 7, 'Your house', WOOD, ['village', 6, 32.7], () => {
 });
 room('lin', 9, 7, 'The Lin house', WOOD, ['village', 21, 32.7], () => {
   furn('wardrobe', 2, 2); furn('desk', 9, 2); furn('table', 4, 4); furn('sewing', 2, 6); furn('case', 10, 6); wallArt('photo', 7.5, 2);
+  actBoxes.push({ m: furn('boxes', 8, 6, { walk: true }), act: 2 }, { m: furn('boxes', 9, 5, { walk: true }), act: 3 });
+  actBoxes.forEach(b => b.m.visible = false);
   target(9.5, 3.4, 'A notebook', () => S.ch === 1 && S.day === 5 && !has('diaryDone') ? sceneDiary() : say([['Max', '(A notebook. On the cover, in careful letters: SCENT DIARY. You do not open it. Some things are not yours to smell.)']]));
   target(3, 7.4, 'The sewing machine', () => say([['Max', '(A Flying Man sewing machine. Your mother says every family that is anybody has one. It sews. It also rattles like a tractor.)']]));
   target(7.5, 2.5, 'A photograph', () => say([['Max', '(A woman with Rine\'s eyes, holding a bottle up to the light. Her mother. She looks like she is laughing at a joke nobody else can hear.)']]));
@@ -949,31 +1114,90 @@ room('photo', 8, 6, 'People\'s Photo Studio', WOOD, ['town', 24.5, 14.7], () => 
   NPC('Photographer', { skin: SKIN, hair: '#5a5a5a', top: '#4a4a4a', legs: '#3a3a3a' }, 'photo', 8.4, 4.8, () => ['Eight mao for a portrait. Two small prints. Black and white. Colour is for the city.', 'In my day you looked at the camera. Now the young ones look at each other. I take the picture anyway.'], () => S.min < 19 * 60);
 });
 
-// ---------- the village ----------
-makeMap('village', 64, 44, { name: 'Qinghe Village', start: [6, 33] }, () => {
+// ---------- village signpost fast-travel ----------
+function signpostTravel() {
+  say([
+    ['Max', '(The wooden crossroads signpost in Qinghe Square. Arrows point toward the trails beyond the village. Where do you want to walk?)', [
+      'Misty Pine Ridge (North)',
+      'Lotus Creek & Old Mill (East)',
+      'Terraced Tea & Wildflower Fields (West)',
+      'Hillside Shrine & Overlook (North-East)',
+      'Stay in the village'
+    ]]
+  ], i => {
+    if (i === 0) go('pine_ridge', 20.5, 28.5);
+    else if (i === 1) go('lotus_creek', 3.5, 16.5);
+    else if (i === 2) go('tea_fields', 40.5, 16.5);
+    else if (i === 3) go('hill_shrine', 3.5, 15.5);
+  });
+}
+
+// ---------- the village (expanded 84x58 with South & East neighborhoods + 4 nature trailheads) ----------
+makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
   const riverC = y => 32 + Math.round(Math.sin(y / 7) * 1.5);
-  rect(0, 0, 64, 44, G);
-  for (let y = 0; y < 44; y++) { const c = riverC(y); rect(c - 2, y, 4, 1, WATER); rect(c - 3, y, 1, 1, SAND); rect(c + 2, y, 1, 1, SAND); }
-  rect(0, 0, 64, 1, FOREST); rect(0, 43, 64, 1, FOREST); rect(0, 0, 1, 44, FOREST); rect(63, 0, 1, 44, FOREST);
+  rect(0, 0, 84, 58, G);
+  for (let y = 0; y < 58; y++) { const c = riverC(y); rect(c - 2, y, 4, 1, WATER); rect(c - 3, y, 1, 1, SAND); rect(c + 2, y, 1, 1, SAND); }
+  rect(0, 0, 84, 1, FOREST); rect(0, 57, 84, 1, FOREST); rect(0, 0, 1, 58, FOREST); rect(83, 0, 1, 58, FOREST);
   rect(35, 3, 12, 9, FOREST); rect(49, 2, 13, 10, HILL); rect(49, 14, 12, 6, ORCHARD); rect(36, 28, 22, 12, LAV); rect(3, 14, 6, 5, GARDEN);
+  // new nature verges & neighborhood greens
+  rect(2, 23, 6, 4, WILDFLOWER); rect(64, 11, 17, 7, BAMBOO_FLOOR); rect(64, 24, 17, 16, G); rect(64, 41, 17, 14, WILDFLOWER);
+  rect(4, 44, 24, 11, G); rect(36, 44, 26, 11, G); rect(4, 52, 20, 4, WILDFLOWER);
+  // plazas & paths (existing + new neighborhood loops & 4 trailheads)
   rect(7, 10, 10, 4, PLAZA); rect(8, 21, 12, 4, PLAZA);
   rect(11, 14, 2, 7, PATH); rect(20, 21, 10, 2, PATH); rect(30, 21, 4, 2, BRIDGE); rect(34, 21, 10, 2, PATH); rect(42, 12, 2, 9, PATH); rect(44, 12, 12, 1, PATH); rect(55, 9, 1, 3, PATH);
-  rect(40, 23, 2, 5, PATH); rect(12, 25, 2, 18, PATH); rect(4, 32, 18, 1, PATH);
-  building(8, 5, 8, 4, { roof: '#b5483a', wall: '#e9dfc8', door: '#6b4420', sign: 'QINGHE MIDDLE SCHOOL', flag: true, name: 'the school' }, ['school', ...DOORS.school]);
-  building(4, 29, 4, 2, { roof: '#6f7a86', wall: '#efe7d6', door: '#7a4a22', name: 'your house' }, ['home', ...DOORS.home]);
-  building(19, 29, 4, 2, { roof: '#a8553a', wall: '#f3ead8', door: '#8a3a2a', name: 'Rine\'s house' }, ['lin', ...DOORS.lin]);
-  building(16, 17, 4, 2, { roof: '#7a6a4a', wall: '#efe7d6', door: '#5a3a1a', sign: 'SU\'S SHOP', name: 'Grandma Su\'s shop' }, ['shop', ...DOORS.shop]);
+  rect(40, 23, 2, 5, PATH); rect(12, 25, 2, 25, PATH); rect(4, 32, 18, 1, PATH);
+  // 4 nature trailhead paths
+  rect(1, 21, 7, 2, PATH);       // West -> Terraced Tea Fields
+  rect(42, 1, 2, 11, PATH);      // North -> Misty Pine Ridge
+  rect(44, 21, 39, 2, PATH);     // East -> Creekside Lane -> Lotus Creek
+  rect(58, 6, 25, 2, STONE);     // North-East -> Hillside Shrine
+  // South neighborhood loop + South bridge + East Creekside connector
+  rect(12, 49, 18, 2, PATH); rect(30, 49, 5, 2, BRIDGE); rect(35, 49, 33, 2, PATH);
+  rect(66, 23, 2, 27, PATH);
+  // existing buildings (upgraded sprites)
+  building(8, 5, 8, 4, { roof: '#b5483a', wall: '#e9dfc8', door: '#6b4420', sign: 'QINGHE MIDDLE SCHOOL', flag: true, style: 'civic', name: 'the school' }, ['school', ...DOORS.school]);
+  building(4, 29, 4, 2, { roof: '#5f6f7f', wall: '#efe7d6', door: '#7a4a22', style: 'courtyard', deco: 'peppers', name: 'your house' }, ['home', ...DOORS.home]);
+  building(19, 29, 4, 2, { roof: '#a8553a', wall: '#f3ead8', door: '#8a3a2a', style: 'courtyard', deco: 'flowers', name: 'Rine\'s house' }, ['lin', ...DOORS.lin]);
+  building(16, 17, 4, 2, { roof: '#7a6a4a', wall: '#efe7d6', door: '#5a3a1a', sign: 'SU\'S SHOP', style: 'civic', name: 'Grandma Su\'s shop' }, ['shop', ...DOORS.shop]);
+  // new South & East neighborhood homes
+  building(18, 45, 4, 2, { roof: '#6f5c4e', wall: '#efe4cf', door: '#6b4420', style: 'tile', deco: 'peppers', name: 'Uncle Zhao\'s courtyard' }, () => say([['Max', '(Uncle Zhao\'s courtyard. An old bicycle frame leans against the brick wall, and a radio antenna wire runs up to the eaves.)']]));
+  building(37, 45, 4, 2, { roof: '#4f6b5a', wall: '#f2ead8', door: '#5a3a1a', style: 'courtyard', deco: 'flowers', name: 'Postman Chen\'s cottage' }, () => say([['Max', '(Postman Chen\'s cottage. Bundles of twine and a spare bicycle bell sit on the stone stoop.)']]));
+  building(49, 45, 4, 2, { roof: '#9a5442', wall: '#efe6d4', door: '#7a4224', style: 'tile', deco: 'flowers', name: 'Auntie Mei\'s house' }, () => say([['Max', '(Clean laundry hangs behind the wall. The courtyard smells like soap and sun-warmed cotton.)']]));
+  building(70, 17, 4, 2, { roof: '#5e6b78', wall: '#efe7d6', door: '#6b4420', style: 'courtyard', deco: 'peppers', name: 'Creekside cottage' }, () => say([['Max', '(A quiet cottage tucked beside the bamboo grove. You can hear water running toward Lotus Creek from the doorstep.)']]));
+  building(70, 31, 4, 2, { roof: '#8a5a3a', wall: '#f3ead8', door: '#5a3a1a', style: 'tile', deco: 'flowers', name: 'Bamboo Lane house' }, () => say([['Max', '(Woven bamboo baskets dry in the sun outside. Someone here weaves baskets for the market.)']]));
   stall(9, 21, g => { for (let i = 0; i < 6; i++) blob(g, '#f08a24', 8 + i * 9, 25, 4); });
   stall(14, 21, g => { for (let i = 0; i < 4; i++) P(g, '#3f8a56', 8 + i * 8, 19, 4, 10); for (let i = 0; i < 3; i++) P(g, '#2f6b3c', 42 + i * 7, 22, 6, 6); });
-  furn('bench', 27, 20); furn('bench', 8, 25);
+  furn('bench', 27, 20); furn('bench', 8, 25); furn('bench', 69, 24);
+  furn('signpost', 14, 25);
+  furn('well', 25, 47); furn('laundry', 43, 47); furn('laundry', 75, 33);
   { const cv = mk(24, 30), g = cv.getContext('2d'); P(g, '#5a3a1a', 9, 0, 2, 9); P(g, '#5a3a1a', 15, 0, 2, 9); P(g, '#4a3a2a', 2, 8, 20, 16); P(g, '#8fd0e8', 5, 11, 14, 10); P(g, '#6b4420', 10, 24, 4, 6); sprite(cv, 17.5, 24.1); }   // the village's first colour TV
   cur.glows.push([17.5 * T, 24.1 * T - 14, 30, 'tv']);
   { const cv = mk(20, 44), g = cv.getContext('2d'); P(g, '#6b4420', 9, 14, 2, 30); P(g, '#f6edd6', 0, 0, 20, 16); g.fillStyle = '#b3202a'; g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.fillText('BUS', 10, 11); sprite(cv, 10.7, 41); }
-  for (let y = 0; y < 44; y++) for (let x = 0; x < 64; x++) if (cur.tile[at(x, y)] === FOREST && rnd() < .45) tree('pine', x, y);
+  for (let y = 0; y < 58; y++) for (let x = 0; x < 84; x++) if (cur.tile[at(x, y)] === FOREST && rnd() < .45) tree('pine', x, y);
   for (const x of [50, 53, 56, 59]) for (const y of [15, 18]) tree('orange', x, y);
-  for (const [x, y] of [[2, 24], [2, 28], [16, 27], [24, 26], [25, 29], [26, 35], [9, 36], [16, 37], [24, 37], [27, 40], [22, 16], [27, 13], [5, 21], [24, 19], [36, 24], [38, 25], [60, 22], [61, 27], [58, 41], [37, 41]]) if (cur.tile[at(x, y)] === G) tree('round', x, y);
+  // varied village trees: banyan, osmanthus, peach, willow, bamboo, round
+  for (const [kind, x, y] of [
+    ['banyan', 5, 25], ['banyan', 24, 43], ['banyan', 57, 46],
+    ['willow', 28, 16], ['willow', 28, 28], ['willow', 28, 44], ['willow', 36, 44], ['willow', 36, 53], ['willow', 77, 25],
+    ['bamboo', 65, 13], ['bamboo', 68, 13], ['bamboo', 74, 14], ['bamboo', 78, 13], ['bamboo', 65, 36], ['bamboo', 77, 37], ['bamboo', 5, 8],
+    ['osmanthus', 2, 28], ['osmanthus', 16, 27], ['osmanthus', 24, 26], ['osmanthus', 6, 46], ['osmanthus', 15, 53], ['osmanthus', 62, 18],
+    ['peach', 2, 24], ['peach', 25, 29], ['peach', 9, 36], ['peach', 16, 37], ['peach', 44, 53], ['peach', 62, 46], ['peach', 76, 44],
+    ['round', 26, 35], ['round', 24, 37], ['round', 27, 40], ['round', 22, 16], ['round', 27, 13], ['round', 24, 19], ['round', 36, 24], ['round', 38, 25], ['round', 60, 22], ['round', 61, 27], ['round', 58, 41], ['round', 37, 41], ['round', 72, 52]
+  ]) if (cur.tile[at(x, y)] === G || cur.tile[at(x, y)] === BAMBOO_FLOOR || cur.tile[at(x, y)] === WILDFLOWER) tree(kind, x, y);
   for (const y of [6, 7, 8, 9]) sprite(TREES.bush(), 16.5, y + 1);   // jasmine by the school wall
   sprite(TREES.big(), 55, 7.2); cur.solid[at(54, 6)] = cur.solid[at(55, 6)] = 1;      // the old tree
+  // 4 nature trailhead portals (walk-on + prompt targets)
+  cur.portals[at(1, 21)] = cur.portals[at(1, 22)] = ['tea_fields', 41.5, 16.5];
+  cur.portals[at(42, 1)] = cur.portals[at(43, 1)] = ['pine_ridge', 20.5, 29.5];
+  cur.portals[at(82, 21)] = cur.portals[at(82, 22)] = ['lotus_creek', 2.5, 16.5];
+  cur.portals[at(82, 6)] = cur.portals[at(82, 7)] = ['hill_shrine', 2.5, 15.5];
+  target(2.2, 21.8, 'West Trail: Tea Fields', () => go('tea_fields', 41.5, 16.5));
+  target(42.5, 2.2, 'North Trail: Misty Pine Ridge', () => go('pine_ridge', 20.5, 29.5));
+  target(81.0, 21.8, 'East Trail: Lotus Creek', () => go('lotus_creek', 2.5, 16.5));
+  target(81.0, 6.8, 'Shrine Steps: Hillside Overlook', () => go('hill_shrine', 2.5, 15.5));
+  target(14.5, 26.2, 'Crossroads Signpost', signpostTravel);
+  target(25.8, 48.6, 'Village Stone Well', () => say([['Max', '(Cold mountain water at the bottom. If you lean over and whisper, the well answers back a half-second later.)']]));
+  target(70.0, 25.4, 'Sit on the creekside bench', () => sitWait('bench'));
   for (const k in SPOTS) for (const [x, y] of SPOTS[k]) drop(k, x, y);
   const lcv = mk(64, 64), lg = lcv.getContext('2d'), gr = lg.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,200,110,.9)'); gr.addColorStop(.25, 'rgba(255,120,50,.45)'); gr.addColorStop(1, 'rgba(255,80,20,0)'); lg.fillStyle = gr; lg.fillRect(0, 0, 64, 64);
@@ -1100,7 +1324,12 @@ makeMap('town', 52, 36, { name: 'Qinghe Town', start: [9.5, 21.6] }, () => {
   building(38, 8, 8, 5, { roof: '#8a4a3a', wall: '#f0e6d0', door: '#7a2a2a', sign: 'PEOPLE\'S DEPARTMENT STORE', name: 'the department store' }, () => say([['Max', '(The People\'s Department Store. Under a glass counter, a radio that costs more than your house. You look at it for a long time.)']]));
   stall(3, 21, g => { P(g, '#f6edd6', 6, 22, 52, 8); P(g, '#3a5a8a', 8, 23, 48, 2); P(g, '#3a5a8a', 8, 27, 48, 2); });
   furn('bus', 3, 17); furn('cart', 16, 23); furn('bench', 29, 31); furn('bench', 22, 27); wallArt('sign', 47.5, 16);
-  for (const [x, y] of [[8, 14], [21, 14], [27, 14], [36, 14], [47, 14], [10, 20], [24, 20], [34, 20], [46, 20], [15, 25], [17, 28], [28, 24], [36, 24], [40, 27], [34, 32], [42, 31], [18, 32], [28, 32]]) tree('round', x, y);
+  for (const [kind, x, y] of [
+    ['osmanthus', 8, 14], ['peach', 21, 14], ['osmanthus', 27, 14], ['round', 36, 14], ['peach', 47, 14],
+    ['banyan', 10, 20], ['willow', 24, 25], ['willow', 34, 26], ['osmanthus', 46, 20],
+    ['peach', 15, 25], ['round', 17, 28], ['willow', 28, 24], ['round', 36, 24], ['peach', 40, 27],
+    ['banyan', 34, 32], ['osmanthus', 42, 31], ['round', 18, 32], ['round', 28, 32]
+  ]) tree(kind, x, y);
   NPC('Driver', { skin: SKIN, hair: '#3a3a3a', top: '#3a5a8a', legs: '#2a2a3a' }, 'town', 9.0, 19.5, () => ['Last bus back to the villages leaves at half past six. Don\'t be late, kid.', 'The bus smells like diesel and oranges. Everyone brings oranges. I bring none.'], () => S.min >= 8 * 60 && S.min < 19 * 60);
   NPC('Vendor', { skin: SKIN, hair: '#2a1a12', top: '#f6edd6', legs: '#5a5a5a' }, 'town', 15.4, 24.5, () => ['Popsicles, five fen. Red bean, orange, or mint. Don\'t lick too fast.', 'A boy buys one for a girl, he gets one free. A boy buys one for himself, he gets a look.'], () => S.min >= 9 * 60 && S.min < 18 * 60);
   NPC('Ticket seller', { skin: '#e8c09a', hair: '#3a2a1a', top: '#5a4a6a', legs: '#3a3a48', bun: true }, 'town', 18.4, 14.6, () => ['Evening show: The Butterfly Lovers. Four mao. Bring a girl. They all do.'], () => S.min >= 14 * 60 && S.min < 21 * 60);
@@ -1113,6 +1342,92 @@ makeMap('town', 52, 36, { name: 'Qinghe Town', start: [9.5, 21.6] }, () => {
   target(23.5, 28.5, 'Sit by the pond', pond);
   target(21.8, 26.7, 'Sit on the bench', () => sitWait('bench'));
   target(47.5, 16.5, 'The signpost', () => say([['Max', '(COUNTY — 40 KM. One day you will go. Not today.)']]));
+});
+
+// ---------- 4 connected nature zones ----------
+makeMap('pine_ridge', 40, 32, { name: 'Misty Pine Ridge', start: [20.5, 28.5] }, () => {
+  rect(0, 0, 40, 32, FOREST);
+  rect(1, 1, 38, 30, BAMBOO_FLOOR);
+  rect(0, 0, 40, 1, FOREST); rect(0, 31, 40, 1, FOREST); rect(0, 0, 1, 32, FOREST); rect(39, 0, 1, 32, FOREST);
+  rect(12, 4, 16, 8, HILL); rect(15, 6, 10, 4, STONE);
+  rect(19, 10, 3, 21, PATH); rect(8, 18, 24, 2, PATH); rect(8, 12, 2, 8, PATH); rect(30, 12, 2, 8, PATH);
+  // wooden lookout rail & bench at northern crest
+  furn('bench', 19, 6); furn('stone_lantern', 15, 6); furn('stone_lantern', 24, 6);
+  cur.glows.push([15.5 * T, 6.5 * T - 16, 28, 'fire'], [24.5 * T, 6.5 * T - 16, 28, 'fire']);
+  for (let y = 2; y < 30; y += 2) for (let x = 2; x < 38; x += 3) {
+    const t = cur.tile[at(x, y)];
+    if (t === BAMBOO_FLOOR && !(x >= 17 && x <= 23 && y >= 9) && !(y >= 17 && y <= 20) && !(x >= 7 && x <= 10 && y >= 11 && y <= 20) && !(x >= 29 && x <= 32 && y >= 11 && y <= 20) && rnd() < .58) {
+      tree(rnd() < .78 ? 'pine' : 'bamboo', x, y);
+    }
+  }
+  cur.portals[at(19, 30)] = cur.portals[at(20, 30)] = cur.portals[at(21, 30)] = ['village', 42.5, 2.8];
+  target(20.5, 29.2, 'South Trail: Qinghe Village', () => go('village', 42.5, 2.8));
+  target(20.0, 7.6, 'Sit at the ridge lookout', () => sitWait('bench'));
+  target(10.0, 13.0, 'Mossy cedar stump', () => say([['Max', '(Fresh sap glints like amber on the bark. After rain, this whole ridge smells like wet pine needles and cold stone.)']]));
+});
+
+makeMap('lotus_creek', 44, 32, { name: 'Lotus Creek & Old Mill', start: [3.5, 16.5] }, () => {
+  rect(0, 0, 44, 32, G);
+  rect(0, 0, 44, 1, FOREST); rect(0, 31, 44, 1, FOREST); rect(0, 0, 1, 32, FOREST); rect(43, 0, 1, 32, FOREST);
+  rect(20, 4, 14, 24, LOTUS_WATER); rect(19, 4, 1, 24, SAND); rect(34, 4, 1, 24, SAND);
+  block(20, 4, 14, 24);
+  rect(1, 15, 19, 2, PATH); rect(20, 15, 14, 2, BRIDGE); rect(34, 15, 8, 2, PATH);
+  for (let x = 20; x < 34; x++) { cur.solid[at(x, 15)] = 0; cur.solid[at(x, 16)] = 0; }
+  rect(16, 17, 3, 7, PATH); rect(18, 22, 4, 2, BRIDGE);
+  for (let x = 18; x < 22; x++) { cur.solid[at(x, 22)] = 0; cur.solid[at(x, 23)] = 0; }
+  rect(5, 6, 12, 6, WILDFLOWER); rect(35, 6, 7, 8, WILDFLOWER); rect(35, 18, 7, 10, BAMBOO_FLOOR);
+  building(12, 8, 5, 2, { roof: '#6b5038', wall: '#e8dcc4', door: '#5a3a1a', style: 'tile', name: 'the old mill' }, () => say([['Max', '(The old grain mill. Quiet now, except for the creek turning the wheel outside. It smells like wet timber and river reeds.)']]));
+  furn('waterwheel', 18, 9, { walk: true });
+  furn('bench', 36, 13);
+  for (const [kind, x, y] of [
+    ['willow', 17, 6], ['willow', 18, 19], ['willow', 18, 26], ['willow', 35, 7], ['willow', 35, 21], ['willow', 35, 27],
+    ['bamboo', 37, 19], ['bamboo', 40, 20], ['bamboo', 38, 24], ['bamboo', 40, 26],
+    ['peach', 6, 10], ['osmanthus', 9, 23], ['banyan', 6, 22], ['round', 4, 7], ['round', 11, 27], ['round', 39, 10]
+  ]) tree(kind, x, y);
+  cur.portals[at(1, 15)] = cur.portals[at(1, 16)] = ['village', 80.5, 21.8];
+  target(2.2, 16.0, 'West Trail: Qinghe Village', () => go('village', 80.5, 21.8));
+  target(21.2, 23.0, 'Flat-stone skipping dock', () => say([['Max', '(Smooth flat river stones sit piled at the edge of the dock. The lotus leaves smell cool and green when the breeze bends them.)']]));
+  target(37.0, 14.4, 'Sit by Lotus Creek', () => sitWait('bench'));
+});
+
+makeMap('tea_fields', 44, 34, { name: 'Terraced Tea & Wildflower Fields', start: [40.5, 16.5] }, () => {
+  rect(0, 0, 44, 34, G);
+  rect(0, 0, 44, 1, FOREST); rect(0, 33, 44, 1, FOREST); rect(0, 0, 1, 34, FOREST); rect(43, 0, 1, 34, FOREST);
+  // stepped tea terraces + wildflower strips
+  rect(4, 4, 18, 5, TEA); rect(4, 11, 20, 5, TEA); rect(4, 20, 18, 5, TEA); rect(4, 27, 20, 4, TEA);
+  rect(24, 4, 16, 6, WILDFLOWER); rect(24, 21, 16, 10, WILDFLOWER);
+  rect(24, 15, 19, 2, PATH); rect(22, 9, 2, 19, PATH); rect(4, 16, 20, 2, PATH);
+  building(28, 10, 4, 2, { roof: '#7a5a3a', wall: '#efe6d0', door: '#5a3a1a', style: 'courtyard', deco: 'flowers', name: 'the tea drying shed' }, () => say([['Max', '(Bamboo trays of green tea leaves drying in the shade. Warm, toasted, and sweet—Grandma Su says you can smell a good harvest from the road.)']]));
+  furn('bench', 27, 18); furn('laundry', 34, 12);
+  for (const [kind, x, y] of [
+    ['bamboo', 2, 5], ['bamboo', 2, 11], ['bamboo', 2, 22], ['bamboo', 2, 28],
+    ['peach', 26, 6], ['peach', 33, 6], ['peach', 38, 7], ['peach', 29, 25], ['peach', 36, 24],
+    ['osmanthus', 25, 28], ['osmanthus', 39, 28], ['banyan', 35, 19], ['round', 39, 11]
+  ]) tree(kind, x, y);
+  cur.portals[at(42, 15)] = cur.portals[at(42, 16)] = ['village', 2.8, 21.8];
+  target(41.2, 16.0, 'East Trail: Qinghe Village', () => go('village', 2.8, 21.8));
+  target(28.0, 19.4, 'Sit by the tea terraces', () => sitWait('bench'));
+  target(14.0, 16.8, 'Sun-warmed tea leaves', () => say([['Max', '(Tiny pale-green buds at the tips of the rows. If you rub a leaf between your fingers, the scent stays on your skin all afternoon.)']]));
+});
+
+makeMap('hill_shrine', 36, 30, { name: 'Hillside Shrine & Overlook', start: [3.5, 15.5] }, () => {
+  rect(0, 0, 36, 30, HILL);
+  rect(0, 0, 36, 1, FOREST); rect(0, 29, 36, 1, FOREST); rect(0, 0, 1, 30, FOREST); rect(35, 0, 1, 30, FOREST);
+  rect(1, 14, 18, 2, STONE); rect(15, 7, 12, 14, STONE); rect(27, 11, 6, 8, WILDFLOWER);
+  furn('shrine_arch', 11, 12, { walk: true });
+  building(18, 6, 5, 2, { roof: '#8f302c', wall: '#f0e6d2', door: '#6b3220', style: 'shrine', name: 'the hillside shrine' }, () => { sfx('bell'); say([['Max', '(Old cedar beams and a faint trace of temple incense. Someone swept the steps clean not long ago.)']]); });
+  furn('stone_lantern', 15, 11); furn('stone_lantern', 24, 11); furn('stone_lantern', 15, 17); furn('stone_lantern', 24, 17);
+  cur.glows.push([15.5 * T, 11.5 * T - 16, 32, 'fire'], [24.5 * T, 11.5 * T - 16, 32, 'fire'], [15.5 * T, 17.5 * T - 16, 32, 'fire'], [24.5 * T, 17.5 * T - 16, 32, 'fire']);
+  furn('bench', 28, 14);
+  for (const [kind, x, y] of [
+    ['pine', 4, 5], ['pine', 8, 4], ['pine', 13, 4], ['pine', 28, 4], ['pine', 32, 6],
+    ['osmanthus', 6, 19], ['osmanthus', 11, 22], ['osmanthus', 26, 22], ['peach', 31, 21],
+    ['banyan', 7, 9], ['bamboo', 32, 11], ['bamboo', 32, 17]
+  ]) tree(kind, x, y);
+  cur.portals[at(1, 14)] = cur.portals[at(1, 15)] = ['village', 80.5, 6.8];
+  target(2.2, 15.0, 'Steps Down: Qinghe Village', () => go('village', 80.5, 6.8));
+  target(29.0, 15.4, 'Sit at the sunset overlook', () => sitWait('bench'));
+  target(20.5, 10.5, 'Weathered bronze bell', () => { sfx('bell'); say([['Max', '(You tap the edge of the bell. A low, clear note drifts down over the valley roof tiles.)']]); });
 });
 
 // ---------- night and fireworks (scene level) ----------
@@ -2574,6 +2889,21 @@ for (const [x0, y0, x1, y1, n] of [[27, 14, 37, 30, 12], [36, 28, 58, 40, 14], [
 const PETALS = [{ x0: 15.2, y0: 5.5, x1: 17.8, y1: 9.8, c: '#ffffff', rate: 1.6, when: h => h < 14 },   // jasmine by the school wall, in the morning
   { x0: 50, y0: 3, x1: 60, y1: 10, c: '#f5b83d', rate: 2.4 },   // osmanthus on the hill
   { x0: 49, y0: 14, x1: 61, y1: 19, c: '#fff3d6', rate: 2 }];   // orchard blossom
+const FF_ZONE = {
+  village: FF,
+  lotus_creek: Array.from({ length: 18 }, () => ({ x: 18 + frnd() * 19, y: 5 + frnd() * 22, ph: frnd() * 6.28, sp: .65 + frnd() * .55 })),
+  hill_shrine: Array.from({ length: 16 }, () => ({ x: 14 + frnd() * 18, y: 7 + frnd() * 16, ph: frnd() * 6.28, sp: .6 + frnd() * .5 })),
+};
+const PETALS_ZONE = {
+  village: PETALS,
+  tea_fields: [
+    { x0: 24, y0: 4, x1: 40, y1: 12, c: '#ffe0ea', rate: 2.2 },
+    { x0: 4, y0: 4, x1: 24, y1: 30, c: '#d8f0a8', rate: 1.6 },
+    { x0: 24, y0: 21, x1: 40, y1: 30, c: '#f5b83d', rate: 1.8 },
+  ],
+  hill_shrine: [{ x0: 6, y0: 8, x1: 32, y1: 24, c: '#f5b83d', rate: 2.0 }],
+};
+let mistAcc = 0, leafAcc = 0;
 function addPart(o) { if (parts.length < 240) parts.push(o); }
 function drawFX(dt, now) {
   const W = innerWidth, H = innerHeight;
@@ -2585,11 +2915,12 @@ function drawFX(dt, now) {
   const X = wx => (wx - cx) * sc + W / 2, Y = wy => H / 2 + (wy + cy) * sc;   // world pixels (y down) -> screen
   const hw = W / 2 / sc, hh = H / 2 / sc, left = cx - hw, right = cx + hw, top = -cy - hh, bottom = -cy + hh;
   const nf = rain ? Math.min(1, Math.max(0, (h - 15) / 2)) : Math.min(1, Math.max(0, (h - 17.5) / 1.5));
-  // water shimmer
+  // water shimmer (river + Lotus Creek)
   if (out) {
     const tx0 = Math.max(0, (left / T | 0) - 1), tx1 = Math.min(cur.W - 1, (right / T | 0) + 1), ty0 = Math.max(0, (top / T | 0) - 1), ty1 = Math.min(cur.H - 1, (bottom / T | 0) + 1);
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
-      if (cur.tile[ty * cur.W + tx] !== WATER) continue;
+      const tl = cur.tile[ty * cur.W + tx];
+      if (tl !== WATER && tl !== LOTUS_WATER) continue;
       for (let i = 0; i < 2; i++) {
         const k = hash32(tx * 73856093 ^ ty * 19349663 ^ i * 83492791), a = Math.sin(now / 650 + (k % 628) / 100);
         if (a < .55) continue;
@@ -2610,12 +2941,20 @@ function drawFX(dt, now) {
     fxStats.glows++;
   }
   fxg.globalAlpha = 1; fxg.globalCompositeOperation = 'source-over';
-  // emitters: drifting petals, rain ripples
-  if (out && cur.id === 'village' && !rain) for (const e of PETALS) {
+  // emitters: drifting petals, pine mist, Act II/III autumn leaves, rain ripples
+  if (out && !rain && PETALS_ZONE[cur.id]) for (const e of PETALS_ZONE[cur.id]) {
     if (e.when && !e.when(h)) continue;
     if (Math.hypot((e.x0 + e.x1) / 2 * T - cx, (e.y0 + e.y1) / 2 * T + cy) > 26 * T) continue;
     e.acc = (e.acc || 0) + dt * e.rate;
     while (e.acc >= 1) { e.acc--; addPart({ k: 'petal', x: (e.x0 + frnd() * (e.x1 - e.x0)) * T, y: (e.y0 + frnd() * (e.y1 - e.y0)) * T, z: 16 + frnd() * 20, vx: 10 + frnd() * 14, vy: (frnd() - .5) * 6, vz: -(5 + frnd() * 5), life: 6, max: 6, c: e.c, ph: frnd() * 6.28 }); }
+  }
+  if (out && cur.id === 'pine_ridge') {
+    mistAcc += dt * 2.4;
+    while (mistAcc >= 1) { mistAcc--; addPart({ k: 'mist', x: cx + (frnd() - .5) * W / sc, y: -cy + (frnd() - .5) * H / sc, vx: 6 + frnd() * 8, vy: (frnd() - .5) * 2, r: 22 + frnd() * 26, life: 5.5, max: 5.5 }); }
+  }
+  if (out && cur.id === 'village' && !rain && worldAct() >= 2) {
+    leafAcc += dt * (worldAct() === 3 ? 2.6 : 1.3);
+    while (leafAcc >= 1) { leafAcc--; addPart({ k: 'petal', x: cx + (frnd() - .5) * W / sc, y: -cy + (frnd() - .5) * H / sc, z: 22 + frnd() * 16, vx: 12 + frnd() * 10, vy: 3 + frnd() * 4, vz: -(4 + frnd() * 4), life: 6, max: 6, c: frnd() < .5 ? '#d98a3c' : '#c85a32', ph: frnd() * 6.28 }); }
   }
   if (rain && out) { rainAcc += dt * 14; while (rainAcc >= 1) { rainAcc--; addPart({ k: 'ripple', x: cx + (frnd() - .5) * W / sc, y: -cy + (frnd() - .5) * H / sc, life: .8, max: .8 }); } }
   for (let i = parts.length - 1; i >= 0; i--) {
@@ -2625,6 +2964,10 @@ function drawFX(dt, now) {
     if (q.k === 'ripple') {
       fxg.strokeStyle = `rgba(220,235,255,${((1 - u) * .5).toFixed(2)})`; fxg.lineWidth = Math.max(1, sc); fxg.beginPath();
       fxg.ellipse(X(q.x), Y(q.y), (2 + 9 * u) * sc, (2 + 9 * u) * sc * .45, 0, 0, 7); fxg.stroke(); fxStats.ripples++;
+    } else if (q.k === 'mist') {
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      const a = Math.sin(u * Math.PI) * .16, r = q.r * sc;
+      fxg.fillStyle = `rgba(215,232,238,${a.toFixed(3)})`; fxg.beginPath(); fxg.ellipse(X(q.x), Y(q.y), r * 1.8, r * .65, 0, 0, 7); fxg.fill(); fxStats.petals++;
     } else if (q.k === 'dust') {
       q.x += q.vx * dt; q.z += q.vz * dt; const s = (3 + 4 * u) * sc;
       fxg.fillStyle = `rgba(214,190,140,${((1 - u) * .45).toFixed(2)})`; fxg.fillRect(X(q.x) - s / 2, Y(q.y - q.z) - s / 2, s, s); fxStats.dust++;
@@ -2634,11 +2977,11 @@ function drawFX(dt, now) {
       fxg.globalAlpha = Math.min(1, q.life * 1.2) * .9; fxg.fillStyle = q.c; const s = Math.max(2, 2.5 * sc); fxg.fillRect(X(q.x), Y(q.y - q.z), s, s); fxg.globalAlpha = 1; fxStats.petals++;
     }
   }
-  // evening fireflies over the river, the lavender field and the hill
-  if (out && cur.id === 'village' && !rain && h >= 18) {
+  // evening fireflies over the village river/hill, Lotus Creek, and Hillside Shrine
+  if (out && FF_ZONE[cur.id] && !rain && h >= 18) {
     const fade = Math.min(1, (h - 18) / .7), t = now / 1000;
     fxg.globalCompositeOperation = 'lighter';
-    for (const f of FF) {
+    for (const f of FF_ZONE[cur.id]) {
       const x = (f.x + Math.sin(t * .45 * f.sp + f.ph) * 1.5) * T, y = (f.y + Math.cos(t * .37 * f.sp + f.ph * 1.7)) * T, z = 8 + Math.sin(t * .8 + f.ph) * 5;
       if (x < left - 30 || x > right + 30 || y - z < top - 30 || y - z > bottom + 30) continue;
       const a = (.12 + .88 * Math.max(0, Math.sin(t * 1.7 * f.sp + f.ph * 2)) ** 2) * fade, s = 18 * sc;
@@ -2747,9 +3090,14 @@ function frame(now) {
   // camera, light
   const hw = (camera.right - camera.left) / 2 / camera.zoom, hh = (camera.top - camera.bottom) / 2 / camera.zoom, cx = max.x * T, cy = -max.y * T + 1.1 * T;
   camera.position.set(cur.W * T > hw * 2 ? Math.min(Math.max(cx, hw), cur.W * T - hw) : cur.W * T / 2, cur.H * T > hh * 2 ? Math.min(Math.max(cy, -cur.H * T + hh), -hh) : -cur.H * T / 2, 5);
-  const h = S.min / 60; let c = 0, o = 0;
+  const h = S.min / 60, act = worldAct(); let c = 0, o = 0;
+  for (const b of actBoxes) b.m.visible = S.ch === 1 && act >= b.act;
+  if (cur.id === 'village') { const showL = S.festival || (S.ch === 1 && act === 3 && h >= 17); lanterns.forEach(l => l.visible = showL); }
   if (isRain()) { c = 0x28384a; o = h >= 19 ? .42 : .22; }
-  else if (h < 8) { c = 0xffb080; o = .2 * (8 - h) / 2; } else if (h >= 16 && h < 19) { c = 0xff7a30; o = .3 * (h - 16) / 3; } else if (h >= 19) { c = 0x101a40; o = .3 + .25 * Math.min(1, h - 19); }
+  else if (cur.id === 'pine_ridge' && h < 16) { c = 0x9ab8c8; o = .12; }
+  else if (h < 8) { c = act === 2 ? 0x9eb8d0 : 0xffb080; o = .2 * (8 - h) / 2; }
+  else if (h >= 16 && h < 19) { c = act === 3 || cur.id === 'hill_shrine' ? 0xff6a28 : 0xff7a30; o = (act === 3 || cur.id === 'hill_shrine' ? .36 : .3) * (h - 16) / 3; }
+  else if (h >= 19) { c = 0x101a40; o = .3 + .25 * Math.min(1, h - 19); }
   shade.material.color.setHex(c); shade.material.opacity = cur.outdoor ? o : o * .35; shade.position.set(camera.position.x, camera.position.y, 4); shade.scale.set(hw * 2 + 4, hh * 2 + 4, 1);
   drawFX(dt, now);
   const rc = $('rain'), rainOn = isRain() && cur.outdoor && S.mode !== 'title';
@@ -2801,7 +3149,7 @@ go('home', 3.5, 4.6);
 sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && d.picks && d.picks.length === picks.length ? d : null; } catch { return null; } })();
 $('titleBtns').style.display = 'flex';
 applyAudioPrefs(); applyHudPref(); setUIMode(uiMode, true); initCapacitor();
-if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, openDiary, toggleHud, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, worldAct, signpostTravel, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, openDiary, toggleHud, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
 requestAnimationFrame(frame);
 </script>
 </body>
