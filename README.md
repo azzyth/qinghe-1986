@@ -1,6 +1,6 @@
 # The Scent of 1986
 
-Current version: Beta v0.8.1
+Current version: Beta v0.8.2
 
 this is for my girlfriend, I love her so much!!. In the summer of 1986, Qinghe Village gets its first colour television, and jasmine blooms along the school wall. You play as Max, a quiet boy who sits behind Rine in Class 2. Ten days before she leaves for the city, he tries to make her a perfume that smells like home, and to say what he has kept to himself all year.
 
