@@ -118,6 +118,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="inv" class="panel"></div>
 <canvas id="mini" width="192" height="132"></canvas>
 <div id="topBar">
+  <button id="btnRun" class="btn mini-btn" type="button">WALK</button>
   <button id="btnDiary" class="btn mini-btn" type="button">DIARY</button>
   <button id="btnHud" class="btn mini-btn on" type="button">HUD</button>
   <button id="btnMusic" class="btn mini-btn" type="button">♫ ON</button>
@@ -142,7 +143,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="flash"></div>
 <div id="title">
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v0.7.0</div>
+  <div id="verTag">BETA v0.7.1</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -151,7 +152,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
       <button id="btnMobile" class="btn" type="button">MOBILE</button>
     </div>
   </div>
-  <p id="ctrlHint">WASD / arrows — walk &nbsp;·&nbsp; E — talk, pick, mix &nbsp;·&nbsp; 1-9 or arrows — choose &nbsp;·&nbsp; hold E — skip text &nbsp;·&nbsp; M — music on/off</p>
+  <p id="ctrlHint">WASD / arrows — move &nbsp;·&nbsp; Shift / R — run &nbsp;·&nbsp; E — talk, pick, mix &nbsp;·&nbsp; 1-9 or arrows — choose &nbsp;·&nbsp; hold E — skip text &nbsp;·&nbsp; M — music on/off</p>
   <p class="blink" id="begin">Loading Qinghe Village…</p>
   <div id="titleBtns" style="display:none">
     <button id="btnStart" class="btn on" type="button">BEGIN</button>
@@ -194,7 +195,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <script type="module">
 import * as THREE from 'three';
 
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 const $ = id => document.getElementById(id);
 const T = 32, VIEW = 9 * T;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
@@ -1521,7 +1522,7 @@ function drawMini() {
 function flash() { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = 1; requestAnimationFrame(() => { f.style.transition = 'opacity .25s'; f.style.opacity = 0; }); }
 function go(id, x, y) {
   const m = MAPS[id]; if (!m) return console.error('no map', id);
-  cur.group.visible = false; cur = m; m.group.visible = true; m.group.add(max.m); max.x = x; max.y = y; max.moving = false;
+  cur.group.visible = false; cur = m; m.group.visible = true; m.group.add(max.m); max.x = x; max.y = y; max.moving = false; max.running = false;
   camera.zoom = m.outdoor ? 1 : .75; camera.updateProjectionMatrix();   // interiors are shown whole, the way a room sits in nothing
   trail.length = 0; if (S.date.on || S.date.evening) { rine.x = x - .9; rine.y = y; rine.map = id; trail.push([x - .9, y]); }
   flash(); toast(m.name, 2.5); save(); parts.length = 0; if (booted) sfx('door');
@@ -2632,7 +2633,20 @@ function openSettings(open) {
 }
 const HUD_KEY = 'qinghe-1986-hud';
 let hudMin = (() => { try { return localStorage.getItem(HUD_KEY) === '1'; } catch { return false; } })();
+const RUN_KEY = 'qinghe-1986-run';
+let runMode = (() => { try { return localStorage.getItem(RUN_KEY) === '1'; } catch { return false; } })();
+const isRunning = () => runMode !== !!keys.shift;
 let diaryOpen = false;
+function applyRunPref() {
+  $('btnRun').textContent = runMode ? 'RUN' : 'WALK';
+  $('btnRun').classList.toggle('on', runMode);
+  try { localStorage.setItem(RUN_KEY, runMode ? '1' : '0'); } catch {}
+}
+function toggleRunMode(silent) {
+  runMode = !runMode;
+  applyRunPref();
+  if (!silent) toast(runMode ? 'Run mode (R / Shift to slow down)' : 'Walk mode (R / hold Shift to run)', 2);
+}
 function applyHudPref() {
   $('hud').classList.toggle('hud-min', hudMin);
   $('inv').classList.toggle('hud-min', hudMin);
@@ -2724,8 +2738,8 @@ function setUIMode(m, silent) {
   $('btnDesktop').classList.toggle('on', uiMode === 'desktop');
   $('btnMobile').classList.toggle('on', uiMode === 'mobile');
   $('ctrlHint').innerHTML = uiMode === 'mobile'
-    ? 'D-pad — walk &nbsp;·&nbsp; ACT — talk, pick, mix &nbsp;·&nbsp; DIARY / HUD / SOUND at top right'
-    : 'WASD / arrows — walk &nbsp;·&nbsp; E — talk, pick, mix &nbsp;·&nbsp; J — diary &nbsp;·&nbsp; H — hide HUD &nbsp;·&nbsp; M — mute';
+    ? 'D-pad — move &nbsp;·&nbsp; WALK/RUN — pace &nbsp;·&nbsp; ACT — talk, pick, mix &nbsp;·&nbsp; DIARY / HUD / SOUND at top right'
+    : 'WASD / arrows — move &nbsp;·&nbsp; Shift / R — run &nbsp;·&nbsp; E — talk, pick, mix &nbsp;·&nbsp; J — diary &nbsp;·&nbsp; H — hide HUD &nbsp;·&nbsp; M — mute';
   if (S.mode === 'dialog') { $('next').textContent = uiMode === 'mobile' ? 'TAP ▸' : 'E ▸'; if (opts && typed >= full.length) drawOpts(); }
   if (S.mode === 'craft') drawCraft();
   syncTitleUI(); syncTouchUI(); resize();
@@ -2738,6 +2752,7 @@ function press(k) {
   if (S.mode !== 'title') {
     if (k === 'j') { openDiary(true); sfx('select'); return; }
     if (k === 'h') { toggleHud(); sfx('select'); return; }
+    if (k === 'r' && S.mode === 'play') { toggleRunMode(); sfx('select'); return; }
   }
   if (S.mode === 'title') {
     if (sv && k === 'n') { if (!confirmNew) { confirmNew = true; syncTitleUI(); return; } sv = null; confirmNew = false; wipe(); syncTitleUI(); return; }
@@ -2766,8 +2781,8 @@ function press(k) {
   if (S.mode === 'craft') return craftKey(k);
   if (S.mode === 'play' && isGo(k)) { const t = nearest(); if (t) t.act(); }
 }
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k.startsWith('arrow') || k === ' ') e.preventDefault(); if (e.repeat) return; keys[k] = true; audio(); press(k); });
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); keys.shift = !!e.shiftKey; if (k.startsWith('arrow') || k === ' ') e.preventDefault(); if (e.repeat) return; keys[k] = true; audio(); press(k); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; keys.shift = !!e.shiftKey; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; clearVKeys(); holdingDialog = false; });
 addEventListener('pointerdown', () => audio(), { passive: true });
 $('btnDesktop').addEventListener('click', () => { audio(); setUIMode('desktop', true); });
@@ -2780,6 +2795,7 @@ $('btnSettings').addEventListener('click', () => { audio(); openSettings(!settin
 $('btnDiary').addEventListener('click', () => { audio(); openDiary(!diaryOpen); sfx('select'); });
 $('btnDiaryClose').addEventListener('click', () => { audio(); openDiary(false); });
 $('btnHud').addEventListener('click', () => { audio(); toggleHud(); sfx('select'); });
+$('btnRun').addEventListener('click', () => { audio(); toggleRunMode(); sfx('select'); });
 $('btnTitleSettings').addEventListener('click', () => { audio(); openSettings(!settingsOpen); });
 $('btnSetClose').addEventListener('click', () => { audio(); openSettings(false); });
 $('btnSetMute').addEventListener('click', () => { audio(); press('m'); });
@@ -3021,20 +3037,29 @@ function clock(dt) {
 }
 function update(dt) {
   let [dx, dy] = moveVec();
+  const running = isRunning();
   if (dx || dy) max.face = dx ? 'side' : dy < 0 ? 'up' : 'down';
-  max.moving = !!(dx || dy);
-  if (max.moving) { const l = Math.hypot(dx, dy), sp = 4.2 * dt; dx = dx / l * sp; dy = dy / l * sp;
-    if (!blocked(max.x + dx, max.y)) max.x += dx; if (!blocked(max.x, max.y + dy)) max.y += dy; if (dx) max.dir = Math.sign(dx);
-    const p = cur.portals[at(Math.floor(max.x), Math.floor(max.y))]; if (p) return go(p[0], p[1], p[2]); }
+  max.moving = !!(dx || dy); max.running = max.moving && running;
+  if (max.moving) {
+    const l = Math.hypot(dx, dy), sp = (running ? 7.2 : 4.2) * dt;
+    const steps = sp > .25 ? 2 : 1, sx = dx / l * sp / steps, sy = dy / l * sp / steps;
+    for (let i = 0; i < steps; i++) {
+      if (!blocked(max.x + sx, max.y)) max.x += sx;
+      if (!blocked(max.x, max.y + sy)) max.y += sy;
+    }
+    if (dx) max.dir = Math.sign(dx);
+    const p = cur.portals[at(Math.floor(max.x), Math.floor(max.y))]; if (p) return go(p[0], p[1], p[2]);
+  }
   if (!isRain()) for (const p of picks) if (p.alive && p.map === cur.id && Math.hypot(p.x - max.x, p.y - max.y) < .8) { p.alive = false; p.m.visible = false; S.inv[p.k] = (S.inv[p.k] || 0) + 1; toast(`Picked: ${ING[p.k].name}`); sfx('pickup'); save(); }
   clock(dt);
 }
 function follow(dt) {
   if (max.moving) trail.push([max.x, max.y]); else if (trail.length > 40) trail.shift();
-  const t = trail[0]; rine.moving = false; if (!t) return;
+  const t = trail[0]; rine.moving = false; rine.running = false; if (!t) return;
   const dx = t[0] - rine.x, dy = t[1] - rine.y, d = Math.hypot(dx, dy);
   if (d < .12) { trail.shift(); return; }
-  const s = Math.min(d, 4.4 * dt); rine.x += dx / d * s; rine.y += dy / d * s; rine.dir = dx < 0 ? -1 : 1; rine.face = Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down'; rine.moving = true;
+  const fast = isRunning() || d > 2.2 || trail.length > 10;
+  const s = Math.min(d, (fast ? 7.4 : 4.4) * dt); rine.x += dx / d * s; rine.y += dy / d * s; rine.dir = dx < 0 ? -1 : 1; rine.face = Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down'; rine.moving = true; rine.running = fast;
 }
 function viewTex(p, view, f) { const k = view + f; return p.texs[k] || (p.texs[k] = tex(person(p.look, f, view))); }
 function faceEachOther(p) {   // when you talk to someone, you both turn to face each other
@@ -3047,19 +3072,20 @@ function dustStep(p) {   // little puffs behind Max (and Rine, when she walks wi
   if (p.lx === undefined) { p.lx = p.x; p.ly = p.y; }
   const d = Math.hypot(p.x - p.lx, p.y - p.ly); p.lx = p.x; p.ly = p.y;
   if (!p.moving || d > 1 || p.map !== cur.id || !cur.outdoor || isRain()) return;
-  p.dust = (p.dust || 0) + d; if (p.dust < .5) return; p.dust = 0;
+  p.dust = (p.dust || 0) + d; if (p.dust < (p.running ? .32 : .5)) return; p.dust = 0;
   const t = cur.tile[at(Math.floor(p.x), Math.floor(p.y))];
-  if (t !== PATH && t !== SAND && t !== ROAD) return;
-  for (let i = 0; i < 2; i++) addPart({ k: 'dust', x: p.x * T + (Math.random() - .5) * 8 - (p.face === 'side' ? p.dir * 6 : 0), y: p.y * T, z: 2, vx: (Math.random() - .5) * 14, vz: 8 + Math.random() * 8, life: .5, max: .5 });
+  if (t !== PATH && t !== SAND && t !== ROAD && !(p.running && (t === G || t === STONE || t === BAMBOO_FLOOR || t === WILDFLOWER))) return;
+  const cnt = p.running ? 3 : 2;
+  for (let i = 0; i < cnt; i++) addPart({ k: 'dust', x: p.x * T + (Math.random() - .5) * 8 - (p.face === 'side' ? p.dir * 6 : 0), y: p.y * T, z: 2, vx: (Math.random() - .5) * (p.running ? 20 : 14), vz: (p.running ? 11 : 8) + Math.random() * 8, life: .5, max: .5 });
 }
 function animate(p, dt) {
   p.t += dt;
-  const f = p.moving && (p.t * 8 | 0) % 2 ? 1 : 0;
+  const f = p.moving && (p.t * (p.running ? 14 : 8) | 0) % 2 ? 1 : 0;
   if (!p.look) { if (f !== p.f) { p.f = f; p.m.material.map = p.tex[f]; } p.m.scale.x = p.sx * (p.dir < 0 ? -1 : 1); p.m.position.set(p.x * T, -p.y * T, p.y * 0.01); return; }
   const view = p.face || 'down', k = view + f;
   if (k !== p.tk) { p.tk = k; p.f = f; p.m.material.map = viewTex(p, view, f); }
   p.m.scale.x = p.sx * (view === 'side' && p.dir < 0 ? -1 : 1);
-  const bob = !p.moving && Math.sin(p.t * 2.2 + p.x * 1.7) > .35 ? 1 : 0;   // idle breathing: a one-pixel bob
+  const bob = p.running ? (f ? 1 : 0) : (!p.moving && Math.sin(p.t * 2.2 + p.x * 1.7) > .35 ? 1 : 0);   // idle breathing or sprint bounce: a one-pixel bob
   p.m.position.set(p.x * T, -p.y * T + bob, p.y * 0.01);
   if (p === max || p === rine) dustStep(p);
 }
@@ -3148,8 +3174,8 @@ cur = MAPS.village; const max = people.find(p => p.name === 'Max'), rine = peopl
 go('home', 3.5, 4.6);
 sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && d.picks && d.picks.length === picks.length ? d : null; } catch { return null; } })();
 $('titleBtns').style.display = 'flex';
-applyAudioPrefs(); applyHudPref(); setUIMode(uiMode, true); initCapacitor();
-if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, worldAct, signpostTravel, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, openDiary, toggleHud, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+applyAudioPrefs(); applyHudPref(); applyRunPref(); setUIMode(uiMode, true); initCapacitor();
+if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, worldAct, signpostTravel, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
 requestAnimationFrame(frame);
 </script>
 </body>
