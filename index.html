@@ -143,7 +143,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="flash"></div>
 <div id="title">
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v0.7.1</div>
+  <div id="verTag">BETA v0.8.0</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -195,7 +195,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <script type="module">
 import * as THREE from 'three';
 
-const VERSION = '0.7.1';
+const VERSION = '0.8.0';
 const $ = id => document.getElementById(id);
 const T = 32, VIEW = 9 * T;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
@@ -684,9 +684,13 @@ const furn = (kind, tx, ty, opt = {}) => { const [w, h, draw, hp = h * T] = FURN
 const wallArt = (kind, x, y) => { const [w, h, draw, hp = h * T] = FURN[kind], cv = mk(Math.round(w * T), hp); draw(cv.getContext('2d')); sprite(cv, x, y); };
 function icon(k) {
   const cv = mk(16, 16), g = cv.getContext('2d');
+  if (k === 'incense') { P(g, '#8a6232', 4, 11, 8, 3); P(g, '#c89b54', 5, 10, 6, 1); P(g, '#b87638', 7, 4, 2, 7); P(g, '#ff6838', 7, 3, 2, 1); P(g, '#e6ecee', 8, 1, 2, 2); P(g, '#cbd8de', 6, 0, 2, 1); return cv; }
+  if (k === 'lotus') { P(g, '#2e7d47', 2, 7, 12, 6); P(g, '#459e5f', 4, 6, 8, 5); P(g, '#f498b8', 5, 2, 6, 5); P(g, '#ffd84a', 7, 4, 2, 2); return cv; }
   P(g, '#2f7a35', 7, 8, 2, 7); P(g, '#2f7a35', 3, 11, 4, 2); P(g, '#2f7a35', 9, 10, 4, 2);
   if (k === 'mint') { P(g, '#5fd08a', 3, 3, 5, 5); P(g, '#5fd08a', 8, 2, 5, 5); P(g, '#3fae6a', 5, 5, 6, 4); }
+  else if (k === 'tea') { P(g, '#66b858', 3, 3, 5, 5); P(g, '#499842', 8, 4, 5, 5); P(g, '#b4ea8e', 6, 1, 4, 3); }
   else if (k === 'pine') { g.fillStyle = '#2f6b3c'; g.beginPath(); g.moveTo(8, 0); g.lineTo(14, 10); g.lineTo(2, 10); g.fill(); }
+  else if (k === 'cedar') { P(g, '#4f7c46', 4, 2, 8, 6); P(g, '#f0a63b', 6, 6, 4, 5); P(g, '#ffe08a', 7, 7, 2, 2); }
   else if (k === 'lavender') { P(g, '#9a7be0', 6, 0, 4, 10); P(g, '#b79cf0', 4, 2, 8, 2); P(g, '#b79cf0', 4, 6, 8, 2); }
   else { const c = { jasmine: '#fff', rose: '#e23a4e', osmanthus: '#f5b83d', orange: '#fff3d6' }[k]; P(g, c, 5, 2, 6, 6); P(g, c, 3, 4, 10, 2); P(g, k === 'orange' ? '#f08a24' : '#ffd84a', 7, 4, 2, 2); }
   return cv;
@@ -694,19 +698,65 @@ function icon(k) {
 
 // ---------- story data ----------
 const ING = {
-  jasmine: { name: 'Jasmine', where: 'the school wall' }, rose: { name: 'Rose', where: 'the rose garden' }, osmanthus: { name: 'Osmanthus', where: 'the hill' },
-  lavender: { name: 'Lavender', where: 'the lavender field' }, mint: { name: 'Mint', where: 'the riverbank' }, orange: { name: 'Orange blossom', where: 'the orchard' }, pine: { name: 'Pine', where: 'the forest' },
+  jasmine: { name: 'Jasmine', where: 'the school east wall' },
+  rose: { name: 'Rose', where: 'the rose garden west of the school' },
+  osmanthus: { name: 'Osmanthus', where: 'the hill above the village' },
+  lavender: { name: 'Lavender', where: 'the lavender field south of the hill' },
+  mint: { name: 'Mint', where: 'the grassy riverbank' },
+  tea: { name: 'Sun-Dried Tea', where: 'the terraced tea fields west of the village' },
+  lotus: { name: 'Crushed Lotus Leaf', where: 'Lotus Creek & Old Mill in the east' },
+  pine: { name: 'Rain-Soaked Pine', where: 'Misty Pine Ridge to the north' },
+  incense: { name: 'Temple Incense', where: 'Hillside Shrine & Overlook to the north-east' },
+  orange: { name: 'Orange blossom', where: 'the orchard below the hill' },
+  cedar: { name: 'Cedar Resin', where: 'the mossy stumps on Pine Ridge' },
 };
-const NOTES = ['jasmine', 'rose', 'osmanthus'];   // the three that mean something to Rine
-const MEM = { jasmine: 'the school wall in the morning', rose: 'a letter from Shanghai', osmanthus: 'the hill at dusk' };
+const CORE_NOTES = ['jasmine', 'rose', 'osmanthus'];   // the first three secrets tied to Rine
+const NOTES = ['jasmine', 'rose', 'osmanthus', 'lavender', 'mint', 'tea', 'lotus', 'pine', 'incense'];   // all 9 signature scents of Qinghe
+const MEM = {
+  jasmine: 'the school wall in the morning',
+  rose: 'a letter from Shanghai',
+  osmanthus: 'the hill at dusk',
+  lavender: 'pressed petals inside a physics book',
+  mint: 'cold river water on bare ankles',
+  tea: 'bamboo trays of tea cooling by Su\'s stall',
+  lotus: 'green lotus leaves turning beside the old mill',
+  pine: 'wet pine needles on the northern ridge after rain',
+  incense: 'old cedar beams and calm twilight smoke at the shrine',
+};
+const CLUES = {
+  jasmine: 'She stands by the east school wall every morning before class.',
+  rose: 'Grandma Su mentioned rose water from her mother in Shanghai. Check the west garden.',
+  osmanthus: 'The old tree on the hill blooms gold late in the summer.',
+  lavender: 'Rine presses purple stems between the pages of her physics book.',
+  mint: 'Cold morning air by the creek bridge always smells like bruised mint leaves.',
+  tea: 'Grandma Su dries tender green tea leaves carried from the west terraces.',
+  lotus: 'Flat skipping stones and wide green leaves wait past the old eastern waterwheel.',
+  pine: 'Uncle Lin\'s forestry thermos smells like North Ridge pine after the rain.',
+  incense: 'Ling knows an old hillside shrine above the north-east trees that still smells of cedar smoke.',
+};
+const RINE_SCENT = {
+  jasmine: ['The east school wall before eight.', 'Every morning I stood there so class felt slower. You remembered that?'],
+  rose: ['Real rose water comes from Shanghai once a year.', 'Growing our own in the village smells braver, somehow.'],
+  osmanthus: ['When the old tree blooms, you can smell it from the river.', 'That is the one smell I could never explain to anyone in the city.'],
+  lavender: ['Wait — it still smells like my physics textbook!', 'You noticed the pressed flower on page eighty-four, didn\'t you?'],
+  mint: ['Green, sharp, and cold like the bridge steps.', 'Tap water in the city never smells like this. Keep a sprig in my notebook.'],
+  tea: ['Sun-dried tea from the west terraces.', 'Grandma Su always slips two leaves into my pocket so my hands stay warm.'],
+  lotus: ['Lotus Creek! Did you walk all the way past the old mill?', 'When the rain hits lotus leaves, the whole east lane goes quiet.'],
+  pine: ['Wet pine needles and cold mountain stone.', 'My father carries this smell home on his jacket every evening.'],
+  incense: ['Old cedar smoke from the hillside shrine.', 'It feels like a whole village saying goodbye without using heavy words.'],
+};
 const MEM2 = {   // what each scent means to Max (chapter 2)
   jasmine: 'Jasmine. The school wall, where I watched you for a year and never said a word.',
   rose: 'Rose. A letter from Shanghai, which my mother made me read aloud twice.',
   osmanthus: 'Osmanthus. The hill at dusk, where I stood with a bottle and no courage.',
   lavender: 'Lavender. The physics book you pressed flowers in. I saw it once, from behind.',
   mint: 'Mint. The river, cold on my ankles, the summer I learned to swim.',
+  tea: 'Sun-Dried Tea. The west terraces where Grandma Su showed me how summer keeps its warmth.',
+  lotus: 'Crushed Lotus Leaf. The old eastern mill, where flat stones skipped five times if the water sat still.',
+  pine: 'Rain-Soaked Pine. Misty Pine Ridge after rain, when Uncle Lin\'s valley felt bigger than any city.',
+  incense: 'Temple Incense. The quiet hillside shrine above the roofs, where you finally told me about the transfer letter.',
   orange: 'Orange blossom. The orchard, where I hid as a child and ate until I was sick.',
-  pine: 'Pine. The forest after rain, when my father taught me to walk home by the trees.',
+  cedar: 'Cedar Resin. Warm sap under the northern ridge trees that stayed on my sleeves for a week.',
 };
 const MEM2R = {
   jasmine: 'The school wall. You watched me, did you? I pretended not to notice. I was very good at it.',
@@ -714,38 +764,68 @@ const MEM2R = {
   osmanthus: 'You stood here with a bottle and no courage. I was standing here too, you know. Hoping you would.',
   lavender: 'My physics book! You saw it? I pressed a different flower on every page. I never told anyone.',
   mint: 'The river. I learned to swim in a city pool. It is not the same. The water there has no smell.',
+  tea: 'You went out to the terraces? Grandma Su told me you sorted the whole tray without dropping a single bud.',
+  lotus: 'My father used to carry me past the old mill on his shoulders. I still remember how wet cedar wood smells.',
+  pine: 'My father knows every tree on that ridge by name. Hearing you talk about it makes me feel like I never left.',
+  incense: 'Up at the shrine overlooking everything... that was the night I stopped pretending the bus wouldn\'t come.',
   orange: 'You ate until you were sick? ... Max. That is the most Max thing I have ever heard.',
-  pine: 'Your father taught you to walk home by the trees? I would like to meet your father. He sounds like a man who knows things.',
+  cedar: 'You kept resin on your sleeve for a week? That sounds stubborn enough to be you.',
 };
 const SPOTS = {
   jasmine: [[16.5, 7.5], [16.5, 9.5]], rose: [[4.5, 15.5], [7.5, 17.5], [8.5, 14.6]], osmanthus: [[56.9, 7.6], [53.6, 8.9]],
   lavender: [[38.5, 30.5], [42.5, 33.5], [46.5, 31.5], [50.5, 35.5], [55.5, 32.5]], mint: [[35.5, 13.5], [35.5, 16.5], [35.5, 19.5], [33.5, 25.5]],
   orange: [[51.5, 16.5], [54.5, 16.5], [57.5, 16.5]], pine: [[37.5, 5.5], [41.5, 8.5], [45.5, 4.5]],
 };
-const DAYS = [0, 10, 3];
+const ZONE_SPOTS = {
+  pine_ridge: [['pine', 9.0, 13.5], ['pine', 31.0, 14.5], ['cedar', 16.5, 8.5], ['cedar', 23.5, 8.5]],
+  lotus_creek: [['lotus', 17.5, 21.5], ['lotus', 21.5, 22.8], ['lotus', 35.5, 11.5], ['mint', 18.5, 13.5]],
+  tea_fields: [['tea', 10.5, 16.8], ['tea', 18.5, 17.0], ['tea', 23.0, 23.5], ['osmanthus', 26.5, 27.5], ['lavender', 30.5, 7.5]],
+  hill_shrine: [['incense', 17.5, 12.5], ['incense', 22.5, 12.5], ['osmanthus', 28.5, 17.5]],
+};
+const DAYS = [0, 20, 3];
 const DAY_TITLES = ['',
   'The Girl Who Smells the Wind',
   'The Tofu and the Chalk',
   'The Bottle from Shanghai',
-  'The Man from the Tractor Factory',
+  'Sun-Dried Leaves & Shade',
   'Rain on the Lavender',
+  'Flat Stones on Lotus Creek',
+  'A Walk Through the Terraces',
+  'The Boy from the Tractor Factory',
   'The Bus to Town',
+  'Static on the Square Radio',
+  'The First Cardboard Box',
   'The Last Bell',
-  'The Boy Who Could Talk',
+  'Smoke on the Hillside Shrine',
+  'Quiet Rain & Half-Packed Boxes',
+  'Red Lanterns on the Gateposts',
+  'Pine Mist and Bare Shelves',
+  'Stringing the Harvest Wire',
+  'The Chalkboard Goodbye',
   'The Suitcase',
-  'Harvest Festival'];
+  'Harvest Festival & Farewell'];
 const DAY_TITLES2 = ['', 'The Girl Who Came Back', 'Three Smells', 'The Bottle for You'];
 const MORNING = ['',
-  'The cicadas start at six. Today is the first day of the rest of your life. It is also the first day of your plan.',
+  'The cicadas start at six. Twenty days until the city bus takes Rine north. Today is the first day of your plan.',
   'The tofu is selling. Your mother is short one pair of hands. School starts at eight; the stall starts at six.',
   'The postman\'s bicycle rings twice. A letter from Shanghai, he says. For the Lin family.',
-  'Saturday. Your father\'s bicycle comes up the road at nine, and behind it a boy you have never seen.',
-  'Rain. The river is the colour of tea. Nobody goes out; everybody talks.',
-  'The exam is over. The rain has washed the whole valley. Today, for the first time in your life, you are going to sit next to her on a bus.',
-  'Last day of school before the summer break. Everyone is signing notebooks. You are holding a pen and cannot move.',
-  'The square is stringing lanterns. A boy from the tractor factory is carrying the ladder.',
-  'The Lin house smells like a house that is being packed. Cardboard, camphor, and something you can\'t name.',
-  'The radio says clear skies. Tonight the lanterns go up. You have one evening.'];
+  'Saturday. Grandma Su is spreading bamboo tea trays by her stall, humming about the terraced fields out west.',
+  'Rain. The river is the colour of tea. Nobody goes out; everybody talks inside the Lin house.',
+  'Morning mist lifts off the eastern creek. Xiao Yu claims he can skip a flat stone six times past the old mill.',
+  'Sunday sunlight spills across the village paths. A good afternoon to see the west terraces before the week begins.',
+  'Monday morning cools toward the mountain. Your father\'s workshop friend Kang visits, and North Pine Ridge smells damp and sharp.',
+  'The rain has washed the valley clean. Today, if you asked her, you are going to sit next to Rine on the bus to town.',
+  'Uncle Zhao carries his transistor radio out to the square bench, chasing a clear coastal signal between static bursts.',
+  'Something changes in the Lin hallway—a folded cardboard box leaning behind the doorframe before noon.',
+  'The final morning bell of term approaches. Ling is whispering about an old stone shrine tucked above the northeast pines.',
+  'Heat shimmers toward evening. Rine stares up past the village roofs toward the quiet overlook.',
+  'A second summer rain patters on the corrugated roof. Max counts the blank labels beside his desk bottles.',
+  'Red festival lanterns begin appearing on wooden gateposts across Qinghe. Five days left.',
+  'The shelves in Rine\'s bedroom look lighter by half. North of the village, tall pines hold onto the morning mist.',
+  'Wire stretches from the market eaves across Qinghe Square. Neighbors gather around Uncle Zhao\'s radio.',
+  'Class 2 sits silent for summer break, desks dusted clean. Everyone left little notes behind.',
+  'The Lin house smells like a house that is being packed. Cardboard, camphor, pressed lavender, and something you can\'t name.',
+  'The sky clears amber-gold by dawn. Tonight the lanterns burn along every street. Before dawn tomorrow, the bus arrives.'];
 const MORNING2 = ['',
   'The cicadas are back. So is she. Her father met the six o\'clock bus. She has a new notebook.',
   'Ling says the whole village knows. Ling is the whole village.',
@@ -753,21 +833,35 @@ const MORNING2 = ['',
 const NIGHT_CARDS = ['',
   '(You lie down with the window open. The night smells like cut grass and somebody\'s mosquito coil.)',
   '(Your mother sits by the stove for a long time. You pretend to be asleep.)',
-  '(Three scents. The wall, the letter, the tree. It is not a perfume. It is a map of her.)',
-  '(The fan turns. Your father\'s snores are a tractor with the noise left in.)',
+  '(A letter from Shanghai and roses along a brick wall. Every smell in Qinghe feels connected tonight.)',
+  '(Your hands still smell faintly of green tea leaves and summer dust.)',
   '(Rain all night. The river rises an inch. The lavender smells stronger after rain. You will remember that.)',
+  '(Flat creek stones sit cold in your pocket. Somewhere east, the old mill wheel keeps turning in the dark.)',
+  '(Terraced rows glow softly in your memory—green, gold, and warm breeze.)',
+  '(The fan turns. Your father\'s snores are a tractor with the noise left in.)',
   '(She walks home. You stand on the bridge until the fireflies are gone.)',
-  '(The last bell of the term rings in your head all evening, and you cannot make it stop.)',
-  '(The lanterns hang over the square like a second sky. Tomorrow night they will be lit. You have one day to become a person who talks.)',
-  '(The whole village is asleep. You are not. You are rehearsing one sentence, and you have eleven hours.)'];
+  '(Even through static, the city weather broadcast sounded miles away.)',
+  '(One brown cardboard box in a hallway changes the shape of a whole house.)',
+  '(The last bell of the term echoes across the courtyard long after sunset.)',
+  '(Old temple cedar smoke stays in your hair long after you walk down the stone steps.)',
+  '(Rain drums steadily while you line empty glass vials along the edge of your desk.)',
+  '(Paper lanterns swing unlit above the cobblestones, waiting for their candles.)',
+  '(Even pine needles can\'t hide the sound of packing tape down the lane.)',
+  '(Half the square lingered outdoors just listening to Uncle Zhao\'s radio play an old folk tune.)',
+  '(You carry a pocket full of small goodbyes home in the dark.)',
+  '(The whole village is asleep. You are not. Tomorrow night the lanterns burn, and you have one last chance to speak.)'];
 const RINE_LINES = {
   school: ['Class is so quiet without the cicadas. I like it. You can hear the chalk.', 'Ling says the city has buildings made of glass. I don\'t want to see myself in them.', 'Everyone is signing notebooks for the end of term. I don\'t know what to write. "Good luck"? It sounds like a bus ticket.'],
   field: ['Lavender keeps its smell even after it dries. I pressed some in my physics book.', 'Do you think a smell can remember a whole summer?', 'The mint by the river grows where the water is coldest. It smells like a clean morning.'],
   hill: ['From here you can see the whole village. The chimney. The river. The school.', 'When the wind comes from the south, you can smell the orange orchard.', 'It\'s strange. Up here I never want to leave. Down there, everyone says I should be excited.'],
-  home: ['You came to my house. At night. My father is right there. ... Sit down. Do you want tea?', 'The suitcase is by the door. Don\'t look at it.', 'You smell like outside. Night air. It\'s a good smell.'],
+  home: ['You came to my house. My father is right there. ... Sit down. Do you want tea?', 'The boxes are by the door. Don\'t look at them.', 'You smell like outside. Cedar and warm dust. It\'s a good smell.'],
   bridge: ['The river smells the same. In the city the water comes from a tap. It has no smell at all.', 'Teach me to fish? ... No. I want to watch you.', 'I wrote about this river in my notebook. Three pages. The city has no river.'],
-  square: ['The lanterns look brighter before they are lit. Everyone is talking at once.', 'Grandma Su says the whole village can smell the frying dough from the river.', 'Friday is three days away. Everyone keeps reminding me.'],
+  square: ['The lanterns look brighter before they are lit. Everyone is talking at once.', 'Grandma Su says the whole village can smell the frying dough from the river.', 'Every time someone asks if I\'m packed, it feels a day closer.'],
   bus: ['The bus comes at 15:30. Don\'t be late.', 'I\'ve never been to the cinema in town. Or the photo studio.', 'You brought coins for the bus? Good.'],
+  pine: ['North of the village, the air stays cool even at noon.', 'My father knows every cedar trunk along this ridge.', 'Wait—listen. When wind hits the upper needles, it sounds almost like rain.'],
+  lotus: ['The creek water clears out here past the mill.', 'If you bruise a lotus leaf by mistake, your fingers smell like pond summer all day.', 'Xiao Yu thinks skipping five stones is a life achievement. Look—he\'s probably right.'],
+  tea: ['Grandma Su says tea harvested before noon keeps half the sunlight inside it.', 'Walking up the green rows makes the whole valley look small.', 'Don\'t step on the young shoots. Grandma Su notices every footprint.'],
+  shrine: ['From this overlook you can count every roof in Qinghe.', 'My mother burned incense up here once before she moved away.', 'When the bell rings up here, it feels like time waits a second before moving again.'],
 };
 const LING_LINES = ['I lent her my cassette. She said the tape smells like the shop. That\'s Rine for you.', 'She keeps a notebook. Not a diary, a scent diary. She writes down what each day smelled like.', 'Her dad says the bus to the city leaves at six, after the festival. Everyone knows.', 'Don\'t give her just any flower. She only likes the smells that mean something to her.'];
 const SU_LINES = ['In my day you gave a girl a handkerchief, and that was that.', 'Orange soda, one mao. Mosquito coil, two. Don\'t waste your money on both.', 'The first colour TV in the village came last month. The whole square watched the same opera. Nobody went home.'];
@@ -803,30 +897,36 @@ const CLOSE = [
   'That autumn she wrote: "I told my mother about you. She said: invite him. So come for the Spring Festival." You went. You were so nervous you forgot your own name. She said it for you.'];
 
 // ---------- state ----------
-const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, att: 0, voice: 0, money: 0, inv: {}, fish: 0, bottle: null, known: new Set(), given: new Set(), talked: {}, flags: {}, promise: false, festival: false, done: false,
+const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, att: 0, voice: 0, money: 0, inv: {}, fish: 0, bottle: null, known: new Set(), given: new Set(), clues: new Set(), shared: new Set(), talked: {}, flags: {}, promise: false, festival: false, done: false,
   date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false }, letter: false, photo: false, catFed: false, sniffDay: 0, memories: [], bond: 0, ending: '' };
 const has = f => !!S.flags[f];
 const flag = f => { S.flags[f] = true; };
 const addAtt = n => { S.att = Math.max(0, Math.min(100, S.att + n)); };
 const addVoice = n => { S.voice += n; };
-const isRain = () => S.ch === 1 && S.day === 5;
-const isSchoolDay = () => S.ch === 1 && [1, 2, 3, 6, 7].includes(S.day);
+const isRain = () => S.ch === 1 && (S.day === 5 || S.day === 14);
+const isSchoolDay = () => S.ch === 1 && [1, 2, 3, 6, 7, 10, 11, 12, 16, 17, 18].includes(S.day);
 const inClass = () => isSchoolDay() && S.min < 12 * 60;
 const keys = {}, vkeys = { up: false, down: false, left: false, right: false }, hinted = new Set(), trail = [];
 let lines = [], li = 0, typed = 0, full = '', after = null, opts = null, oi = 0, sel = [], toastT = 0, lastPlace = '', mg = null, holdingDialog = false, holdDownAt = 0, lastActKey = '';
 const moveVec = () => [(keys.d || keys.arrowright || vkeys.right ? 1 : 0) - (keys.a || keys.arrowleft || vkeys.left ? 1 : 0),
   (keys.s || keys.arrowdown || vkeys.down ? 1 : 0) - (keys.w || keys.arrowup || vkeys.up ? 1 : 0)];
-const bottleName = b => NOTES.every(n => b.includes(n)) ? 'Qinghe, 1986' : b.map(k => ING[k].name).join(' · ');
+const bottleName = b => CORE_NOTES.every(n => b.includes(n)) ? 'Qinghe, 1986' : b.map(k => ING[k].name).join(' · ');
+function clue(k, line, onDone) {
+  const first = !S.clues.has(k);
+  if (first) S.clues.add(k);
+  if (line) say([['Max', line]], () => { if (first && !S.known.has(k)) toast(`Diary clue: ${ING[k].name}`, 4); save(); if (onDone) onDone(); });
+  else if (first && !S.known.has(k)) { toast(`Diary clue: ${ING[k].name}`, 4); save(); }
+}
 
 // ---------- save: autosave to localStorage on every door, every finished conversation, every pickup ----------
 const SAVE = 'qinghe-1986';
 let booted = false, sv = null, confirmNew = false;
 const wipe = () => { try { localStorage.removeItem(SAVE); } catch {} };
-const save = () => { if (booted) try { localStorage.setItem(SAVE, JSON.stringify({ S: { ...S, known: [...S.known], given: [...S.given] }, map: cur.id, x: max.x, y: max.y, picks: picks.map(p => p.alive), hinted: [...hinted] })); } catch {} };
+const save = () => { if (booted) try { localStorage.setItem(SAVE, JSON.stringify({ S: { ...S, known: [...S.known], given: [...S.given], clues: [...S.clues], shared: [...S.shared] }, map: cur.id, x: max.x, y: max.y, picks: picks.map(p => p.alive), hinted: [...hinted] })); } catch {} };
 const when = d => `Day ${d.S.day} of ${DAYS[d.S.ch]} · ${String(d.S.min / 60 | 0).padStart(2, '0')}:${String(d.S.min % 60 | 0).padStart(2, '0')} · ${MAPS[d.map].name}`;
 function restore(d) {
   lastMoney = null;
-  Object.assign(S, d.S, { known: new Set(d.S.known), given: new Set(d.S.given), flags: d.S.flags || {}, voice: d.S.voice || 0, mode: 'play' });
+  Object.assign(S, d.S, { known: new Set(d.S.known || []), given: new Set(d.S.given || []), clues: new Set(d.S.clues || []), shared: new Set(d.S.shared || []), flags: d.S.flags || {}, voice: d.S.voice || 0, mode: 'play' });
   picks.forEach((p, i) => { p.alive = d.picks[i]; p.m.visible = p.alive && !isRain(); });
   hinted.clear(); d.hinted.forEach(k => hinted.add(k));
   lanterns.forEach(l => l.visible = S.festival);
@@ -979,7 +1079,7 @@ room('home', 9, 7, 'Your house', WOOD, ['village', 6, 32.7], () => {
   personSprite('Dad', { skin: SKIN, hair: '#2b1d14', top: '#4a5a6a', legs: '#2a3a4a' }, 'home', 5.5, 6.6, {
     talk: () => talkDad(),
     where: () => S.ch === 1 && S.day === 4 ? (!has('bike') && S.min < 12 * 60 ? ['village', 7.3, 32.5] : S.min < 20 * 60 ? ['home', 5.5, 6.6] : null)
-      : (S.ch === 1 && S.day === 5 && S.min < 20 * 60) || (S.ch === 2 && S.min < 19 * 60) ? ['home', 5.5, 6.6] : null,
+      : (S.ch === 1 && (S.day === 5 || S.day === 8 || S.day === 14) && S.min < 20 * 60) || (S.ch === 2 && S.min < 19 * 60) ? ['home', 5.5, 6.6] : null,
   });
 });
 room('lin', 9, 7, 'The Lin house', WOOD, ['village', 21, 32.7], () => {
@@ -988,24 +1088,29 @@ room('lin', 9, 7, 'The Lin house', WOOD, ['village', 21, 32.7], () => {
   actBoxes.forEach(b => b.m.visible = false);
   target(9.5, 3.4, 'A notebook', () => S.ch === 1 && S.day === 5 && !has('diaryDone') ? sceneDiary() : say([['Max', '(A notebook. On the cover, in careful letters: SCENT DIARY. You do not open it. Some things are not yours to smell.)']]));
   target(3, 7.4, 'The sewing machine', () => say([['Max', '(A Flying Man sewing machine. Your mother says every family that is anybody has one. It sews. It also rattles like a tractor.)']]));
-  target(7.5, 2.5, 'A photograph', () => say([['Max', '(A woman with Rine\'s eyes, holding a bottle up to the light. Her mother. She looks like she is laughing at a joke nobody else can hear.)']]));
-  target(10.5, 7.4, 'A packed suitcase', () => say([['Max', '(A suitcase, packed. On top: a school uniform, a book of pressed flowers, a small glass bottle wrapped in a sock.)']]));
+  target(7.5, 2.5, 'A photograph', () => clue('rose', '(A woman with Rine\'s eyes, holding a small bottle up to the light. Rine once told you her mother sends rose water from Shanghai every spring.)'));
+  target(4.5, 5.4, 'Uncle Lin\'s thermos', () => clue('pine', '(A battered green forestry thermos. When you unscrew the lid, it still smells of rain-soaked pine needles from Misty Pine Ridge.)'));
+  target(10.5, 7.4, 'A packed suitcase', () => say([['Max', actBoxes[0] && actBoxes[0].m.visible ? '(Cardboard boxes sit beside the suitcase now. A roll of brown packing tape rests on the rim.)' : '(A suitcase, resting beside the wardrobe. On top: a school uniform, a ribbon, and space waiting to be filled.)']]));
   personSprite('Uncle Lin', { skin: '#e8c09a', hair: '#2a1a12', top: '#4a6a4a', legs: '#3a3a3a' }, 'lin', 7.5, 5.5, {
     where: () => S.ch === 1 && S.day === 7 && S.min >= 17 * 60 && S.min < 20 * 60 ? ['village', 52.3, 8.2] : S.min < 20 * 60 ? ['lin', 7.5, 5.5] : null,
     talk() {
       if (S.letter) {
         S.letter = false; S.money += 10; flag('letterDelivered');
         return say([
-          ['Uncle Lin', 'From Shanghai. Her mother says: the bus on Saturday, she will meet her at the station, bring the winter coat. ...'],
+          ['Uncle Lin', 'From Shanghai. Her mother says: the bus at the end of the summer, she will meet her at the station, bring the winter coat. ...'],
           ['Uncle Lin', 'Here. Ten mao. For carrying it. Don\'t spend it on mosquito coils.'],
         ], () => sceneLetterRine());
       }
       if (S.ch === 2) return say([['Uncle Lin', 'She has been up since five. She says the river smells different. It is the same river.'], ['Uncle Lin', 'The tree bloomed again. She went up the hill and came back with gold in her hair.']]);
       if (S.ch === 1 && S.day === 7 && S.min >= 17 * 60) return sceneHill7();
-      if (S.ch === 1 && S.day === 9) {
+      if (S.ch === 1 && S.day === 8 && !has('linPine8')) {
+        flag('linPine8');
+        return clue('pine', '(Uncle Lin taps his forestry hat: "North trail leads up to Misty Pine Ridge, Max. Cedar and wet pine needles smell clearest up there before dusk.")');
+      }
+      if (S.ch === 1 && S.day === 19) {
         if (!has('hillKeeper')) {
           return say([
-            ['Uncle Lin', 'Tomorrow the bus. Her mother will meet her at the station. I will stay. The tree needs someone.'],
+            ['Uncle Lin', 'Tomorrow night is the festival, then the morning bus. Her mother will meet her at the station. I will stay. The tree needs someone.'],
             ['Uncle Lin', 'You will look after the hill for me, Max. I know you go up there.'],
             ['Max', '(What do you say?)', ['"I will."', '(Nod.)']]
           ], i => {
@@ -1021,8 +1126,8 @@ room('lin', 9, 7, 'The Lin house', WOOD, ['village', 21, 32.7], () => {
   });
   NPC('Grandma Lin', { skin: '#e8c09a', hair: '#c8c8c8', top: '#6a4a5a', legs: '#3a3a48', bun: true }, 'lin', 3.6, 5.6, () => {
     if (S.ch === 2) return ['She came back with a city coat and city shoes. She took them off at the door. Good girl.'];
-    if (S.day === 5 && S.catFed) return ['That cat has been fed. By someone who isn\'t me.', 'When a girl leaves, the house smells wrong for a year. You get used to it. You shouldn\'t.'];
-    if (S.day === 9) return ['The boy from the factory came again. With soda. He talks. Your boy doesn\'t. I prefer your boy. Don\'t tell him I said so.', 'When a girl leaves, the house smells wrong for a year. You get used to it. You shouldn\'t.'];
+    if ((S.day === 5 || S.day === 14) && S.catFed) return ['That cat has been fed. By someone who isn\'t me.', 'When a girl leaves, the house smells wrong for a year. You get used to it. You shouldn\'t.'];
+    if (S.day === 19) return ['The boy from the factory came again. With soda. He talks. Your boy doesn\'t. I prefer your boy. Don\'t tell him I said so.', 'When a girl leaves, the house smells wrong for a year. You get used to it. You shouldn\'t.'];
     return ['Rine\'s mother loved that tree too. She would sit under it with a book and forget the rice.', 'When a girl leaves, the house smells wrong for a year. You get used to it. You shouldn\'t.'];
   }, () => S.min < 20 * 60);
 });
@@ -1037,7 +1142,7 @@ room('school', 12, 8, 'Class 2', CEMENT, ['village', 12, 10.7], () => {
     }
     say([['Max', line]]);
   });
-  target(9.5, 3.5, 'Her desk', () => say([['Max', '(Rine\'s desk. A physics book with a flower pressed between the pages. You do not touch it. You just stand there, like an idiot, smelling chalk dust.)']]));
+  target(9.5, 3.5, 'Her desk', () => clue('lavender', '(Rine\'s desk. A physics book with dried purple petals pressed carefully between pages 84 and 85. She collects wild lavender from the southern fields.)'));
   NPC('Teacher Wu', { skin: SKIN, hair: '#3a3a3a', top: '#5a6a8a', legs: '#2a2a3a' }, 'school', 5.5, 2.8, () => [], inClass);
   people.find(p => p.name === 'Teacher Wu').talk = () => {
     if (S.day === 2 && !has('wu2')) {
@@ -1050,20 +1155,20 @@ room('school', 12, 8, 'Class 2', CEMENT, ['village', 12, 10.7], () => {
       ]);
     }
     if (S.day === 3 && !has('examDone')) return sceneExam3();
-    if (S.day === 6 && !has('wu6')) {
+    if (S.day === 9 && !has('wu6')) {
       flag('wu6');
       return say([
-        ['Teacher Wu', 'Those of you who are leaving at the end of the week may take the afternoon. I will not ask where you are going.'],
+        ['Teacher Wu', 'Afternoon homework is light today. Some of you have errands in Qinghe Town; I will not ask which bus you are catching.'],
         ['Mei', 'Teacher, that\'s against the—'],
         ['Teacher Wu', 'Mei. Sit down. The bell is the bell.'],
         ['Teacher Wu', '(as the class leaves) Max. A boy who sits behind a girl for a year and says nothing is not a mystery. He is a coward with a good seat.'],
         ['Max', '(What do you say?)', ['"Teacher. I\'m not going to be a coward."', '(Say nothing. Pack your bag.)']]
       ], i => {
-        if (i === 0) { addVoice(2); say([['Max', '"Teacher. I\'m not going to be a coward."'], ['Teacher Wu', 'Good. Then be something else. Quickly. Before Friday.']]); }
+        if (i === 0) { addVoice(2); say([['Max', '"Teacher. I\'m not going to be a coward."'], ['Teacher Wu', 'Good. Then be something else. Quickly. Before the summer ends.']]); }
         else say([['Teacher Wu', '...Go on. Go.']]);
       });
     }
-    if (S.day === 7) return say([
+    if (S.day === 12) return say([
       ['Teacher Wu', 'The bell is the bell. Don\'t run in the corridor.'],
       ['Teacher Wu', 'Those of you going to the city: the city will ask you what you know. Tell them you know how to pay attention. That is rarer than arithmetic.'],
       ['Teacher Wu', 'Max. You have stared at the back of someone\'s head all term. I am a teacher, not blind.'],
@@ -1074,8 +1179,8 @@ room('school', 12, 8, 'Class 2', CEMENT, ['village', 12, 10.7], () => {
   personSprite('Zhang', { skin: SKIN, hair: '#2b1d14', top: '#d85a3a', legs: '#34507a' }, 'school', 3.5, 6.7, {
     where: () => isRain() && S.min < 17 * 60 ? ['lin', 6.5, 3.8] : inClass() ? ['school', 3.5, 6.7] : null,
     talk() {
-      if (isRain()) return say([['Zhang', '(to Rine) I wrote you something. It isn\'t from a magazine this time. Only the first part is.']]);
-      if (S.day === 7) return say([
+      if (isRain()) return say([['Zhang', S.day === 5 ? '(to Rine) I wrote you something. It isn\'t from a magazine this time. Only the first part is.' : 'Two rainy Sundays in one summer! Someone must have offended the river dragon.']]);
+      if (S.day === 12) return say([
         ['Zhang', '(to Mei) I wrote a love letter for Da Tou. He gave it to the teacher. It was the same letter. I copied it from a magazine.'],
         ['Mei', 'I know. I read it. Twice.'],
         ['Zhang', '...Twice?'],
@@ -1089,13 +1194,13 @@ room('school', 12, 8, 'Class 2', CEMENT, ['village', 12, 10.7], () => {
   personSprite('Mei', { skin: '#f6d3b0', hair: '#2a1a12', top: '#f6edd6', legs: '#f6d3b0', skirt: '#a8323e', braids: true }, 'school', 6.5, 4.7, {
     where: () => isRain() && S.min < 17 * 60 ? ['lin', 3.5, 4.9] : inClass() ? ['school', 6.5, 4.7] : null,
     talk() {
-      if (isRain()) return say([['Mei', 'Rine\'s mother wrote that the city school has a chemistry lab with glass that doesn\'t break.']]);
-      if (S.day === 7 && !has('notebookDone')) return sceneNotebook7();
-      if (S.day === 7) return say([['Mei', 'Everyone signed everyone\'s notebook. Even Zhang. Especially Zhang.'], ['Mei', 'I am the class monitor. It means I am the one who tells the teacher. Nobody likes me. It is fine.']]);
+      if (isRain()) return say([['Mei', S.day === 5 ? 'Rine\'s mother wrote that the city school has a chemistry lab with glass that doesn\'t break.' : 'Only six days left until the Harvest Festival. Even Zhang cleaned his inkstone.']]);
+      if (S.day === 12 && !has('notebookDone')) return sceneNotebook7();
+      if (S.day === 12) return say([['Mei', 'Everyone signed everyone\'s notebook. Even Zhang. Especially Zhang.'], ['Mei', 'I am the class monitor. It means I am the one who tells the teacher. Nobody likes me. It is fine.']]);
       say([['Mei', 'The blackboard says: be safe, do not swim in the river. Every year the same. Every year someone swims.'], ['Mei', 'I am the class monitor. It means I am the one who tells the teacher. Nobody likes me. It is fine.']]);
     },
   });
-  NPC('Class Photographer', { skin: SKIN, hair: '#5a5a5a', top: '#4a4a4a', legs: '#3a3a3a' }, 'school', 4.5, 4.6, () => [], () => S.ch === 1 && S.day === 7 && S.min < 12 * 60);
+  NPC('Class Photographer', { skin: SKIN, hair: '#5a5a5a', top: '#4a4a4a', legs: '#3a3a3a' }, 'school', 4.5, 4.6, () => [], () => S.ch === 1 && S.day === 12 && S.min < 12 * 60);
   people.find(p => p.name === 'Class Photographer').talk = () => sceneClassPhoto7();
 });
 room('shop', 8, 6, 'Su\'s shop', TILES, ['village', 18, 20.7], () => {
@@ -1217,8 +1322,8 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
       if (S.ch !== 1) return null;
       if (S.day === 4) return !has('bike') && S.min < 12 * 60 ? ['village', 8.3, 32.5] : S.min >= 12 * 60 && S.min < 17 * 60 ? ['village', 54.6, 8.0] : S.min >= 18 * 60 && S.min < 21.5 * 60 ? ['village', 13.8, 23.2] : null;
       if (S.day === 7) return S.min >= 17 * 60 && S.min < 20 * 60 ? ['village', 54.6, 8.0] : null;
-      if (S.day === 8) return S.min < 17 * 60 ? ['village', 12.2, 22.8] : null;
-      if (S.day === 10) return S.min < 22 * 60 ? ['village', 14.0, 23.8] : null;
+      if (S.day === 11) return S.min < 17 * 60 ? ['village', 12.2, 22.8] : null;
+      if (S.day === 20) return S.min < 22 * 60 ? ['village', 14.0, 23.8] : null;
       return null;
     },
   });
@@ -1226,7 +1331,7 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
     talk() {
       if (S.ch === 2) return say([['Chen', 'A letter for you, Max. Shanghai postmark. It is not from her? ... It is from her. I will tell the whole village. They will know by supper.']]);
       if (S.festival) return say([['Chen', 'Two hundred lanterns a day and one bicycle. Tonight the bicycle is having a holiday.']]);
-      if (S.day === 8 && has('lanternsHelped')) return say([['Chen', 'Two hundred lanterns a day and one bicycle. Nobody thanks the bicycle.']]);
+      if (S.day === 17 && has('lanternsHelped')) return say([['Chen', 'Two hundred lanterns a day and one bicycle. Nobody thanks the bicycle.']]);
       if (S.day >= 3 && !S.letter && !S.talked.post) { S.talked.post = 1; S.letter = true; sfx('bell'); return say([['Chen', 'Mail! ... You\'re the tofu boy. Here, a new mosquito coil your mother ordered.'], ['Chen', 'And this one is from Shanghai, for the Lin family. It\'s on your way. Take it over, will you? I\'ll not climb that hill twice.']]); }
       say([['Chen', 'Two hundred letters a day and one bicycle. The chain squeaks. I oil it every morning. It squeaks anyway.']]);
     } });
@@ -1235,7 +1340,7 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
     talk(n) {
       if (S.festival) return say([['Da Tou', '(eating) Is there fish? There is no fish. Why is there no fish at a festival.']]);
       if (isRain()) return say([['Da Tou', '(eating) Is there more of the cake?']]);
-      if (n.map === 'school' && S.day === 7) return say([['Da Tou', 'Fish for the last time? ... No. I can\'t. My cousin\'s getting married. I\'ll just take the rod and look at it.']]);
+      if (n.map === 'school' && S.day === 12) return say([['Da Tou', 'Fish for the last day of class? ... No. My cousin\'s getting married. I\'ll just take the rod and look at it.']]);
       if (n.map === 'school') return say([['Da Tou', 'Zzz... fish... zzz. ... Huh? Is it lunch? Is it fish?']]);
       say([['Da Tou', 'Shh. Fish. ... The rod? Sure, use it. Stand on the bridge and press when the float jumps. Not before. They can tell.']]);
     } });
@@ -1244,6 +1349,7 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
     talk() {
       if (S.ch === 2 && has('kite')) return say([['Xiao Mei', 'I\'m seven and a half now. Rine wrote to me. She says the city has no kites. I am sending her one.']]);
       if (S.festival) return say([['Xiao Mei', '(the kite is in her hands) It came down! It rained and it came down! Papa was right and I was wrong and I hate it!']]);
+      if (S.ch === 1 && S.day === 18 && !has('meiPaper18')) { flag('meiPaper18'); addAtt(2); return say([['Xiao Mei', 'Wait! Rine left you a folded paper bird in her desk drawer—no, wait, I folded it! You can both pretend!']]); }
       if (S.ch === 1 && !has('kiteChoice')) {
         flag('kiteChoice');
         return say([
@@ -1260,7 +1366,15 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
   personSprite('Uncle Zhao', { skin: SKIN, hair: '#3a3a3a', top: '#7a6a4a', legs: '#3a3a48' }, 'village', 16.4, 23.7, { when: () => S.min < 20 * 60 || S.festival,
     talk() {
       if (S.festival) return say([['Uncle Zhao', 'The TV is on. Nobody is watching the TV. That is the highest compliment a TV can get.']]);
-      if (S.ch === 1 && S.day === 8 && !has('lanternsHelped')) {
+      if (S.ch === 1 && S.day === 10 && !has('radio10Done')) {
+        flag('radio10Done');
+        return say([
+          ['Uncle Zhao', 'Hear that crackle? Caught a coastal station out of Shanghai between thunderheads.'],
+          ['Radio', '"...warm fronts drifting north toward Shanghai harbour; autumn ferries running on schedule..."'],
+          ['Max', '(Even through static, Shanghai sounds very far away—and suddenly very close.)']
+        ]);
+      }
+      if (S.ch === 1 && S.day === 17 && !has('lanternsHelped')) {
         return say([
           ['Uncle Zhao', 'Hold that end of the wire, Max. Four lanterns before dusk — careful, the wire is from 1974.']
         ], () => play(lanternGame(ok => {
@@ -1281,13 +1395,13 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
     p.where = () => {
       if (S.festival) return ['village', 11.6, 23.6];
       if (isRain() && S.catFed && S.min < 17 * 60) return ['lin', 2.6, 5.4];
-      if (S.ch === 1 && S.day === 9 && S.min >= 17 * 60) return ['village', 5.2, 32.5];
+      if (S.ch === 1 && S.day === 19 && S.min >= 17 * 60) return ['village', 5.2, 32.5];
       return ['village', 6.5, 16.6];
     };
     p.talk = () => {
       if (S.festival) return say([['Cat', '(eating something it should not have) Meow.']]);
       if (isRain() && S.catFed) return say([['Cat', '(on the windowsill, in the rain, looking at you like a landlord)'], ['Grandma Lin', 'That cat has been fed. By someone who isn\'t me.']]);
-      if (S.ch === 1 && S.day === 9 && S.min >= 17 * 60 && !has('catPractice9')) {
+      if (S.ch === 1 && S.day === 19 && S.min >= 17 * 60 && !has('catPractice9')) {
         flag('catPractice9');
         return say([
           ['Max', '(The cat is at your window. You have the bottle in your hand, or you don\'t.)'],
@@ -1305,13 +1419,14 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
     people.push(p); check(6.5, 16.6); }
   // things to touch
   target(10.7, 41.2, 'The bus stop', busToTown);
-  target(10, 22.5, 'Fruit stall', () => say([['Max', '(Peaches, not ripe. Oranges, expensive. Mosquito coils, two mao.)']]));
+  target(10, 22.5, 'Fruit & herb stall', () => clue('tea', '(Peaches, oranges, and wide bamboo trays of sun-dried tea carried in from the West Terraced Fields. Grandma Su turns each leaf by hand.)'));
+  target(34.5, 22.8, 'Riverbank reeds', () => clue('mint', '(Cool river air rises through the reeds beside the stone pier. Wild mint grows just along the grassy banks north and south of the bridge.)'));
   target(17.5, 24.3, 'The village TV', () => say([['Max', '(The first colour TV in Qinghe. Twenty people are watching the same opera. Nobody goes home.)']]));
   target(33.5, 22.9, () => S.date.evening ? 'Catch fireflies with Rine' : 'Fish from the bridge', () => S.date.evening ? fireflies() : fishing());
   target(30.6, 22.4, 'Sit by the bridge', () => sitWait('bridge'));
   target(28.0, 21.3, 'Sit on the bench', () => sitWait('bench'));
   target(9.0, 24.6, 'Sit on the bench', () => sitWait('bench'));
-  target(55.6, 7.5, 'The old tree', () => say([['Max', S.known.has('osmanthus') ? '(Older than the village. It blooms late this year: tiny gold flowers, and the whole hill smells of them.)' : '(Older than the village. The whole hill smells of... something. You should ask Rine what it is.)']]));
+  target(55.6, 7.5, 'The old tree', () => clue('osmanthus', S.known.has('osmanthus') ? '(Older than the village. It blooms late this summer: tiny gold osmanthus flowers, and the whole hill smells of them.)' : '(Older than the village. Wait—look at the tiny golden buds along the upper branches. Ask Rine on the hill what this tree means to her.)'));
 });
 
 // ---------- the town ----------
@@ -1364,7 +1479,8 @@ makeMap('pine_ridge', 40, 32, { name: 'Misty Pine Ridge', start: [20.5, 28.5] },
   cur.portals[at(19, 30)] = cur.portals[at(20, 30)] = cur.portals[at(21, 30)] = ['village', 42.5, 2.8];
   target(20.5, 29.2, 'South Trail: Qinghe Village', () => go('village', 42.5, 2.8));
   target(20.0, 7.6, 'Sit at the ridge lookout', () => sitWait('bench'));
-  target(10.0, 13.0, 'Mossy cedar stump', () => say([['Max', '(Fresh sap glints like amber on the bark. After rain, this whole ridge smells like wet pine needles and cold stone.)']]));
+  target(10.0, 13.0, 'Mossy cedar stump', () => clue('pine', '(Fresh sap glints like amber on the bark. Rine once said her father\'s jacket always smells of wet pine needles after visiting this ridge.)'));
+  for (const [k, x, y] of ZONE_SPOTS.pine_ridge) drop(k, x, y);
 });
 
 makeMap('lotus_creek', 44, 32, { name: 'Lotus Creek & Old Mill', start: [3.5, 16.5] }, () => {
@@ -1387,8 +1503,9 @@ makeMap('lotus_creek', 44, 32, { name: 'Lotus Creek & Old Mill', start: [3.5, 16
   ]) tree(kind, x, y);
   cur.portals[at(1, 15)] = cur.portals[at(1, 16)] = ['village', 80.5, 21.8];
   target(2.2, 16.0, 'West Trail: Qinghe Village', () => go('village', 80.5, 21.8));
-  target(21.2, 23.0, 'Flat-stone skipping dock', () => say([['Max', '(Smooth flat river stones sit piled at the edge of the dock. The lotus leaves smell cool and green when the breeze bends them.)']]));
+  target(21.2, 23.0, 'Flat-stone skipping dock', () => clue('lotus', '(Smooth flat river stones sit piled at the edge of the dock. Crushed lotus leaves cool the creek air around the old mill wheel.)'));
   target(37.0, 14.4, 'Sit by Lotus Creek', () => sitWait('bench'));
+  for (const [k, x, y] of ZONE_SPOTS.lotus_creek) drop(k, x, y);
 });
 
 makeMap('tea_fields', 44, 34, { name: 'Terraced Tea & Wildflower Fields', start: [40.5, 16.5] }, () => {
@@ -1408,7 +1525,8 @@ makeMap('tea_fields', 44, 34, { name: 'Terraced Tea & Wildflower Fields', start:
   cur.portals[at(42, 15)] = cur.portals[at(42, 16)] = ['village', 2.8, 21.8];
   target(41.2, 16.0, 'East Trail: Qinghe Village', () => go('village', 2.8, 21.8));
   target(28.0, 19.4, 'Sit by the tea terraces', () => sitWait('bench'));
-  target(14.0, 16.8, 'Sun-warmed tea leaves', () => say([['Max', '(Tiny pale-green buds at the tips of the rows. If you rub a leaf between your fingers, the scent stays on your skin all afternoon.)']]));
+  target(14.0, 16.8, 'Sun-warmed tea leaves', () => clue('tea', '(Tiny pale-green buds at the tips of the rows. Rubbing a leaf warms it between your fingers—sweet, toasted, and bright.)'));
+  for (const [k, x, y] of ZONE_SPOTS.tea_fields) drop(k, x, y);
 });
 
 makeMap('hill_shrine', 36, 30, { name: 'Hillside Shrine & Overlook', start: [3.5, 15.5] }, () => {
@@ -1428,7 +1546,8 @@ makeMap('hill_shrine', 36, 30, { name: 'Hillside Shrine & Overlook', start: [3.5
   cur.portals[at(1, 14)] = cur.portals[at(1, 15)] = ['village', 80.5, 6.8];
   target(2.2, 15.0, 'Steps Down: Qinghe Village', () => go('village', 80.5, 6.8));
   target(29.0, 15.4, 'Sit at the sunset overlook', () => sitWait('bench'));
-  target(20.5, 10.5, 'Weathered bronze bell', () => { sfx('bell'); say([['Max', '(You tap the edge of the bell. A low, clear note drifts down over the valley roof tiles.)']]); });
+  target(20.5, 10.5, 'Weathered bronze bell', () => { sfx('bell'); clue('incense', '(You tap the edge of the bell. A low, clear note drifts over the roofs alongside a trace of old temple incense.)'); });
+  for (const [k, x, y] of ZONE_SPOTS.hill_shrine) drop(k, x, y);
 });
 
 // ---------- night and fireworks (scene level) ----------
@@ -1496,17 +1615,24 @@ function goal() {
   if (d.evening) return 'Rine is waiting at the bridge. Catch fireflies.';
   if (d.on) return 'A date. The last bus home leaves at half past six.';
   if (S.day === 5) return 'Rainy Sunday: study group at the Lin house. Talk to Dad before dusk.';
-  if (S.day === 6 && d.ask) return 'Today at 15:30: meet Rine at the bus stop.';
-  if (S.day === 8) return !has('sq8Done') ? 'Go to the market square.' : !has('riv8Done') ? 'Find Rine by the river.' : 'Talk to Ling in the evening.';
-  if (S.day === 9) return !has('suit9Done') ? 'Visit the Lin house.' : !has('riv9Done') ? 'Find Rine by the river.' : 'Prepare your final bottle at your desk.';
-  if (S.day === 10) return 'Harvest Festival tonight at 19:00. Bring the bottle to the hill.';
+  if (S.day === 8) return 'Talk to Uncle Lin about Misty Pine Ridge, and visit Rine up north in the afternoon.';
+  if (S.day === 9 && d.ask) return 'Today at 15:30: meet Rine at the bus stop.';
+  if (S.day === 11) return !has('sq8Done') ? 'Go to the market square.' : !has('riv8Done') ? 'Find Rine by the river.' : 'Talk to Ling or explore before dusk.';
+  if (S.day === 12) return 'Last bell of term: visit Class 2, then ask Ling about Hillside Shrine.';
+  if (S.day === 13) return 'Visit Rine at the Hillside Shrine & Overlook at dusk.';
+  if (S.day === 14) return 'Rainy afternoon: check on Rine at the Lin house and Dad at home.';
+  if (S.day === 15) return 'Act III begins: ask Ling or Grandma Su for clues on any missing scents.';
+  if (S.day === 17) return !has('lanternsHelped') ? 'Help Uncle Zhao string festival lanterns in Qinghe Square.' : 'Enjoy the square lanterns and check your Scent Diary.';
+  if (S.day === 18) return 'Say goodbye at Class 2 and visit Rine at Hillside Shrine this evening.';
+  if (S.day === 19) return !has('suit9Done') ? 'Visit the Lin house.' : !has('riv9Done') ? 'Find Rine by the river.' : 'Prepare your final bottle at your desk.';
+  if (S.day === 20) return 'Harvest Festival tonight at 19:00. Bring the bottle to the hill.';
   if (d.ask) return `Day ${d.day} at 15:30: meet Rine at the bus stop.`;
-  if (S.promise) return 'Festival night (day 10): be on the hill.';
-  return 'Find the three scents she loves. The festival is on day 10.';
+  if (S.promise) return 'Festival night (day 20): be on the hill.';
+  return `Collect Qinghe's signature scents (${S.known.size}/9). Festival is night 20.`;
 }
 function hud() {
   const h = Math.floor(S.min / 60), m = Math.floor(S.min % 60);
-  $('hud').innerHTML = `Day ${S.day} of ${DAYS[S.ch]} · ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${phase()} · ${cur.name || ''}\nRine's attention <span id="bar"><i style="width:${Math.min(100, S.att)}%"></i></span>  Voice: ${S.voice} · ${S.money} mao\nScent diary: ${S.known.size ? [...S.known].map(k => ING[k].name).join(' · ') : '(empty)'}\n${goal()}`;
+  $('hud').innerHTML = `Day ${S.day} of ${DAYS[S.ch]} · ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${phase()} · ${cur.name || ''}\nRine's attention <span id="bar"><i style="width:${Math.min(100, S.att)}%"></i></span>  Voice: ${S.voice} · ${S.money} mao\nScent diary: ${S.known.size}/${NOTES.length}${S.known.size ? ' (' + [...S.known].slice(0, 3).map(k => ING[k].name).join(' · ') + (S.known.size > 3 ? '…' : '') + ')' : ' (empty)'}\n${goal()}`;
   const bag = Object.keys(ING).filter(k => S.inv[k]).map(k => `${ING[k].name} ×${S.inv[k]}`).join('   ');
   $('inv').textContent = [bag || 'Bag: empty', S.bottle && 'Bottle: ' + bottleName(S.bottle), S.fish && `Fish ×${S.fish}`, S.letter && 'A letter for the Lin family', S.photo && 'A photograph'].filter(Boolean).join('\n');
 }
@@ -1528,7 +1654,7 @@ function go(id, x, y) {
   flash(); toast(m.name, 2.5); save(); parts.length = 0; if (booted) sfx('door');
 }
 function busToTown() {
-  if (S.ch === 1 && S.day === 6) {
+  if (S.ch === 1 && S.day === 9) {
     if (S.date.ask && S.min >= 15 * 60 + 30) return dateStart();
     if (S.date.ask) return say([['Max', '(The bus to town leaves at 15:30. She is not here yet.)']]);
     if (!S.date.done && !has('kangDate') && S.min >= 16 * 60) return sceneNoDate6();
@@ -1542,20 +1668,25 @@ function busToVillage() {
   S.money -= 3; S.min += 40; go('village', 11.6, 40.7);
 }
 
-// ---------- conversations: chapter 1 (10 days) ----------
+// ---------- conversations: chapter 1 (20 days) ----------
 function rineSpot() {
   const h = S.min / 60;
   if (S.ch === 1) {
     if (S.festival) return ['village', 53.3, 7.7];
-    if (S.day === 5) return ['lin', 9.4, 6.6];
-    if (S.day === 6 && S.date.ask && !S.date.done && !S.date.on && !S.date.evening && S.min >= 15 * 60 + 30) return ['village', 10.2, 40.2];
+    if (isRain()) return ['lin', 9.4, 6.6];
+    if (S.day === 9 && S.date.ask && !S.date.done && !S.date.on && !S.date.evening && S.min >= 15 * 60 + 30) return ['village', 10.2, 40.2];
     if (S.day === 4 && h >= 12 && h < 17) return ['village', 53.3, 7.7];
-    if (S.day === 8 && h < 12) return ['village', 13.5, 22.8];
-    if (S.day === 8 && h >= 12 && h < 17) return ['village', 34.0, 20.5];
-    if (S.day === 9 && h < 12) return ['lin', 9.4, 6.6];
-    if (S.day === 9 && h >= 12 && h < 17) return ['village', 34.0, 20.5];
-    if (S.day === 10 && h < 12) return ['lin', 9.4, 6.6];
-    if (S.day === 10 && h >= 17) return ['village', 53.3, 7.7];
+    if (S.day === 6 && h >= 12 && h < 17) return ['lotus_creek', 36.5, 14.8];
+    if (S.day === 7 && h >= 12 && h < 17) return ['tea_fields', 27.5, 20.0];
+    if ((S.day === 8 || S.day === 16) && h >= 12 && h < 17) return ['pine_ridge', 20.5, 8.2];
+    if (S.day === 11 && h < 12) return ['village', 13.5, 22.8];
+    if (S.day === 11 && h >= 12 && h < 17) return ['village', 34.0, 20.5];
+    if ((S.day === 13 || S.day === 18) && h >= 17 && h < 20) return ['hill_shrine', 27.5, 15.5];
+    if (S.day === 18 && h >= 12 && h < 17) return ['school', 9.5, 4.7];
+    if (S.day === 19 && h < 12) return ['lin', 9.4, 6.6];
+    if (S.day === 19 && h >= 12 && h < 17) return ['village', 34.0, 20.5];
+    if (S.day === 20 && h < 12) return ['lin', 9.4, 6.6];
+    if (S.day === 20 && h >= 17) return ['village', 53.3, 7.7];
     if (h >= 17 && h < 20) return ['village', 53.3, 7.7];
     if (inClass()) return ['school', 9.5, 4.7];
     if (h < 12) return ['lin', 9.4, 6.6];
@@ -1564,10 +1695,17 @@ function rineSpot() {
   }
   return h < 12 ? ['lin', 9.4, 6.6] : h < 17 ? ['village', 31.6, 22.8] : h < 21 ? ['village', 53.3, 7.7] : ['lin', 9.4, 6.6];
 }
-const rinePlace = () => { const [m, x, y] = rineSpot(); return m === 'school' ? 'school' : m === 'lin' ? 'home' : x > 49 ? 'hill' : y > 38 ? 'bus' : x < 25 ? 'square' : (S.ch === 2 || x < 36) ? 'bridge' : 'field'; };
+const rinePlace = () => {
+  const [m, x, y] = rineSpot();
+  if (m === 'pine_ridge') return 'pine';
+  if (m === 'lotus_creek') return 'lotus';
+  if (m === 'tea_fields') return 'tea';
+  if (m === 'hill_shrine') return 'shrine';
+  return m === 'school' ? 'school' : m === 'lin' ? 'home' : x > 49 ? 'hill' : y > 38 ? 'bus' : x < 25 ? 'square' : (S.ch === 2 || x < 36) ? 'bridge' : 'field';
+};
 function maybeAskDate(ls) {
-  if (!S.date.done && !S.date.ask && S.att >= 20 && (S.day === 4 || S.day === 5)) {
-    ls.push(['Rine', 'You\'re looking at me like you want to say something.'], ['Max', '(Ask her to go to town on Monday?)', ['"There\'s a bus to town. Do you... want to go? Monday, after school."', '"Nothing. Never mind."']]);
+  if (!S.date.done && !S.date.ask && S.att >= 20 && S.day >= 4 && S.day <= 8) {
+    ls.push(['Rine', 'You\'re looking at me like you want to say something.'], ['Max', '(Ask her to go to town on Day 9?)', ['"There\'s a bus to town. Do you... want to go with me? Day 9, after school."', '"Nothing. Never mind."']]);
     return true;
   }
   return false;
@@ -1576,34 +1714,49 @@ function talkRine() {
   if (S.ch === 2) return talkRine2();
   const place = rinePlace(), first = S.talked.rine !== S.day;
   if (S.festival) return festivalTalk();
-  if (S.day === 8 && place === 'field' && !has('sq8Done')) return sceneSquare8();
-  if (S.day === 8 && place === 'bridge' && !has('sq8Done')) return sceneSquare8();
-  if (S.day === 8 && !has('sq8Done')) return sceneSquare8();
-  if (S.day === 8 && place === 'bridge' && !has('riv8Done')) return sceneRiver8();
-  if (S.day === 9 && cur.id === 'lin' && !has('suit9Done')) return sceneSuitcase9();
-  if (S.day === 9 && place === 'bridge' && !has('riv9Done')) return sceneRiver9();
+  if (S.day === 11 && !has('sq8Done')) return sceneSquare8();
+  if (S.day === 11 && place === 'bridge' && !has('riv8Done')) return sceneRiver8();
+  if (S.day === 19 && cur.id === 'lin' && !has('suit9Done')) return sceneSuitcase9();
+  if (S.day === 19 && place === 'bridge' && !has('riv9Done')) return sceneRiver9();
   if (S.day === 5 && !has('zhang5Done')) return sceneStudyGroup5();
   if (S.day === 5 && !has('diaryDone')) return sceneDiary();
   if (S.day === 4 && S.min >= 12 * 60 && S.min < 17 * 60 && !has('hill4Done')) return sceneHill4();
   if (S.day === 7 && place === 'hill' && !has('hill7Done')) return sceneHill7();
-  if (S.day === 7 && place === 'field' && !has('lav7Done')) return sceneLav7();
-  if (S.day === 7 && inClass() && !has('notebookDone')) return sceneNotebook7();
+  if (S.day === 7 && (place === 'field' || place === 'tea') && !has('lav7Done')) return sceneLav7();
+  if (S.day === 8 && place === 'pine' && !has('pine8Done')) return scenePine8();
+  if (S.day === 12 && inClass() && !has('notebookDone')) return sceneNotebook7();
+  if (S.day === 13 && place === 'shrine' && !has('shrine13Done')) return sceneShrine13();
+  if (S.day === 14 && cur.id === 'lin' && !has('plan14Done')) return scenePlan14();
+  if (S.day === 16 && place === 'pine' && !has('pine16Done')) return scenePine16();
+  if (S.day === 18 && cur.id === 'school' && !has('desk18Done')) return sceneDesk18();
+  if (S.day === 18 && place === 'shrine' && !has('shrine18Done')) return sceneShrine18();
   if (S.day === 3 && inClass() && !has('examDone')) return sceneExam3();
   if (S.day === 2 && inClass() && !has('study2Done')) return sceneStudy2();
   if (place === 'hill' && S.day >= 3 && S.att >= 30 && !S.known.has('osmanthus')) {
-    S.known.add('osmanthus'); addAtt(6); S.talked.rine = S.day;
+    S.known.add('osmanthus'); S.shared.add('osmanthus'); S.clues.add('osmanthus'); addAtt(6); S.talked.rine = S.day;
     return say([['Rine', 'This tree is older than the village. Grandma Su says it was here when her mother was a girl.'],
       ['Rine', 'Every year, late in the summer, it blooms. Tiny gold flowers. The whole hill smells like... like something I can\'t put in words.'],
       ['Rine', 'If I could put one smell in a bottle, it would be this one. Osmanthus. So I would never forget this hill.'],
       ['Max', '(You say nothing. But something in your chest writes it down.)']], () => {
-      hint('bottle', 'You know all three. Mix them at your desk and give her the bottle.');
-      if ((S.day === 4 || S.day === 5) && !S.date.done && !S.date.ask && S.att >= 20) talkRine();
+      hint('bottle', 'You know all three heart notes. Mix them at your desk or keep collecting all 9 scents.');
+      if (S.day >= 4 && S.day <= 8 && !S.date.done && !S.date.ask && S.att >= 20) talkRine();
     });
   }
   if (S.bottle) return giveBottle();
+  const shareKey = S.talked.ever ? NOTES.find(k => S.inv[k] && !S.shared.has(k)) : null;
+  if (shareKey) {
+    S.known.add(shareKey); S.shared.add(shareKey); S.clues.add(shareKey); addAtt(3); S.talked.rine = S.day;
+    const [r1, r2] = RINE_SCENT[shareKey];
+    return say([
+      ['Rine', `(She catches the scent on your sleeve.) Wait—is that ${ING[shareKey].name.toLowerCase()}?`],
+      ['Rine', r1],
+      ['Rine', r2],
+      ['Max', `(Rine adds ${ING[shareKey].name.toLowerCase()} to the margin of her notebook.)`]
+    ], () => toast(`Scent shared: ★ ${ING[shareKey].name} (${S.shared.size}/9)`, 4));
+  }
   if (first) addAtt(5);
   S.talked.rine = S.day;
-  if (S.date.ask && S.day === 6 && S.min >= 15 * 60 + 30) return say([['Rine', 'The bus leaves soon. Meet me at the stop.']]);
+  if (S.date.ask && S.day === 9 && S.min >= 15 * 60 + 30) return say([['Rine', 'The bus leaves soon. Meet me at the stop.']]);
   if (!S.talked.ever) {
     S.talked.ever = true;
     return say([
@@ -1642,16 +1795,79 @@ function talkRine() {
   }
   if (has('kangDate') && !has('kangDateLine')) {
     flag('kangDateLine');
-    return say([['Rine', 'Thank you for... nothing, on Monday. The truck was loud, Max. You weren\'t there.']]);
+    return say([['Rine', 'Thank you for... nothing, on Day 9. The truck was loud, Max. You weren\'t there.']]);
   }
   const ls = [];
   if (S.att >= 10 && first && place === 'hill') ls.push(['Rine', 'Oh. You again. Good.']);
-  ls.push(['Rine', RINE_LINES[place][(S.att + S.day) % 3]]);
+  ls.push(['Rine', (RINE_LINES[place] || RINE_LINES.hill)[(S.att + S.day) % 3]]);
   const asked = maybeAskDate(ls);
-  if (!asked && (S.day === 4 || S.day === 5) && S.att < 20 && !S.date.done) {
+  if (!asked && S.day >= 4 && S.day <= 8 && S.att < 20 && !S.date.done) {
     ls.push(['Rine', 'You\'re looking at me like you want to say something.'], ['Rine', '...Ask me when you mean it.']);
   }
   say(ls, i => { if (asked && i === 0) return askOut(); if (S.att < 30) hint('hill', 'Rine goes to the hill every evening. She only opens up to people she notices.'); });
+}
+function scenePine8() {
+  flag('pine8Done'); S.talked.rine = S.day; addAtt(4); S.clues.add('pine');
+  say([
+    ['Rine', 'My father brought me up here when I was six. He taught me how pine needles smell different before rain.'],
+    ['Max', '(Cool mist drifts across the lookout rail.)', ['"It\'s quieter up here."', '(Stand beside her and breathe in the pine air.)']]
+  ], i => {
+    if (i === 0) { addVoice(1); addAtt(2); say([['Rine', 'It is. Up here you don\'t have to pack anything yet.']]); }
+    else { addAtt(1); say([['Rine', 'See? Even the cold smells green.']]); }
+  });
+}
+function sceneShrine13() {
+  flag('shrine13Done'); S.talked.rine = S.day; addAtt(5); S.clues.add('incense');
+  say([
+    ['Rine', 'The transfer letter arrived this morning. It has my name printed in blue ink.'],
+    ['Rine', 'Everyone congratulates me like I won a race. I only stood still long enough to be sent somewhere else.'],
+    ['Max', '(What do you say?)', ['"You don\'t have to be excited."', '"Qinghe won\'t forget you."', '(Touch the sleeve of her jacket.)']]
+  ], i => {
+    if (i === 0) { addVoice(2); addAtt(4); say([['Rine', '(She lets out a breath she seems to have held all week.) Thank you, Max.']]); }
+    else if (i === 1) { addVoice(2); addAtt(3); say([['Rine', 'And I won\'t forget Qinghe. Or the boy who sat behind me.']]); }
+    else { addAtt(2); say([['Rine', '(She holds your sleeve back for just one second.)']]); }
+  });
+}
+function scenePlan14() {
+  flag('plan14Done'); S.talked.rine = S.day; addAtt(3);
+  say([
+    ['Max', '(Rain patters on the Lin tiles. Empty paper boxes lean against the bedroom wall.)'],
+    ['Rine', 'Only six days until the festival. If you were going to bottle a whole summer, Max... how many scents would fit?'],
+    ['Max', '(What do you answer?)', ['"Every smell you showed me."', '"Three is enough to start. Nine to remember."', '(Nod quietly.)']]
+  ], i => {
+    if (i < 2) { addVoice(1); addAtt(2); say([['Rine', 'Then don\'t forget the rain today either.']]); }
+    else say([['Rine', '...Always keeping secrets.']]);
+  });
+}
+function scenePine16() {
+  flag('pine16Done'); S.talked.rine = S.day; addAtt(4);
+  say([
+    ['Rine', 'Half my shelf is already in brown boxes, and this ridge still looks exactly the same.'],
+    ['Max', '(Talk about next week?)', ['"I\'ll walk up here after you leave."', '(Watch the mist drift through the cedars.)']]
+  ], i => {
+    if (i === 0) { addVoice(2); addAtt(3); say([['Rine', 'Write and tell me if the mist still catches on that corner boulder.']]); }
+    else say([['Rine', 'Good. Don\'t spoil it with promises yet.']]);
+  });
+}
+function sceneDesk18() {
+  flag('desk18Done'); S.talked.rine = S.day; addAtt(4);
+  say([
+    ['Rine', 'Two days left. Look at our carved initials in the wood. Someone scrubbed the blackboard, but nobody touched the desks.'],
+    ['Max', '(She runs her finger along the chalk ledge.)', ['"I\'ll sit in the back row alone next term."', '"Leave your eraser."']]
+  ], i => {
+    addVoice(1); addAtt(2);
+    say([['Rine', i === 0 ? 'Sit near the window instead. You can smell the jasmine faster there.' : 'Ha. You already kept the old one for four months.']]);
+  });
+}
+function sceneShrine18() {
+  flag('shrine18Done'); S.talked.rine = S.day; addAtt(4);
+  say([
+    ['Rine', 'Look down at the valley. They lit two test lanterns in the square already.'],
+    ['Max', '(She sounds steady tonight, but her fingers tighten on the stone rail.)', ['"Two days, and then the festival."', '(Stand closer beside her.)']]
+  ], i => {
+    if (i === 0) { addVoice(1); addAtt(2); say([['Rine', 'Don\'t count the hours, Max. We\'ll run out of them too fast.']]); }
+    else say([['Rine', '(She leans her shoulder lightly against yours while the bell rope sways.)']]);
+  });
 }
 function sceneStudy2() {
   flag('study2Done'); S.talked.rine = S.day; addAtt(5);
@@ -1783,7 +1999,7 @@ function sceneHill7() {
   say([
     ['Kang', 'Uncle Lin, the forestry station should hang lanterns on the hill. The whole village will come up. I\'ll bring the truck and the cassette player.'],
     ['Uncle Lin', 'The hill is not a stage, boy. It\'s a tree.'],
-    ['Kang', '(seeing Max) Tofu boy! Friday night. You coming up?'],
+    ['Kang', '(seeing Max) Tofu boy! Harvest Festival night. You coming up?'],
     ['Rine', '(She looks at you. She does not say anything. She is waiting for something, and you both know it.)'],
     ['Max', '(What do you say?)', ['"I\'ll be here."', '"I\'ll bring something."', '(Nod.)']]
   ], i => {
@@ -1794,7 +2010,7 @@ function sceneHill7() {
 function sceneSquare8() {
   flag('sq8Done'); S.talked.rine = S.day; addAtt(5);
   say([
-    ['Kang', 'Rine. The festival\'s Friday. Come with me. I\'ll bring the truck, and a cassette player, and two bottles of orange soda.'],
+    ['Kang', 'Rine. The festival is coming up. Come with me. I\'ll bring the truck, and a cassette player, and two bottles of orange soda.'],
     ['Max', '(The square goes quiet. Everyone looks at Rine. Then everyone looks at you.)', ['"She\'s coming with me."', '"She can choose."', '(Say nothing. Leave the square.)', '(Say nothing. Stay where you are.)']]
   ], i => {
     if (i === 0) {
@@ -1821,12 +2037,12 @@ function sceneRiver8() {
     ['Rine', 'You gave me a smell. It was the best thing anyone ever gave me. And I still wanted to hear you say something. Just once.'],
     ['Max', '(What do you say?)', ['"I\'m not good with words."', '"I notice things."', '"I don\'t want you to go."', '(Silence.)']]
   ], i => {
-    if (i === 0) { addVoice(1); addAtt(2); say([['Rine', 'I know. Try anyway. Tomorrow.']]); }
+    if (i === 0) { addVoice(1); addAtt(2); say([['Rine', 'I know. Try anyway. Before the festival.']]); }
     else if (i === 1) { addVoice(1); addAtt(2); say([['Rine', 'I know that too. It\'s not the same as talking.']]); }
     else if (i === 2) {
       addVoice(3);
-      if (S.att >= 40) { addAtt(6); say([['Rine', '(She looks at the water for a long time.)'], ['Rine', 'Then say that on Friday. In front of the tree. Not to the river.']]); }
-      else { addAtt(-2); say([['Rine', 'You don\'t get to say that now. You get to say it on Friday, or not at all.']]); }
+      if (S.att >= 40) { addAtt(6); say([['Rine', '(She looks at the water for a long time.)'], ['Rine', 'Then say that at the festival. In front of the tree. Not to the river.']]); }
+      else { addAtt(-2); say([['Rine', 'You don\'t get to say that now. You get to say it on Day 20, or not at all.']]); }
     } else {
       addAtt(-3); flag('rineCold');
       say([['Rine', '...Right.'], ['Max', '(She walks home. The mint smells like a clean morning. You will remember that for the rest of your life.)']]);
@@ -1850,7 +2066,7 @@ function sceneRiver9() {
   const ls = [['Rine', 'The river smells the same as when I was seven. That\'s the thing about water. It doesn\'t know anything has changed.']];
   if (has('blankPage')) { ls.push(['Rine', 'Here. Your notebook. I filled in the page you left.'], ['Max', '(Her handwriting is very small. "He was here. He always was.")'], ['Rine', 'Don\'t read it in front of me.']); }
   if (has('lavenderSprig')) { ls.push(['Rine', '(She takes the sprig out of your shirt pocket, and puts it in her notebook, between two pages.)'], ['Rine', 'There. Now the book smells like the field. It\'s the only thing in it that will.']); }
-  ls.push(['Max', '(What do you say before Friday?)', ['"I\'ll write every week."', '"Will you come back?"', '"I\'m going to say something tomorrow."', '(Say nothing. Sit down next to her.)']]);
+  ls.push(['Max', '(What do you say before the festival?)', ['"I\'ll write every week."', '"Will you come back?"', '"I\'m going to say something tomorrow."', '(Say nothing. Sit down next to her.)']]);
   say(ls, i => {
     if (i === 0) { addVoice(2); addAtt(3); say([['Rine', 'Every week. And I\'ll write back. I\'m bad at it. Expect four letters a year and a lot of pressed flowers.']]); }
     else if (i === 1) { addVoice(2); addAtt(3); say([['Rine', 'In the summer. The bus is the same bus. The tree is the same tree.'], ['Rine', 'The question is whether you\'re the same boy.']]); }
@@ -1859,16 +2075,16 @@ function sceneRiver9() {
   });
 }
 function askOut() {
-  flag('dateAsked'); S.date.ask = true; S.date.day = 6;
-  say([['Rine', 'Town? ... Okay. Okay!'], ['Rine', 'Monday, after school. The 15:30 bus. Meet me at the stop.'], ['Max', '(You nod. You are fairly sure your ears are visible from the hill.)']], () => hint('date', 'Day 6 (Monday) at 15:30: meet Rine at the bus stop on the south road.'));
+  flag('dateAsked'); S.date.ask = true; S.date.day = 9;
+  say([['Rine', 'Town? ... Okay. Okay!'], ['Rine', 'Day 9, after school. The 15:30 bus. Meet me at the stop.'], ['Max', '(You nod. You are fairly sure your ears are visible from the hill.)']], () => hint('date', 'Day 9 at 15:30: meet Rine at the bus stop on the south road.'));
 }
 function giveBottle() {
-  const b = S.bottle, hit = b.filter(k => NOTES.includes(k)), n = hit.length, fresh = !S.given.has(b.join('+'));
-  S.bottle = null; S.given.add(b.join('+')); hit.forEach(k => S.known.add(k));
-  if (fresh) addAtt([2, 8, 16, 30][n]);
-  if (n === 3) { S.promise = true;
-    return say([['Rine', '(She opens the bottle. She goes very quiet.)'], ['Rine', 'Jasmine. Rose. Osmanthus.'], ['Rine', 'This is the whole summer. How did you—'], ['Rine', 'No. Don\'t tell me. I want to guess.'],
-      ['Rine', 'Friday night. The festival. I\'ll be on the hill, under the tree. Don\'t be late, Max.'], ['Max', '(Your ears are on fire. You nod.)']]); }
+  const b = S.bottle, hit = b.filter(k => NOTES.includes(k)), coreHit = b.filter(k => CORE_NOTES.includes(k)), n = hit.length, fresh = !S.given.has(b.join('+'));
+  S.bottle = null; S.given.add(b.join('+')); hit.forEach(k => { S.known.add(k); S.shared.add(k); S.clues.add(k); });
+  if (fresh) addAtt([2, 8, 16, 30][Math.min(3, n)]);
+  if (coreHit.length === 3 || (n === 3 && S.known.size >= 6)) { S.promise = true;
+    return say([['Rine', '(She opens the bottle. She goes very quiet.)'], ['Rine', hit.map(k => ING[k].name).join('. ') + '.'], ['Rine', 'This is the whole summer. How did you—'], ['Rine', 'No. Don\'t tell me. I want to guess.'],
+      ['Rine', 'Festival night. On the hill, under the tree. Don\'t be late, Max.'], ['Max', '(Your ears are on fire. You nod.)']]); }
   const ls = n === 0 ? [['Rine', 'Oh. For me?'], ['Rine', `${bottleName(b)}. It\'s... nice. A little like the mosquito coils my grandma burns.`], ['Rine', 'But thank you, Max. Nobody has ever given me a smell before.']]
     : n === 1 ? [['Rine', '(She opens the bottle. Her eyes widen.)'], ['Rine', `${ING[hit[0]].name}. It smells like ${MEM[hit[0]]}. How did you know?`], ['Rine', 'Nobody knows that. ...Thank you. Really.'], ['Max', '(You shrug. Your ears are on fire.)']]
     : [['Rine', '(She opens the bottle. She goes quiet for a long moment.)'], ['Rine', `This smells like ${MEM[hit[0]]}. And like ${MEM[hit[1]]}.`], ['Rine', 'You... actually listened. Max, you\'re strange. Good strange.']];
@@ -1880,10 +2096,10 @@ function talkLing() {
     if (has('tape')) return say([['Ling', 'She played my tape until it went soft. She says it smells like the shop. That\'s Rine for you.']]);
     return say([['Ling', 'She came back and the first thing she asked was where you were. I said: "Where he always is." She said: "Good." Disgusting. I love it.']]);
   }
-  if (!S.known.has('jasmine')) { S.known.add('jasmine');
+  if (!S.known.has('jasmine')) { S.known.add('jasmine'); S.clues.add('jasmine');
     return say([['Ling', 'Max! You\'re staring at Rine again. Your ears are red, you know.'], ['Max', 'I\'m not—'], ['Ling', 'Relax. Everyone knows except her. ...Want a hint? Free of charge.'],
       ['Ling', 'She gets to school early. Every morning she stands by the east wall, where the jasmine grows. Smells it for five minutes. Weird, right?'],
-      ['Ling', 'And there\'s a festival on the last Friday. The whole village. She\'ll be on the hill. Bring her something that smells like she does.']], () => hint('jasmine', 'Jasmine grows by the east wall of the school. Pick some, mix it at your desk at home, give it to her.')); }
+      ['Ling', 'And there\'s a festival on the last night. The whole village. She\'ll be on the hill. Bring her something that smells like she does.']], () => hint('jasmine', 'Jasmine grows by the east wall of the school. Pick some, mix it at your desk at home, give it to her.')); }
   if (S.day >= 2 && !has('tapeChoice')) {
     flag('tapeChoice');
     return say([
@@ -1896,23 +2112,31 @@ function talkLing() {
       else { if (i === 2) addVoice(1); say([['Ling', i === 0 ? 'You don\'t have five mao either? Fine. I\'ll sing it to her myself.' : 'Fine. I\'ll sing it to her myself. In my own voice. She will leave on the bus to escape it.']]); }
     });
   }
-  if (S.day === 8 && !has('ling8Done')) {
+  if (S.day === 12 && !has('shrineHint12')) {
+    flag('shrineHint12');
+    return clue('incense', '(Ling whispers: "Did you know there\'s an old Hillside Shrine up north-east past the pines? Rine\'s mother burned incense there before she moved away.")');
+  }
+  if (S.day === 18 && !has('ling8Done')) {
     flag('ling8Done');
-    const ls = [['Ling', 'Listen to me. I have thought about this for a week.'], ['Ling', 'Bring the bottle Friday. And say one sentence. Not two. One. Girls remember the one.']];
+    const ls = [['Ling', 'Listen to me. I have thought about this for two weeks.'], ['Ling', 'Bring the bottle on Day 20. And say one sentence. Not two. One. Girls remember the one.']];
     if (has('tape')) { flag('tapeHanded'); addAtt(2); ls.push(['Ling', 'Here. The cassette. Give it to her after. If she doesn\'t want it, it\'s a tape about a girl crying on purpose. It\'s still a good tape.']); }
     return say(ls);
   }
-  if (S.day === 10 && !has('ling10Done')) {
+  if (S.day >= 15 && S.day <= 19) {
+    const miss = NOTES.find(k => !S.clues.has(k) && !S.known.has(k));
+    if (miss) return say([['Ling', `Still hunting scents for your diary? Try this: ${CLUES[miss]}`]], () => clue(miss));
+  }
+  if (S.day === 20 && !has('ling10Done')) {
     flag('ling10Done');
     return say([['Ling', 'The hill. After the lanterns are lit. Bring the bottle. Bring your mouth.'], ['Ling', 'And Max. If it goes badly, I will still talk to you. Somebody has to.']]);
   }
   if (S.day >= 3 && !S.known.has('rose')) return say([['Ling', 'Psst. Ask Grandma Su at the market about Rine\'s mother. There\'s a story there.']]);
   if (S.day >= 3 && !S.known.has('osmanthus') && S.att >= 30) return say([['Ling', 'She\'s at the hill every evening, you know. Under that big tree. Just standing there. Go talk to her.']]);
-  if (!S.date.done && !S.date.ask && S.att >= 20 && (S.day === 4 || S.day === 5)) return say([['Ling', 'You\'re at twenty. That\'s the number where a girl says yes if you ask her to do something. I\'m not saying ask her. I\'m saying.']]);
+  if (!S.date.done && !S.date.ask && S.att >= 20 && S.day >= 4 && S.day <= 8) return say([['Ling', 'You\'re at twenty. That\'s the number where a girl says yes if you ask her to do something. Wait—go ask her before Day 9.']]);
   say([['Ling', LING_LINES[(S.day + S.att) % LING_LINES.length]]]);
 }
 function talkSu() {
-  if (S.ch === 1 && S.festival) return say([['Su', 'Tonight, no charge. The whole square. Go on, go. You\'ve been standing there since Tuesday.']]);
+  if (S.ch === 1 && S.festival) return say([['Su', 'Tonight, no charge. The whole square. Go on, go. You\'ve been standing there since last week.']]);
   if (S.ch === 1 && S.day === 2 && has('tofuTaken') && !has('helpedTofu2') && S.min < 12 * 60) {
     return say([
       ['Su', 'Careful with those baskets, tofu boy. Set them down steady on the counter.']
@@ -1930,10 +2154,21 @@ function talkSu() {
     })));
   }
   if (S.fish) { const n = S.fish; S.fish = 0; S.money += 3 * n; return say([['Su', `River carp? ${n > 1 ? n + ' of them. ' : ''}I\'ll give you three mao ${n > 1 ? 'each' : ''}. My grandson will eat anything that swims.`]]); }
-  if (S.day >= 3 && !S.known.has('rose')) { S.known.add('rose');
+  if (S.ch === 1 && S.day === 4 && !has('suTea4')) {
+    flag('suTea4'); S.money += 2;
+    return say([
+      ['Su', 'Help an old woman sort the tea tray by color? Warm morning leaves come from the Terraced Tea Fields out west.'],
+      ['Su', 'Good eye, boy. Here—two mao for tea money, and remember that warm toasted smell if you visit the terraces.']
+    ], () => clue('tea'));
+  }
+  if (S.day >= 3 && !S.known.has('rose')) { S.known.add('rose'); S.clues.add('rose');
     return say([['Su', 'Ah, the tofu boy\'s son. Orange soda, one mao. Mosquito coil, two.'], ['Max', 'Grandma Su... what does Rine\'s mother do in Shanghai?'],
       ['Su', 'That girl. Her mother worked at a perfume counter before she left. Every Spring Festival she sends the girl a little bottle. Rose water. Real stuff, from the city.'],
       ['Su', 'The girl opens it once a year, sniffs it, and puts it away. Then she goes up the hill and comes back smelling like the old tree. I don\'t understand young people.']], () => hint('rose', 'Roses grow in the garden west of the school path. Mint grows on the riverbank.')); }
+  if (S.ch === 1 && S.day >= 15) {
+    const miss = NOTES.find(k => !S.clues.has(k) && !S.known.has(k));
+    if (miss) return say([['Su', `Still hunting around Qinghe, tofu boy? Listen to an old stallkeeper: ${CLUES[miss]}`]], () => clue(miss));
+  }
   if (S.day >= 3 && !S.known.has('osmanthus')) return say([['Su', 'The girl goes up the hill every evening. Her mother used to do that too. That old tree has a smell, you know. Not for me. I\'m too old for it.']]);
   say([['Su', S.ch === 2 ? 'So the city girl is back. And you are standing at my stall. Go. Buy her a soda. Take one for yourself. Pay me tomorrow.' : SU_LINES[(S.day + S.att) % SU_LINES.length]]]);
 }
@@ -2005,7 +2240,11 @@ function talkDad() {
       else say([['Dad', '...Right.']]);
     });
   }
-  say([['Dad', S.day === 5 ? 'The night shift doesn\'t wait. Neither does Friday.' : 'A boy who can fix a bicycle can fix a tractor. Think about it.']]);
+  if (S.day === 14 && !has('dad14Done')) {
+    flag('dad14Done');
+    return say([['Dad', 'Two rains in one summer means the autumn harvest festival will have clear skies. Finish whatever you\'re mixing at that desk before Day 20.']]);
+  }
+  say([['Dad', S.day === 5 ? 'The night shift doesn\'t wait. Neither does the harvest.' : 'A boy who can fix a bicycle can fix a tractor. Think about it.']]);
 }
 function talkKang() {
   if (S.day === 4 && !has('bike')) return talkDad();
@@ -2017,20 +2256,20 @@ function talkKang() {
       ['Ling', '(to Max) He is very... tall. And he talks. Do you know how rare that is in this village?']
     ]);
   }
-  if (S.day === 7 && S.min >= 17 * 60) return !has('hill7Done') ? sceneHill7() : say([['Kang', 'Friday night, tofu boy. Don\'t forget.']]);
-  if (S.day === 8) return !has('sq8Done') ? sceneSquare8() : say([['Kang', has('claimed') ? 'Fair enough, tofu boy. Let\'s see what you say on Friday.' : 'She said yes. That\'s all there is to it.']]);
-  if (S.day === 10) {
+  if (S.day === 7 && S.min >= 17 * 60) return !has('hill7Done') ? sceneHill7() : say([['Kang', 'Festival night, tofu boy. Don\'t forget.']]);
+  if (S.day === 11) return !has('sq8Done') ? sceneSquare8() : say([['Kang', has('claimed') ? 'Fair enough, tofu boy. Let\'s see what you say on festival night.' : 'She said yes. That\'s all there is to it.']]);
+  if (S.day === 20) {
     if (has('claimed')) return say([['Kang', '(He nods at you across the square. He lifts the soda bottle a little. It is not a toast. It is close enough.)']]);
-    return say([['Kang', 'No hard feelings, tofu boy. Whoever she chooses, she still leaves on Saturday.'], ['Kang', '...Look. I\'m not the bad one here. I\'m just the one who asked.']]);
+    return say([['Kang', 'No hard feelings, tofu boy. Whoever she chooses, she still leaves in the morning.'], ['Kang', '...Look. I\'m not the bad one here. I\'m just the one who asked.']]);
   }
   say([['Kang', 'A radio is a tractor with the noise taken out.']]);
 }
 function festivalTalk() {
-  const b = S.bottle, hit = b ? b.filter(k => NOTES.includes(k)) : [], n = hit.length, fullSet = S.promise || n === 3;
+  const b = S.bottle, hit = b ? b.filter(k => NOTES.includes(k)) : [], coreHit = b ? b.filter(k => CORE_NOTES.includes(k)) : [], n = hit.length, fullSet = S.promise || coreHit.length === 3 || (n === 3 && S.known.size >= 6);
   if (!b && !S.promise) {
     return say([
       ['Rine', 'You came. ... Your hands are empty.'],
-      ['Max', '(There is still time. There is a table by your house. There are three scents in your diary.)']
+      ['Max', '(There is still time. There is a desk at home. Check your Scent Diary.)']
     ]);
   }
   const ls = [];
@@ -2039,7 +2278,7 @@ function festivalTalk() {
     if (S.promise) {
       ls.push(['Rine', 'You came. I was afraid you\'d give me the bottle and think that was enough.'], ['Max', 'It wasn\'t enough?'], ['Rine', 'It was the best thing anyone ever gave me.']);
     } else {
-      ls.push(['Rine', '(She opens the bottle. She goes very quiet.)'], ['Rine', 'Jasmine. Rose. Osmanthus.'], ['Rine', 'This is the whole summer. How did you—'], ['Rine', 'No. Don\'t tell me. I want to guess.']);
+      ls.push(['Rine', '(She opens the bottle. She goes very quiet.)'], ['Rine', hit.map(k => ING[k].name).join('. ') + '.'], ['Rine', 'This is the whole summer. How did you—'], ['Rine', 'No. Don\'t tell me. I want to guess.']);
     }
   } else if (n > 0) {
     S.bottle = null;
@@ -2200,7 +2439,7 @@ function finale() {
 
 // ---------- time, days, crafting ----------
 function nextDay() {
-  if (S.ch === 1 && S.day === 6 && !S.date.done && !has('kangDate')) { S.date.ask = false; flag('kangDate'); addAtt(-4); }
+  if (S.ch === 1 && S.day === 9 && !S.date.done && !has('kangDate')) { S.date.ask = false; flag('kangDate'); addAtt(-4); }
   S.day++; S.min = (S.ch === 1 && S.day === 2) ? 6 * 60 + 30 : 7 * 60;
   max.x = 6; max.y = 33.2; go('village', 6, 33.2);
   for (const p of picks) { p.alive = true; p.m.visible = !isRain(); }
@@ -2211,7 +2450,7 @@ function nextDay() {
 function sleep() {
   if (S.date.evening) return say([['Max', '(Rine is waiting by the river.)']]);
   if (S.min < 16 * 60 && !S.date.on) return sitWait('bed');
-  if (S.ch === 1 && S.day === 10) return say([['Max', '(Not tonight. Tonight is the festival.)']]);
+  if (S.ch === 1 && S.day === 20) return say([['Max', '(Not tonight. Tonight is the festival.)']]);
   if (S.min < 16 * 60) return say([['Max', '(Sleep? The sun is still up. You have things to find.)']]);
   if (S.ch === 1 && S.day === 2 && !has('helpedTofu2')) {
     return say([['Mom', 'I carried both baskets myself. My back is a forty-year-old back, Max. It was not built for two baskets.'], ['Max', NIGHT_CARDS[2]]], nextDay);
@@ -2256,18 +2495,18 @@ function drawCraft() {
   const owned = Object.keys(ING).filter(k => S.inv[k]), box = $('craft');
   box.innerHTML = '';
   const title = document.createElement('div'); title.className = 'craft-title';
-  title.textContent = uiMode === 'mobile' ? 'MIX A PERFUME (tap up to 3)' : 'MIX A PERFUME (1-9 choose up to 3, Enter bottle)';
+  title.textContent = uiMode === 'mobile' ? 'MIX A PERFUME (tap up to 3)' : 'MIX A PERFUME (1-9 or click up to 3, Enter bottle)';
   box.appendChild(title);
   const list = document.createElement('div'); list.className = 'craft-list';
   owned.forEach((k, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'craft-item' + (sel.includes(k) ? ' sel' : '');
-    b.textContent = `${i + 1}. ${S.known.has(k) ? '★ ' : '  '}${ING[k].name} ×${S.inv[k]}${sel.includes(k) ? '   ✓' : ''}`;
-    b.addEventListener('click', () => craftKey(String(i + 1)));
+    b.textContent = `${i + 1}. ${S.known.has(k) ? '★ ' : S.clues.has(k) ? '◈ ' : '  '}${ING[k].name} ×${S.inv[k]}${sel.includes(k) ? '   ✓' : ''}`;
+    b.addEventListener('click', () => toggleCraftItem(k));
     list.appendChild(b);
   });
   box.appendChild(list);
   const noteEl = document.createElement('div'); noteEl.className = 'craft-note';
-  noteEl.textContent = sel.length ? 'Bottle: ' + bottleName(sel) : '★ = a scent from your diary';
+  noteEl.textContent = sel.length ? 'Bottle: ' + bottleName(sel) : '★ = shared diary scent · ◈ = clue';
   box.appendChild(noteEl);
   const btns = document.createElement('div'); btns.className = 'craft-btns';
   const okBtn = document.createElement('button'); okBtn.type = 'button'; okBtn.className = 'btn' + (sel.length ? ' on' : '');
@@ -2278,21 +2517,27 @@ function drawCraft() {
   escBtn.addEventListener('click', () => craftKey('escape'));
   btns.append(okBtn, escBtn); box.appendChild(btns);
 }
+function toggleCraftItem(i) {
+  if (sel.includes(i)) sel = sel.filter(s => s !== i);
+  else if (sel.length < 3) sel.push(i);
+  sfx('select');
+  drawCraft();
+}
 function craftKey(k) {
   const owned = Object.keys(ING).filter(i => S.inv[i]);
-  if (k >= '1' && k <= '9' && owned[k - 1]) { const i = owned[k - 1]; if (sel.includes(i)) sel = sel.filter(s => s !== i); else if (sel.length < 3) sel.push(i); sfx('select'); }
+  if (k >= '1' && k <= '9' && owned[k - 1]) { return toggleCraftItem(owned[k - 1]); }
   else if (k === 'enter' && sel.length) {
     sfx('bottle'); for (const i of sel) S.inv[i]--; S.bottle = sel; $('craft').style.display = 'none'; S.mode = 'play';
-    if (S.ch === 1 && S.day === 9 && S.min >= 17 * 60) {
-      const missing = NOTES.filter(n => !S.known.has(n));
-      if (!missing.length && NOTES.every(n => S.bottle.includes(n))) {
+    if (S.ch === 1 && S.day === 19 && S.min >= 17 * 60) {
+      const missing = CORE_NOTES.filter(n => !S.known.has(n));
+      if (!missing.length && CORE_NOTES.every(n => S.bottle.includes(n))) {
         return say([
           ['Max', '(Jasmine. Rose. Osmanthus. You hold the bottle up to the lamp. It is the colour of weak tea. It looks like nothing.)'],
           ['Max', '(You write on the label: QINGHE, 1986. Your hand is not steady.)']
         ]);
       }
       if (missing.length) {
-        return say([['Ling', `You don't have all three. Don't look at me like that, I've been counting. Go and get the ${ING[missing[0]].name.toLowerCase()}. There is still one night.`]]);
+        return say([['Ling', `You don't have the three heart notes yet. Go and find the ${ING[missing[0]].name.toLowerCase()}. There is still one night.`]]);
       }
     }
     return toast(`You bottle: ${bottleName(sel)}`);
@@ -2601,7 +2846,7 @@ function talkMom() {
       if (i === 0) { flag('awning'); S.money += 3; say([['Mom', 'There. Three mao for your pocket. Don\'t tell your father I pay you for chores.']]); }
     });
   }
-  if (S.ch === 1 && S.day === 10 && !has('mom10Done')) {
+  if (S.ch === 1 && S.day === 20 && !has('mom10Done')) {
     flag('mom10Done');
     const ls = [['Mom', 'Your father\'s old shirt. It fits. Don\'t spill.'], ['Mom', 'Max. I have seen you looking at that girl for a year. I have said nothing. I am saying something now.'], ['Mom', 'A mouth is a tool. Use it.']];
     if (!has('helpedTofu2')) ls.push(['Mom', '...And next summer, you carry the baskets.']);
@@ -2669,11 +2914,13 @@ function renderDiary() {
   sec(`DAY ${S.day} OF ${DAYS[S.ch]} · ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
   row('Goal: ' + goal(), `Rine's attention: ${S.att}% · Voice: ${S.voice} · ${S.money} mao`);
   if (S.ch === 1) {
-    sec('THE THREE SCENTS FOR RINE');
+    sec(`NINE SIGNATURE SCENTS (${S.known.size}/9 · ${S.shared.size} SHARED)`);
     for (const k of NOTES) {
-      const known = S.known.has(k), cnt = S.inv[k] || 0;
-      row(known ? `★ ${ING[k].name}${cnt ? ` (in bag ×${cnt})` : ''}` : `☆ Unknown scent`,
-        known ? `Where: ${ING[k].where} — ${MEM[k]}` : 'Ask Ling, Grandma Su, or follow Rine at dusk.');
+      const known = S.known.has(k), clued = S.clues.has(k), cnt = S.inv[k] || 0, core = CORE_NOTES.includes(k) ? ' [Heart Note]' : '';
+      if (known) row(`★ ${ING[k].name}${core}${cnt ? ` (in bag ×${cnt})` : ''}${S.shared.has(k) ? ' · ✓ Shared' : ''}`, `Where: ${ING[k].where} — ${MEM[k]}`);
+      else if (clued) row(`◈ Clue: ${ING[k].name}${core}${cnt ? ` (in bag ×${cnt})` : ''}`, `${CLUES[k]}${cnt ? ' (Talk to Rine to share it!)' : ''}`);
+      else if (cnt) row(`◇ ${ING[k].name} ×${cnt}`, `Found near ${ING[k].where}. Show it to Rine.`);
+      else row(`☆ Undiscovered scent${core}`, 'Inspect props around the village, school, and trails for clues.');
     }
     const wild = Object.keys(ING).filter(k => !NOTES.includes(k) && (S.inv[k] || S.known.has(k)));
     if (wild.length) {
@@ -2682,7 +2929,7 @@ function renderDiary() {
     }
     sec('PERFUME & SUMMER');
     row('Bottle: ' + (S.bottle ? bottleName(S.bottle) : 'Empty (mix at your desk)'),
-      S.date.done || S.date.day === 6 ? `Town date sparks: ${S.date.spark} of 5` : 'Harvest Festival is on night 10.');
+      S.date.done || S.date.day === 9 ? `Town date sparks: ${S.date.spark} of 5 · Harvest Festival: night 20` : 'Harvest Festival is on night 20.');
   } else {
     sec(`THREE SMELLS FOR HER (${S.memories.length}/3)`);
     S.memories.forEach((k, idx) => row(`${idx + 1}. ${ING[k].name}`, MEM2[k]));
@@ -2761,7 +3008,7 @@ function press(k) {
     if (sv) { restore(sv); syncTouchUI(); return; }
     go('home', 3.5, 4.6); syncTouchUI();
     return say([['Qinghe, 1986', 'The summer the first colour TV came to the square, and the last jasmine bloomed by the school wall.'],
-      ['Max', 'You are Max. You sit behind Rine in Class 2. In ten days she leaves for the city.'],
+      ['Max', 'You are Max. You sit behind Rine in Class 2. In twenty days she leaves for the city.'],
       ['Max', 'You have never said more than "excuse me" to her. But you know one thing: she collects smells the way other girls collect stamps.'],
       ['Max', 'So here is your plan, you idiot: make her a perfume. The one that smells like the summer she wants to remember.'],
       ['Max', 'Find fragrant things. Mix them at your desk. Give them to her. And on the night of the Harvest Festival, tell her.']], () => { toast('Chapter 1 — ' + DAY_TITLES[1], 6); hint('start', uiMode === 'mobile' ? 'Talk to your mother by the stove. (D-pad — walk · ACT — talk)' : 'Talk to your mother by the stove. (E — interact · WASD / arrows — walk)'); }); }
@@ -3021,14 +3268,14 @@ function clock(dt) {
   S.min += dt * 1;   // relaxed pace (80% slower than original 5 min/sec)
   const d = S.date;
   if (S.ch === 1) {
-    if (S.day === 7 && S.min >= 12 * 60 && !has('bell7')) { flag('bell7'); sfx('schoolbell'); toast('The last bell of the term.', 4); }
-    if (S.day === 10 && !S.festival && S.min >= 18 * 60) hint('festival', 'Tonight is the festival. Mix the three scents from your diary.');
-    if (S.day === 10 && !S.festival && S.min >= 19 * 60) { S.festival = true; lanterns.forEach(l => l.visible = true);
+    if (S.day === 12 && S.min >= 12 * 60 && !has('bell7')) { flag('bell7'); sfx('schoolbell'); toast('The last bell of the term.', 4); }
+    if (S.day === 20 && !S.festival && S.min >= 18 * 60) hint('festival', 'Tonight is the festival. Mix your scents at your desk before seven.');
+    if (S.day === 20 && !S.festival && S.min >= 19 * 60) { S.festival = true; lanterns.forEach(l => l.visible = true);
       return say([['Qinghe, 1986', 'Night falls. The Harvest Festival begins.'], ['Max', '(Paper lanterns. A cassette player playing Teresa Teng. The whole square smells like frying dough and orange soda.)'], ['Max', '(And Rine is on the hill, under the old tree. You have until ten.)']]); }
-    if (S.day === 6 && !d.ask && !d.done && !has('kangDate') && S.min >= 18 * 60) return sceneNoDate6();
+    if (S.day === 9 && !d.ask && !d.done && !has('kangDate') && S.min >= 18 * 60) return sceneNoDate6();
   }
   if (S.min < 22 * 60) return;
-  if (S.ch === 1 && S.day === 10) return finish('missed');
+  if (S.ch === 1 && S.day === 20) return finish('missed');
   if (S.ch === 2 && S.day === 3) return say([['Max', '(It is the last night. You run to the hill.)']], finale);
   if (d.on) return dateEnd();
   if (d.evening) { d.evening = false; return say([['Rine', 'It\'s late. I should go home. ... Goodnight, Max.'], ['Max', '(She walks home. The fireflies are still out.)']], endDate); }
@@ -3050,7 +3297,7 @@ function update(dt) {
     if (dx) max.dir = Math.sign(dx);
     const p = cur.portals[at(Math.floor(max.x), Math.floor(max.y))]; if (p) return go(p[0], p[1], p[2]);
   }
-  if (!isRain()) for (const p of picks) if (p.alive && p.map === cur.id && Math.hypot(p.x - max.x, p.y - max.y) < .8) { p.alive = false; p.m.visible = false; S.inv[p.k] = (S.inv[p.k] || 0) + 1; toast(`Picked: ${ING[p.k].name}`); sfx('pickup'); save(); }
+  if (!isRain()) for (const p of picks) if (p.alive && p.map === cur.id && Math.hypot(p.x - max.x, p.y - max.y) < .8) { p.alive = false; p.m.visible = false; S.inv[p.k] = (S.inv[p.k] || 0) + 1; if (NOTES.includes(p.k)) S.clues.add(p.k); toast(`Picked: ${ING[p.k].name}${NOTES.includes(p.k) && !S.shared.has(p.k) ? ' (share with Rine!)' : ''}`); sfx('pickup'); save(); }
   clock(dt);
 }
 function follow(dt) {
@@ -3111,7 +3358,7 @@ function frame(now) {
     if (p.m.visible && p.m.parent !== cur.group) cur.group.add(p.m);
     animate(p, dt); }
   animate(max, dt);
-  if (!following) { const place = rine.map + rine.x; if (place !== lastPlace && S.mode === 'play') { if (lastPlace && rine.map !== 'lin' && !(S.ch === 2 && rine.map === 'village' && rine.x < 40)) { const rp = rinePlace(); toast(`Rine walks to ${rp === 'school' ? 'the classroom' : rp === 'field' ? 'the lavender field' : rp === 'bridge' ? 'the river' : rp === 'hill' ? 'the hill' : rp === 'square' ? 'the square' : rp === 'bus' ? 'the bus stop' : 'her house'}.`); } lastPlace = place; } }
+  if (!following) { const place = rine.map + rine.x; if (place !== lastPlace && S.mode === 'play') { if (lastPlace && rine.map !== 'lin' && !(S.ch === 2 && rine.map === 'village' && rine.x < 40)) { const rp = rinePlace(); toast(`Rine walks to ${rp === 'school' ? 'the classroom' : rp === 'field' ? 'the lavender field' : rp === 'bridge' ? 'the river' : rp === 'hill' ? 'the hill' : rp === 'square' ? 'the square' : rp === 'bus' ? 'the bus stop' : rp === 'pine' ? 'Misty Pine Ridge' : rp === 'lotus' ? 'Lotus Creek' : rp === 'tea' ? 'the Tea Fields' : rp === 'shrine' ? 'Hillside Shrine' : 'her house'}.`); } lastPlace = place; } }
   for (const p of picks) { p.m.visible = p.alive && p.map === cur.id && !isRain(); if (p.m.visible) p.m.position.y = -(p.y + .25) * T + Math.sin(now / 300 + p.x) * 2; }
   // camera, light
   const hw = (camera.right - camera.left) / 2 / camera.zoom, hh = (camera.top - camera.bottom) / 2 / camera.zoom, cx = max.x * T, cy = -max.y * T + 1.1 * T;
@@ -3163,19 +3410,19 @@ for (const m of Object.values(MAPS)) {
   const lost = m.poi.filter(([x, y]) => { const tx = Math.floor(x), ty = Math.floor(y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = tx + dx, ny = ty + dy; if (nx >= 0 && ny >= 0 && nx < m.W && ny < m.H && seen[at(nx, ny)]) return false; } return true; });
   console.assert(lost.length === 0, 'unreachable in ' + m.id, JSON.stringify(lost));
 }
-for (const [id, x, y] of [...Object.values(SPOTS).flat().map(p => ['village', ...p]), ['village', 53.3, 7.7], ['village', 39.2, 27.4], ['village', 31.6, 22.8], ['school', 9.5, 4.7], ['school', 10.5, 4.7], ['lin', 9.4, 6.6], ['village', 12.5, 23.6], ['village', 15.2, 23.1]]) {
+for (const [id, x, y] of [...Object.values(SPOTS).flat().map(p => ['village', ...p]), ...Object.entries(ZONE_SPOTS).flatMap(([id, ps]) => ps.map(([, x, y]) => [id, x, y])), ['village', 53.3, 7.7], ['village', 39.2, 27.4], ['village', 31.6, 22.8], ['school', 9.5, 4.7], ['school', 10.5, 4.7], ['lin', 9.4, 6.6], ['village', 12.5, 23.6], ['village', 15.2, 23.1], ['pine_ridge', 20.5, 8.2], ['lotus_creek', 36.5, 14.8], ['tea_fields', 27.5, 20.0], ['hill_shrine', 27.5, 15.5]]) {
   const m = MAPS[id], x0 = Math.floor(x), y0 = Math.floor(y); let ok = false;
   for (let dy = -1; dy <= 1 && !ok; dy++) for (let dx = -1; dx <= 1 && !ok; dx++) { const nx = x0 + dx, ny = y0 + dy; if (nx >= 0 && ny >= 0 && nx < m.W && ny < m.H && !m.solid[ny * m.W + nx]) ok = true; }
   console.assert(ok, 'blocked spot', id, x, y);
 }
-console.assert(bottleName(['jasmine', 'rose', 'osmanthus']) === 'Qinghe, 1986' && bottleName(['mint', 'pine']) === 'Mint · Pine', 'bottleName');
+console.assert(bottleName(['jasmine', 'rose', 'osmanthus']) === 'Qinghe, 1986' && bottleName(['mint', 'pine']) === 'Mint · Rain-Soaked Pine' && NOTES.length === 9, 'bottleName/NOTES');
 
 cur = MAPS.village; const max = people.find(p => p.name === 'Max'), rine = people.find(p => p.name === 'Rine');
 go('home', 3.5, 4.6);
 sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && d.picks && d.picks.length === picks.length ? d : null; } catch { return null; } })();
 $('titleBtns').style.display = 'flex';
 applyAudioPrefs(); applyHudPref(); applyRunPref(); setUIMode(uiMode, true); initCapacitor();
-if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, worldAct, signpostTravel, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, DAYS, ING, CORE_NOTES, NOTES, CLUES, worldAct, signpostTravel, clue, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, importSaveText, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
 requestAnimationFrame(frame);
 </script>
 </body>

@@ -1,7 +1,7 @@
 # The Scent of 1986 — Story Bible and Script
 
-Chapter 1: ten days, summer 1986. Chapter 2: three days, summer 1987.
-This file is the story source. `index.html` is the build that currently implements five days of chapter 1.
+Chapter 1: twenty days across Three Acts, summer 1986. Chapter 2: three days, summer 1987.
+This file is the story source. `index.html` implements the full 20-day Chapter 1 + 9 signature scents + Chapter 2.
 
 ---
 
@@ -49,44 +49,31 @@ Max's default is silence. Every scene gives him the option to say something. Spe
 
 A perfect perfume with no voice does not get the best ending. See **Endings**.
 
-### The three notes
+### The 9 Signature Scents (plus 2 extra botanicals)
 
-| Note | Learned from | Means |
+| Scent | Learned / Clued from | Means |
 |---|---|---|
-| Jasmine | Ling, day 1 | the school wall in the morning |
-| Rose | Grandma Su, day 3 onward | a letter from Shanghai |
-| Osmanthus | Rine on the hill at dusk, `att ≥ 30`; or a good date; or by gifting it | the hill at dusk |
+| Jasmine *(Heart)* | Ling, day 1 / School East Wall | the school wall in the morning |
+| Rose *(Heart)* | Grandma Su, day 3+ / Lin Photo | a letter from Shanghai |
+| Osmanthus *(Heart)* | Rine on hill, `att ≥ 30` / The Old Tree | the hill at dusk |
+| Lavender | Rine's desk physics book (`Her desk`) | pressed petals inside a physics book |
+| Mint | Riverbank reeds by the bridge | cold river water on bare ankles |
+| Sun-Dried Tea | Grandma Su day 4 / Terraced Tea Fields | bamboo trays of tea cooling by Su's stall |
+| Crushed Lotus Leaf | Flat-stone skipping dock (`Lotus Creek`) | green lotus leaves turning beside the old mill |
+| Rain-Soaked Pine | Uncle Lin's thermos & Day 8 (`Pine Ridge`) | wet pine needles on the northern ridge after rain |
+| Temple Incense | Ling Day 12 / Hillside Shrine bell | old cedar beams and calm twilight smoke at the shrine |
 
-The other four scents (lavender, mint, orange blossom, pine) are decoys. They are not wasted: they are what Max talks about in chapter 2.
+*(Extra botanicals: `Orange blossom` in the orchard, `Cedar Resin` on Pine Ridge — also usable in mixes and Chapter 2 conversations.)*
 
-### Calendar
+### 20-Day Calendar (Acts I–III)
 
-| Day | Weekday | Title | Main arc |
-|---|---|---|---|
-| 1 | Wed | The Girl Who Smells the Wind | First words. Jasmine. |
-| 2 | Thu | The Tofu and the Chalk | Helping mother. Study group. |
-| 3 | Fri | The Bottle from Shanghai | The letter. Rose. |
-| 4 | Sat | The Man from the Tractor Factory | Father. Kang. The ask. |
-| 5 | Sun | Rain on the Lavender | The Lin house. The diary. |
-| 6 | Mon | The Bus to Town | The date. |
-| 7 | Tue | The Last Bell | Notebook signing. Class photo. |
-| 8 | Wed | The Boy Who Could Talk | Kang asks her in public. The low point. |
-| 9 | Thu | The Suitcase | Packing. The river. The bottle. |
-| 10 | Fri | Harvest Festival | The climax. |
-
-The bus leaves Saturday at six, the morning after the festival.
-
-### Daily rhythm
-
-| Clock | Block | Where Rine is |
+| Act | Days | Highlights |
 |---|---|---|
-| 07:00–08:00 | Morning at home | — |
-| 08:00–12:00 | School | Classroom, then the east wall |
-| 12:00–17:00 | Afternoon | Lavender field (river on day 9) |
-| 17:00–20:00 | Dusk | The hill, under the old tree |
-| 20:00–22:00 | Night | Home. Not reachable. |
+| Act I (Days 1–7) | Days 1–7 | Arrival & Jasmine (1), Tofu & Chalk (2), Shanghai Letter & Rose (3), Bike/Kang & Tea Clue (4), Rainy Study Group & Diary (5), Lotus Creek Stones (6), Tea Terraces & Hill Planning (7). |
+| Act II (Days 8–14) | Days 8–14 | Misty Pine Ridge (8), Bus to Town Date & Fireflies (9), Uncle Zhao's Radio Broadcast (10), First Box & Square/River Conflict (11), Last Bell, Notebooks & Class Photo (12), Shrine Transfer Confession (13), Second Rain & Bottle Plan (14). |
+| Act III (Days 15–20) | Days 15–20 | Red Lanterns & Scent Hint Sweep (15), Taped Boxes & Pine Mist (16), Lantern Stringing (17), Chalkboard Goodbye & Overlook (18), The Suitcase, River & Cat (19), Harvest Festival & Farewell (20). |
 
-School runs on days 1, 2, 3, 6, 7. Days 4 and 5 are the weekend. Day 5 rains all day: no scents outdoors, and Rine stays home.
+School runs on days 1, 2, 3, 6, 7, 10, 11, 12, 16, 17, 18. Days 5 and 14 rain all day: outdoor pickups pause, and Rine stays in the Lin house.
 
 ---
 
