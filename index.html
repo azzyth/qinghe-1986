@@ -73,6 +73,10 @@ body.indoor #topBar{top:calc(10px + var(--sat))}
 #modeBox{margin:12px 0 6px;padding:10px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
 #modeBox .mode-lbl{font-size:12px;letter-spacing:2px;color:#ffd27a}
 .mode-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#loadWrap{width:min(300px,78vw);margin:10px auto 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#loadTrack{width:100%;height:12px;border:2px solid #f6edd6;background:rgba(0,0,0,.55);padding:1px;box-sizing:border-box}
+#loadFill{width:10%;height:100%;background:linear-gradient(90deg,#e8607a,#ffd27a);transition:width .18s ease}
+#loadMsg{font-size:12px;letter-spacing:.8px;color:#f6edd6;opacity:.9}
 #titleBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 #saveTools{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 #touchUI{position:fixed;inset:0;pointer-events:none;display:none;z-index:15}
@@ -144,7 +148,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="flash"></div>
 <div id="title">
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v0.9.2</div>
+  <div id="verTag">BETA v0.9.3</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -154,7 +158,11 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
     </div>
   </div>
   <p id="ctrlHint">WASD / arrows — move &nbsp;·&nbsp; Shift / R — run &nbsp;·&nbsp; E — talk, pick, mix &nbsp;·&nbsp; 1-9 or arrows — choose &nbsp;·&nbsp; hold E — skip text &nbsp;·&nbsp; M — music on/off</p>
-  <p class="blink" id="begin">Loading Qinghe Village…</p>
+  <div id="loadWrap">
+    <div id="loadTrack"><div id="loadFill"></div></div>
+    <div id="loadMsg">Loading Qinghe Village… 10%</div>
+  </div>
+  <p class="blink" id="begin" style="display:none">Loading Qinghe Village…</p>
   <div id="titleBtns" style="display:none">
     <button id="btnStart" class="btn on" type="button">BEGIN</button>
     <button id="btnNew" class="btn" type="button" style="display:none">NEW GAME</button>
@@ -217,18 +225,29 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 </div>
 <div id="end"><h1 id="endTitle"></h1><div id="endBody"></div></div>
 
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
-<script type="module">
-import * as THREE from 'three';
-
-const VERSION = '0.9.2';
+<script src="./vendor/three.global.js"></script>
+<script>
+(function () {
 const $ = id => document.getElementById(id);
+const setLoad = (pct, msg) => {
+  const f = $('loadFill'), m = $('loadMsg');
+  if (f) f.style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if (m) m.textContent = msg + (pct >= 0 ? ` ${pct}%` : '');
+};
+if (!window.THREE) {
+  setLoad(0, 'Missing ./vendor/three.global.js — keep index.html inside the qinghe-1986 folder.');
+  return;
+}
+const THREE = window.THREE;
+setLoad(20, 'Loading graphics engine…');
+
+const VERSION = '0.9.3';
 const T = 32, VIEW = 9 * T;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
   ROAD = 11, VOID = 12, WALL = 13, WOOD = 14, CEMENT = 15, CARPET = 16, TILES = 17,
   TEA = 18, BAMBOO_FLOOR = 19, STONE = 20, LOTUS_WATER = 21, WILDFLOWER = 22;
 const MAPS = {}, people = [], picks = [];
-let cur, seed = 1;
+let cur, seed = 1, max, rine, ready = false;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const at = (x, y) => y * cur.W + x;
 const rect = (x, y, w, h, t) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < cur.W && j < cur.H) cur.tile[at(i, j)] = t; };
@@ -1189,6 +1208,13 @@ function room(id, w, h, name, floor, out, build) {
     build();
   });
 }
+const SHOP_DOORS = {
+  cinema: ['town', 15, 11.7], photo: ['town', 24.5, 11.7], bookstore: ['town', 34, 11.7],
+  deptstore: ['town', 46, 11.7], postoffice: ['town', 58, 11.7], maggie: ['town', 16, 26.7],
+  flower: ['town', 28, 26.7], barber: ['town', 40, 26.7], cassettes: ['town', 51, 26.7],
+  teahouse: ['town', 63, 26.7]
+};
+function buildInteriors() {
 room('home', 9, 7, 'Your house', WOOD, ['village', 6, 32.7], () => {
   furn('bed', 2, 2); furn('wardrobe', 4, 2); furn('mixdesk', 8, 2); furn('table', 4, 5); furn('stove', 10, 6); wallArt('photo', 6.5, 2); cur.glows.push([10.5 * T, 7 * T - 13, 24, 'fire']);
   target(2.6, 4.4, 'Your bed', sleep); target(9, 3.4, 'Your desk', openCraft);
@@ -1328,12 +1354,7 @@ room('shop', 8, 6, 'Su\'s shop', TILES, ['village', 18, 20.7], () => {
   target(8.5, 4.4, 'The shelves', () => say([['Max', '(Biscuits in tins, dried mushrooms, a cardboard box of cassettes with the tape of one song on every one.)']]));
   NPC('Xiao Yu', { skin: '#f6d3b0', hair: '#3a2416', top: '#e8a0b0', legs: '#f6d3b0', skirt: '#5a6a9a', braids: true }, 'shop', 5.0, 3.9, () => [], () => S.min < 18 * 60);
 });
-const SHOP_DOORS = {
-  cinema: ['town', 15, 11.7], photo: ['town', 24.5, 11.7], bookstore: ['town', 34, 11.7],
-  deptstore: ['town', 46, 11.7], postoffice: ['town', 58, 11.7], maggie: ['town', 16, 26.7],
-  flower: ['town', 28, 26.7], barber: ['town', 40, 26.7], cassettes: ['town', 51, 26.7],
-  teahouse: ['town', 63, 26.7]
-};
+const SHOP_DOORS_UNUSED = null;
 room('cinema', 10, 7, 'Qinghe Town Cinema', CARPET, SHOP_DOORS.cinema, () => {
   wallArt('screen', 7, 2); for (const x of [3, 5, 7, 9]) for (const y of [4, 6]) furn('seat', x, y);
   target(6.5, 5.5, 'Watch the film', cinema);
@@ -1541,6 +1562,7 @@ room('teahouse', 10, 7, 'Spring Breeze Teahouse', WOOD, SHOP_DOORS.teahouse, () 
     });
   };
 });
+}
 
 // ---------- village signpost fast-travel ----------
 function signpostTravel() {
@@ -1561,6 +1583,7 @@ function signpostTravel() {
 }
 
 // ---------- the village (expanded 84x58 with South & East neighborhoods + 4 nature trailheads) ----------
+function buildVillage() {
 makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
   const riverC = y => 32 + Math.round(Math.sin(y / 7) * 1.5);
   rect(0, 0, 84, 58, G);
@@ -1756,8 +1779,10 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
   target(9.0, 24.6, 'Sit on the bench', () => sitWait('bench'));
   target(55.6, 7.5, 'The old tree', () => clue('osmanthus', S.known.has('osmanthus') ? '(Older than the village. It blooms late this summer: tiny gold osmanthus flowers, and the whole hill smells of them.)' : '(Older than the village. Wait—look at the tiny golden buds along the upper branches. Ask Rine on the hill what this tree means to her.)'));
 });
+}
 
 // ---------- the town (expanded 78x54 · 3 districts · 10 enterable 1986 shops · ~22 NPCs) ----------
+function buildTownAndNature() {
 makeMap('town', 78, 54, { name: 'Qinghe Town', start: [9.5, 21.6] }, () => {
   rect(0, 0, 78, 54, G); rect(0, 0, 78, 1, FOREST); rect(0, 53, 78, 1, FOREST); rect(0, 0, 1, 54, FOREST); rect(77, 0, 1, 54, FOREST);
   // District 1: Main Commercial Avenue (north)
@@ -1946,6 +1971,7 @@ makeMap('hill_shrine', 36, 30, { name: 'Hillside Shrine & Overlook', start: [3.5
   target(20.5, 10.5, 'Weathered bronze bell', () => { sfx('bell'); clue('incense', '(You tap the edge of the bell. A low, clear note drifts over the roofs alongside a trace of old temple incense.)'); });
   for (const [k, x, y] of ZONE_SPOTS.hill_shrine) drop(k, x, y);
 });
+}
 
 // ---------- night and fireworks (scene level) ----------
 const shade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
@@ -3241,11 +3267,14 @@ function fishing() {
   if (S.fish >= 3) return say([['Max', '(Three fish. The cat is watching you from the bank. It has been watching you for some time.)']]);
   play(fishGame(ok => say([['Max', ok ? '(The float jumps. You pull up a river carp, silver and indignant.)' : '(The line comes up empty. The river keeps its secrets.)']], () => { if (ok) S.fish++; })));
 }
+function bindExtraTalks() {
 people.find(p => p.name === 'Xiao Yu').talk = () => {
   if (S.sniffDay === S.day) return say([['Xiao Yu', 'One test a day. Grandma says a nose needs rest. Mine needs a nap.']]);
   say([['Xiao Yu', 'Grandma says a perfumer needs a nose. Want to try? I show you a row of scents. You repeat it. Three rounds.']], () => play(sniffGame(ok => { S.sniffDay = S.day;
     say([['Xiao Yu', ok ? 'You did it! Three rounds. Grandma says to give you five mao for the nose. She said "the nose", not "his nose".' : 'That\'s a nose. It is not a good nose. Come back tomorrow. I\'ll show you again.']], () => { if (ok) S.money += 5; }); })));
 };
+people.find(p => p.name === 'Mom').talk = talkMom;
+}
 
 // ---------- input ----------
 const blocked = (x, y) => { const tx = Math.floor(x), ty = Math.floor(y); return tx < 1 || ty < 1 || tx >= cur.W - 1 || ty >= cur.H - 1 || cur.solid[at(tx, ty)]; };
@@ -3301,7 +3330,6 @@ function talkMom() {
   if (S.ch === 2 && has('classPhoto')) return say([['Mom', 'The class photo is on the wall. Your ears are enormous in it. I am not taking it down.']]);
   say([['Mom', S.ch === 2 ? (S.bond === 2 ? 'Twelve letters. She wrote twelve letters and you read me every one. My son, a poet. Who knew.' : 'She came back. Good. Don\'t just stand there. Go and smell something.') : ['The tofu is selling. The village is talking. What else is new.', 'Your father says the tractor factory is hiring. A boy who can fix a bicycle can fix a tractor.'][S.day % 2]]]);
 }
-people.find(p => p.name === 'Mom').talk = talkMom;
 // ---------- mode (desktop / mobile) & touch controls ----------
 const UI_KEY = 'qinghe-1986-ui';
 const autoMobile = () => ((navigator.maxTouchPoints > 0 || 'ontouchstart' in window) && Math.min(innerWidth, innerHeight) <= 900) || innerWidth <= 760;
@@ -3457,6 +3485,7 @@ function press(k) {
     if (k === 'escape' && S.mode === 'play') { openSettings(true); sfx('select'); return; }
   }
   if (S.mode === 'title') {
+    if (!ready) return;
     if (sv && k === 'n') { if (!confirmNew) { confirmNew = true; syncTitleUI(); return; } sv = null; confirmNew = false; wipe(); syncTitleUI(); return; }
     if (!isGo(k)) return;
     booted = true; $('title').style.display = 'none';
@@ -3957,28 +3986,45 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// ---------- self-check: in every map, everything you can touch or talk to can be walked to ----------
-for (const m of Object.values(MAPS)) {
-  cur = m; const seen = new Uint8Array(m.W * m.H), q = [at(Math.floor(m.start[0]), Math.floor(m.start[1]))]; seen[q[0]] = 1;
-  while (q.length) { const i = q.pop(), x = i % m.W, y = i / m.W | 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.W || ny >= m.H) continue; const j = at(nx, ny); if (!seen[j] && !m.solid[j]) { seen[j] = 1; q.push(j); } } }
-  const lost = m.poi.filter(([x, y]) => { const tx = Math.floor(x), ty = Math.floor(y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = tx + dx, ny = ty + dy; if (nx >= 0 && ny >= 0 && nx < m.W && ny < m.H && seen[at(nx, ny)]) return false; } return true; });
-  console.assert(lost.length === 0, 'unreachable in ' + m.id, JSON.stringify(lost));
-}
-for (const [id, x, y] of [...Object.values(SPOTS).flat().map(p => ['village', ...p]), ...Object.entries(ZONE_SPOTS).flatMap(([id, ps]) => ps.map(([, x, y]) => [id, x, y])), ['village', 53.3, 7.7], ['village', 39.2, 27.4], ['village', 31.6, 22.8], ['village', 54.5, 16.5], ['town', 16, 26.7], ['town', 28, 26.7], ['town', 40, 26.7], ['town', 51, 26.7], ['town', 63, 26.7], ['school', 9.5, 4.7], ['school', 10.5, 4.7], ['lin', 9.4, 6.6], ['village', 12.5, 23.6], ['village', 15.2, 23.1], ['pine_ridge', 20.5, 8.2], ['lotus_creek', 36.5, 14.8], ['tea_fields', 27.5, 20.0], ['hill_shrine', 27.5, 15.5]]) {
-  const m = MAPS[id], x0 = Math.floor(x), y0 = Math.floor(y); let ok = false;
-  for (let dy = -1; dy <= 1 && !ok; dy++) for (let dx = -1; dx <= 1 && !ok; dx++) { const nx = x0 + dx, ny = y0 + dy; if (nx >= 0 && ny >= 0 && nx < m.W && ny < m.H && !m.solid[ny * m.W + nx]) ok = true; }
-  console.assert(ok, 'blocked spot', id, x, y);
-}
-console.assert(bottleName(['jasmine', 'rose', 'osmanthus']) === 'Qinghe, 1986' && bottleName(['mint', 'pine']) === 'Mint · Rain-Soaked Pine' && NOTES.length === 9, 'bottleName/NOTES');
+// ---------- boot sequence with live loading progress bar (safe on both file:// and http://) ----------
+const paint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+async function bootGame() {
+  setLoad(32, 'Painting Qinghe interiors…'); await paint();
+  buildInteriors();
+  setLoad(58, 'Building Qinghe Village…'); await paint();
+  buildVillage();
+  setLoad(80, 'Expanding Qinghe Town & trails…'); await paint();
+  buildTownAndNature();
+  bindExtraTalks();
+  setLoad(94, 'Waking the villagers…'); await paint();
+  for (const m of Object.values(MAPS)) {
+    cur = m; const seen = new Uint8Array(m.W * m.H), q = [at(Math.floor(m.start[0]), Math.floor(m.start[1]))]; seen[q[0]] = 1;
+    while (q.length) { const i = q.pop(), x = i % m.W, y = i / m.W | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.W || ny >= m.H) continue; const j = at(nx, ny); if (!seen[j] && !m.solid[j]) { seen[j] = 1; q.push(j); } } }
+    const lost = m.poi.filter(([x, y]) => { const tx = Math.floor(x), ty = Math.floor(y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = tx + dx, ny = ty + dy; if (nx >= 0 && ny >= 0 && nx < m.W && ny < m.H && seen[at(nx, ny)]) return false; } return true; });
+    console.assert(lost.length === 0, 'unreachable in ' + m.id, JSON.stringify(lost));
+  }
+  for (const [id, x, y] of [...Object.values(SPOTS).flat().map(p => ['village', ...p]), ...Object.entries(ZONE_SPOTS).flatMap(([id, ps]) => ps.map(([, x, y]) => [id, x, y])), ['village', 53.3, 7.7], ['village', 39.2, 27.4], ['village', 31.6, 22.8], ['village', 54.5, 16.5], ['town', 16, 26.7], ['town', 28, 26.7], ['town', 40, 26.7], ['town', 51, 26.7], ['town', 63, 26.7], ['school', 9.5, 4.7], ['school', 10.5, 4.7], ['lin', 9.4, 6.6], ['village', 12.5, 23.6], ['village', 15.2, 23.1], ['pine_ridge', 20.5, 8.2], ['lotus_creek', 36.5, 14.8], ['tea_fields', 27.5, 20.0], ['hill_shrine', 27.5, 15.5]]) {
+    const m = MAPS[id], x0 = Math.floor(x), y0 = Math.floor(y); let ok = false;
+    for (let dy = -1; dy <= 1 && !ok; dy++) for (let dx = -1; dx <= 1 && !ok; dx++) { const nx = x0 + dx, ny = y0 + dy; if (nx >= 0 && ny >= 0 && nx < m.W && ny < m.H && !m.solid[ny * m.W + nx]) ok = true; }
+    console.assert(ok, 'blocked spot', id, x, y);
+  }
+  console.assert(bottleName(['jasmine', 'rose', 'osmanthus']) === 'Qinghe, 1986' && bottleName(['mint', 'pine']) === 'Mint · Rain-Soaked Pine' && NOTES.length === 9, 'bottleName/NOTES');
 
-cur = MAPS.village; const max = people.find(p => p.name === 'Max'), rine = people.find(p => p.name === 'Rine');
-go('home', 3.5, 4.6);
-sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && Array.isArray(d.picks) ? d : null; } catch { return null; } })();
-$('titleBtns').style.display = 'flex';
-applyAudioPrefs(); applyHudPref(); applyRunPref(); setUIMode(uiMode, true); initCapacitor();
-if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, swayers, DAYS, ING, CORE_NOTES, NOTES, CLUES, worldAct, signpostTravel, clue, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
-requestAnimationFrame(frame);
+  cur = MAPS.village; max = people.find(p => p.name === 'Max'); rine = people.find(p => p.name === 'Rine');
+  go('home', 3.5, 4.6);
+  sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && Array.isArray(d.picks) ? d : null; } catch { return null; } })();
+  setLoad(100, 'Ready!');
+  ready = true;
+  $('loadWrap').style.display = 'none';
+  $('begin').style.display = 'block';
+  $('titleBtns').style.display = 'flex';
+  applyAudioPrefs(); applyHudPref(); applyRunPref(); setUIMode(uiMode, true); initCapacitor();
+  if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, swayers, DAYS, ING, CORE_NOTES, NOTES, CLUES, worldAct, signpostTravel, clue, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+  requestAnimationFrame(frame);
+}
+bootGame().catch(err => { console.error(err); setLoad(0, 'Load error: ' + (err && err.message || err)); });
+})();
 </script>
 </body>
 </html>

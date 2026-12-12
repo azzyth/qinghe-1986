@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 set PORT=8086
-set VER=0.9.2
+set VER=0.9.3
 echo Starting The Scent of 1986 (Beta v%VER%) from "%CD%"
 echo URL: http://127.0.0.1:%PORT%/index.html?v=%VER%
 echo Keep this window open while playing. Close it when you are done.
