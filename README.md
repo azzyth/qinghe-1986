@@ -60,3 +60,15 @@ The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 ## Saves and beta backups
 
 Your progress autosaves to local storage after every conversation, pickup, and doorway. Before uninstalling or replacing an older Android beta APK, tap EXPORT SAVE on the title screen to save `qinghe-1986-save.json` (and copy it to your clipboard), then use IMPORT SAVE on the new build.
+
+## Update Log
+
+See [`CHANGELOG.md`](CHANGELOG.md) for the full version history.
+
+- **Beta v0.8.2**: Persistent Android APK signing for in-place upgrades without losing saves.
+- **Beta v0.8.1**: Unified settings, manual/portable save export & import, and 20-day attention scaling.
+- **Beta v0.8.0**: Stage B 20-day story expansion, memory hints, and 9 scents.
+- **Beta v0.7.1**: Added Walk and Run modes for Max.
+- **Beta v0.7.0**: Stage A map expansion, 4 nature zones, and revised pixel sprites.
+- **Beta v0.6.0**: Phase 5 UX (HUD toggle, Scent Diary, desk/bed rest).
+- **Beta v0.5.0**: Initial Beta v0.5.0 baseline for Web, PC, and Android.
