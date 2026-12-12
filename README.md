@@ -6,7 +6,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 [![Play Live](https://img.shields.io/badge/Play-Browser%20%2F%20Android-orange)](https://azzyth.github.io/qinghe-1986/)
 
-Current version: Beta v0.8.2
+Current version: Beta v0.9.0
 
 this is for my girlfriend, I love her so much!!. In the summer of 1986, Qinghe Village gets its first colour television, and jasmine blooms along the school wall. You play as Max, a quiet boy who sits behind Rine in Class 2. Ten days before she leaves for the city, he tries to make her a perfume that smells like home, and to say what he has kept to himself all year.
 
