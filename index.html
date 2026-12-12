@@ -144,7 +144,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="flash"></div>
 <div id="title">
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v0.9.0</div>
+  <div id="verTag">BETA v0.9.1</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -221,7 +221,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <script type="module">
 import * as THREE from 'three';
 
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 const $ = id => document.getElementById(id);
 const T = 32, VIEW = 9 * T;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
@@ -1046,7 +1046,10 @@ function restore(d) {
   picks.forEach((p, i) => { p.alive = i < dp.length ? !!dp[i] : true; p.m.visible = p.alive && !isRain(); });
   hinted.clear(); (d.hinted || []).forEach(k => hinted.add(k));
   lanterns.forEach(l => l.visible = S.festival);
-  S.done ? startCh2() : go(d.map, d.x, d.y);   // a save made at a chapter 1 ending continues into chapter 2
+  const m = MAPS[d.map] || MAPS.home, tx = Math.floor(d.x), ty = Math.floor(d.y);
+  const safe = Number.isFinite(d.x) && Number.isFinite(d.y) && tx >= 1 && ty >= 1 && tx < m.W - 1 && ty < m.H - 1 && !m.solid[ty * m.W + tx];
+  const [sx, sy] = safe ? [d.x, d.y] : m.start;
+  S.done ? startCh2() : go(m.id, sx, sy);   // a save made at a chapter 1 ending continues into chapter 2; blocked legacy coords fall back to safe map start
 }
 
 // ---------- music: one short pentatonic loop per place, played on two oscillators ----------
