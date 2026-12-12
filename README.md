@@ -1,12 +1,12 @@
 # The Scent of 1986
 
-![Version](https://img.shields.io/badge/Version-Beta%20v0.8.2-brightgreen)
+![Version](https://img.shields.io/badge/Version-Beta%20v0.9.2-brightgreen)
 [![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 [![Play Live](https://img.shields.io/badge/Play-Browser%20%2F%20Android-orange)](https://azzyth.github.io/qinghe-1986/)
 
-Current version: Beta v0.9.1
+Current version: Beta v0.9.2
 
 this is for my girlfriend, I love her so much!!. In the summer of 1986, Qinghe Village gets its first colour television, and jasmine blooms along the school wall. You play as Max, a quiet boy who sits behind Rine in Class 2. Ten days before she leaves for the city, he tries to make her a perfume that smells like home, and to say what he has kept to himself all year.
 
@@ -65,6 +65,9 @@ Your progress autosaves to local storage after every conversation, pickup, and d
 
 See [`CHANGELOG.md`](CHANGELOG.md) for the full version history.
 
+- **Beta v0.9.2**: Updated `play.bat` / `play.sh` to clear stale local servers, disable browser caching (`no-store`), and match the live game version.
+- **Beta v0.9.1**: Upgrade-safe save position fallback across map expansions.
+- **Beta v0.9.0**: Expanded `78×54` Qinghe Town, 10 enterable 1986 nostalgia shops (including `MAGGIE'S TAYLOR` and `Qinghe Flower Shop`), gusting wind & tumbling leaves atmosphere, ~22 town NPCs, and 4 repeatable village jobs.
 - **Beta v0.8.2**: Persistent Android APK signing for in-place upgrades without losing saves.
 - **Beta v0.8.1**: Unified settings, manual/portable save export & import, and 20-day attention scaling.
 - **Beta v0.8.0**: Stage B 20-day story expansion, memory hints, and 9 scents.

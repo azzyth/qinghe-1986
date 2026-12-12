@@ -2,6 +2,16 @@
 
 All notable updates and beta releases for **The Scent of 1986** (`qinghe-1986`).
 
+## [Beta v0.9.2] - 2026-12-12
+- **Local PC launcher sync (`play.bat` / `play.sh`)**: Stops any stale server still bound to port `8086`, adds `Cache-Control: no-store`, and opens `?v=0.9.2` so browsers always load the latest local `index.html`.
+
+## [Beta v0.9.1] - 2026-12-12
+- **Upgrade-safe save restoration**: Legacy saves with coordinates inside newly expanded building footprints safely fall back to the map's open entry tile while keeping all inventory, story flags, and progress intact.
+
+## [Beta v0.9.0] - 2026-12-12
+- **Qinghe Town expansion (`78×54`)**: Added 3 connected districts and 10 enterable 1986 Chinese nostalgia shops (including `MAGGIE'S TAYLOR`, `Qinghe Flower Shop`, `Red Star Barber Shop`, `Silver Sound Cassettes`, `Qinghe Post Office`, `Spring Breeze Teahouse`, `New China Bookstore`, `People's Department Store`, `Cinema`, and `Photo Studio`) plus 4 street stalls and ~22 NPCs.
+- **Atmospheric overhaul & village work**: Added gusting wind ribbons, tumbling leaves, ginkgo trees, tree/lantern sway, glowing streetlamps, and 4 repeatable village jobs to earn `mao`.
+
 ## [Beta v0.8.2] - 2026-12-09
 - **Android in-place upgrades**: Added persistent Android APK signing in `android/app/build.gradle` and `.github/workflows/build.yml` so new beta builds can be installed over existing ones without losing local app data.
 
