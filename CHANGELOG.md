@@ -2,6 +2,10 @@
 
 All notable updates and beta releases for **The Scent of 1986** (`qinghe-1986`).
 
+## [Beta v0.9.3] - 2026-12-12
+- **Direct `file://` loading fix**: Switched `index.html` to a classic local `vendor/three.global.js` bundle so double-clicking `index.html` works directly in Chrome/Edge without `file://` ES-module CORS blocks.
+- **Title loading progress bar**: Added a pixel-art progress bar (`#loadWrap` / `#loadFill`) and chunked async world initialization so players see live loading stages up to 100%.
+
 ## [Beta v0.9.2] - 2026-12-12
 - **Local PC launcher sync (`play.bat` / `play.sh`)**: Stops any stale server still bound to port `8086`, adds `Cache-Control: no-store`, and opens `?v=0.9.2` so browsers always load the latest local `index.html`.
 
