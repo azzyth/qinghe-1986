@@ -1,12 +1,12 @@
 # The Scent of 1986
 
-![Version](https://img.shields.io/badge/Version-Beta%20v0.9.3-brightgreen)
+![Version](https://img.shields.io/badge/Version-Beta%20v0.9.4-brightgreen)
 [![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 [![Play Live](https://img.shields.io/badge/Play-Browser%20%2F%20Android-orange)](https://azzyth.github.io/qinghe-1986/)
 
-Current version: Beta v0.9.3
+Current version: Beta v0.9.4
 
 this is for my girlfriend, I love her so much!!. In the summer of 1986, Qinghe Village gets its first colour television, and jasmine blooms along the school wall. You play as Max, a quiet boy who sits behind Rine in Class 2. Ten days before she leaves for the city, he tries to make her a perfume that smells like home, and to say what he has kept to himself all year.
 
@@ -52,6 +52,7 @@ The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 | Pick dialog or perfume items | 1 to 9, W/S, or mouse | Tap choice or item |
 | Fast-forward dialog text | Hold E or Space | Press and hold dialog box |
 | Open Scent Diary and goals | J | DIARY button at top right |
+| Show/hide picture guide | G | ? GUIDE in Diary / GOT IT |
 | Minimize or restore HUD | H | HUD button at top right |
 | Mute or unmute sound | M | Music button at top right |
 | Sound settings and volume sliders | Gear button | Gear button at top right |
@@ -65,6 +66,7 @@ Your progress autosaves to local storage after every conversation, pickup, and d
 
 See [`CHANGELOG.md`](CHANGELOG.md) for the full version history.
 
+- **Beta v0.9.4**: Added illustrated picture + text guides for new maps, new activities, and new days; hourly botanical & jasmine respawning with higher spawn rates across Qinghe; and a compact horizontal mobile inventory HUD.
 - **Beta v0.9.3**: Fixed direct `file://` opening of `index.html` (classic `vendor/three.global.js` bundle instead of CORS-blocked ES modules) and added an animated loading progress bar while Qinghe Village and Qinghe Town load.
 - **Beta v0.9.2**: Updated `play.bat` / `play.sh` to clear stale local servers, disable browser caching (`no-store`), and match the live game version.
 - **Beta v0.9.1**: Upgrade-safe save position fallback across map expansions.

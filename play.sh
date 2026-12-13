@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 PORT="${PORT:-8086}"
-VER="0.9.3"
+VER="0.9.4"
 URL="http://127.0.0.1:${PORT}/index.html?v=${VER}"
 echo "Starting The Scent of 1986 (Beta v${VER}) at ${URL}"
 

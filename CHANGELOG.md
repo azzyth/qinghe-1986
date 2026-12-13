@@ -2,6 +2,11 @@
 
 All notable updates and beta releases for **The Scent of 1986** (`qinghe-1986`).
 
+## [Beta v0.9.4] - 2026-12-13
+- **Illustrated Picture + Text Guides (`#guide`)**: Added pixel-art picture + text guide cards when entering a new map, trying a new activity (mixing perfume, fishing, sniff test, tofu balance, bicycle chain, photo studio, lanterns, fireflies, sitting), or starting a new day, plus a `GUIDES: ON/OFF` toggle in Settings and `? GUIDE` button in the Diary (`G` shortcut on desktop).
+- **Hourly Perfume Notes & Boosted Spawn Rates**: Jasmine and all other botanicals now bloom fresh every new game hour (in addition to new days) and have significantly more spawn points across Qinghe Village, Qinghe Town park/alley, and the 4 nature trails.
+- **Compact Horizontal Mobile Inventory HUD**: Condensed `#inv` into a compact single/two-line bottom bar in mobile landscape viewports so a full bag fits neatly without overlapping the D-pad or ACT button.
+
 ## [Beta v0.9.3] - 2026-12-12
 - **Direct `file://` loading fix**: Switched `index.html` to a classic local `vendor/three.global.js` bundle so double-clicking `index.html` works directly in Chrome/Edge without `file://` ES-module CORS blocks.
 - **Title loading progress bar**: Added a pixel-art progress bar (`#loadWrap` / `#loadFill`) and chunked async world initialization so players see live loading stages up to 100%.

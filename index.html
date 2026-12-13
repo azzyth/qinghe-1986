@@ -20,7 +20,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated
 #hud{position:fixed;left:calc(12px + var(--sal));top:calc(10px + var(--sat));padding:8px 12px;font-size:14px;line-height:1.5;pointer-events:none;white-space:pre-wrap;max-width:300px;box-sizing:border-box}
 #bar{display:inline-block;width:110px;height:8px;border:1px solid #f6edd6;vertical-align:middle}
 #bar i{display:block;height:100%;width:0;background:#e8607a}
-#inv{position:fixed;left:calc(12px + var(--sal));bottom:calc(12px + var(--sab));padding:8px 12px;font-size:13px;line-height:1.5;pointer-events:none;white-space:pre;box-sizing:border-box}
+#inv{position:fixed;left:calc(12px + var(--sal));bottom:calc(12px + var(--sab));padding:6px 10px;font-size:12px;line-height:1.38;pointer-events:none;white-space:pre-wrap;max-width:min(460px,calc(100vw - 24px - var(--sal) - var(--sar)));box-sizing:border-box}
 #mini{position:fixed;right:calc(10px + var(--sar));top:calc(10px + var(--sat));border:2px solid #f6edd6;opacity:.92;box-sizing:content-box}
 #topBar{position:fixed;right:calc(10px + var(--sar));top:calc(148px + var(--sat));display:none;gap:6px;z-index:20}
 body.indoor #topBar{top:calc(10px + var(--sat))}
@@ -38,6 +38,16 @@ body.indoor #topBar{top:calc(10px + var(--sat))}
 .opt-btn.sel,.opt-btn:active{background:rgba(255,210,122,.18);border-color:#ffd27a}
 #next{position:absolute;right:12px;bottom:6px;font-size:11px;opacity:.6}
 #toast{position:fixed;left:50%;top:160px;transform:translateX(-50%);padding:6px 14px;display:none;max-width:56vw;text-align:center;z-index:19;pointer-events:none}
+#guide{position:fixed;left:50%;top:calc(12px + var(--sat));transform:translateX(-50%);width:min(420px,calc(100vw - 540px));padding:9px 11px;display:none;z-index:22;box-sizing:border-box;border-color:#ffd27a;cursor:pointer}
+.guide-row{display:flex;align-items:flex-start;gap:10px}
+#guideImg{width:84px;height:64px;image-rendering:pixelated;border:2px solid rgba(255,210,122,.55);background:#1b130c;flex-shrink:0;box-shadow:2px 2px 0 rgba(0,0,0,.45)}
+.guide-main{flex:1;min-width:0}
+#guideTag{font-size:10px;letter-spacing:1.4px;color:#e8607a;font-weight:bold;margin-bottom:2px}
+#guideTitle{font-size:14px;color:#ffd27a;font-weight:bold;margin-bottom:3px;line-height:1.25}
+#guideBody{font-size:12px;line-height:1.38;color:#f6edd6;margin-bottom:4px}
+.guide-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#guideTip{font-size:11px;color:#ffd27a;opacity:.88;line-height:1.25}
+#btnGuideClose{padding:2px 8px;font-size:11px;flex-shrink:0}
 #craft{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 22px;display:none;font-size:15px;line-height:1.7;max-width:calc(100vw - 24px);box-sizing:border-box;z-index:18}
 .craft-title{color:#ffd27a;font-weight:bold;margin-bottom:10px}
 .craft-list{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
@@ -94,7 +104,12 @@ body.mobile-mode #mini{width:128px;height:88px;right:calc(8px + var(--sar));top:
 body.mobile-mode #topBar{right:calc(8px + var(--sar));top:calc(104px + var(--sat));gap:4px;max-width:136px;flex-wrap:wrap;justify-content:flex-end}
 body.mobile-mode #topBar .mini-btn{padding:3px 6px;font-size:11px}
 body.mobile-mode.indoor #topBar{top:calc(8px + var(--sat))}
-body.mobile-mode #inv{left:calc(8px + var(--sal));bottom:calc(164px + var(--sab));padding:5px 8px;font-size:11px;line-height:1.38;max-width:min(240px,56vw);white-space:pre-wrap}
+body.mobile-mode #inv{left:calc(8px + var(--sal));bottom:calc(162px + var(--sab));padding:4px 7px;font-size:10px;line-height:1.3;max-width:min(210px,52vw);max-height:84px;overflow:hidden;white-space:pre-wrap}
+body.mobile-mode #guide{top:calc(134px + var(--sat));width:min(348px,calc(100vw - 18px - var(--sal) - var(--sar)));padding:7px 9px}
+body.mobile-mode #guideImg{width:68px;height:52px}
+body.mobile-mode #guideTitle{font-size:12px}
+body.mobile-mode #guideBody{font-size:11px;line-height:1.32}
+body.mobile-mode #guideTip{font-size:10px}
 body.mobile-mode #prompt{left:auto;right:calc(14px + var(--sar));bottom:calc(114px + var(--sab));transform:none;font-size:12px;padding:4px 9px;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
 body.mobile-mode #toast{top:calc(118px + var(--sat));max-width:82vw;font-size:13px;padding:5px 10px}
 body.mobile-mode #dialog{bottom:calc(10px + var(--sab));width:calc(100vw - 16px - var(--sal) - var(--sar));padding:10px 14px;min-height:84px;max-height:52vh;overflow-y:auto}
@@ -104,7 +119,8 @@ body.mobile-mode #txt{font-size:15px;line-height:1.45}
 body.mobile-mode #mg{max-height:54vh}
 body.mobile-mode #title h1,body.mobile-mode #end h1{font-size:28px;letter-spacing:2px}
 body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5}
-@media (max-height:520px){
+@media (max-height:520px),(orientation:landscape) and (max-width:960px){
+  body.mobile-mode #hud{padding:4px 7px;font-size:10px;line-height:1.26;max-width:min(205px,calc(40vw - 12px))}
   body.mobile-mode #portrait{width:44px;height:44px}
   body.mobile-mode #dpad{width:118px;height:118px;left:calc(12px + var(--sal));bottom:calc(10px + var(--sab))}
   body.mobile-mode .dp{width:36px;height:36px;font-size:14px}
@@ -113,8 +129,16 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
   body.mobile-mode .dp-c{left:46px;top:46px;width:24px;height:24px}
   body.mobile-mode #actBtn{width:70px;height:70px;right:calc(14px + var(--sar));bottom:calc(16px + var(--sab));font-size:14px}
   body.mobile-mode #prompt{bottom:calc(94px + var(--sab));right:calc(12px + var(--sar))}
-  body.mobile-mode #inv{left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);max-width:calc(100vw - 270px);text-align:center}
+  body.mobile-mode #inv{left:50%;bottom:calc(6px + var(--sab));transform:translateX(-50%);max-width:calc(100vw - 260px - var(--sal) - var(--sar));max-height:42px;overflow:hidden;padding:3px 7px;font-size:9.5px;line-height:1.22;border-width:1px;box-shadow:2px 2px 0 rgba(0,0,0,.45);text-align:center;white-space:normal}
   body.mobile-mode #toast{top:calc(72px + var(--sat))}
+  body.mobile-mode #guide{left:calc(50% + 36px);top:calc(6px + var(--sat));width:min(300px,calc(100vw - 365px - var(--sal) - var(--sar)));padding:5px 7px}
+  body.mobile-mode .guide-row{gap:7px}
+  body.mobile-mode #guideImg{width:54px;height:42px}
+  body.mobile-mode #guideTag{font-size:9px;margin-bottom:1px}
+  body.mobile-mode #guideTitle{font-size:11px;margin-bottom:2px}
+  body.mobile-mode #guideBody{font-size:10px;line-height:1.24;margin-bottom:3px}
+  body.mobile-mode #guideTip{font-size:9.5px}
+  body.mobile-mode #btnGuideClose{padding:2px 6px;font-size:10px}
 }
 .blink{animation:b 1s steps(2) infinite}
 @keyframes b{50%{opacity:0}}
@@ -131,6 +155,17 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
   <button id="btnDiary" class="btn mini-btn" type="button">DIARY</button>
 </div>
 <div id="toast" class="panel"></div>
+<div id="guide" class="panel" role="status" aria-live="polite">
+  <div class="guide-row">
+    <canvas id="guideImg" width="84" height="64"></canvas>
+    <div class="guide-main">
+      <div id="guideTag">GUIDE</div>
+      <div id="guideTitle"></div>
+      <div id="guideBody"></div>
+      <div class="guide-foot"><span id="guideTip"></span><button id="btnGuideClose" class="btn mini-btn on" type="button">GOT IT</button></div>
+    </div>
+  </div>
+</div>
 <div id="prompt" class="panel"></div>
 <div id="dialog" class="panel"><div id="dlgRow"><canvas id="portrait" width="32" height="32"></canvas><div id="dlgMain"><div id="who"></div><div id="txt"></div><div id="opts"></div></div></div><div id="next">E ▸</div></div>
 <div id="craft" class="panel"></div>
@@ -148,7 +183,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="flash"></div>
 <div id="title">
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v0.9.3</div>
+  <div id="verTag">BETA v0.9.4</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -193,6 +228,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
   <div class="set-sec">DISPLAY &amp; CONTROLS</div>
   <div class="set-grid">
     <button id="btnHud" class="btn mini-btn on" type="button">HUD: ON</button>
+    <button id="btnGuides" class="btn mini-btn on" type="button">GUIDES: ON</button>
     <button id="btnMode" class="btn mini-btn" type="button">MODE: DESKTOP</button>
   </div>
   <div class="set-sec">SAVE &amp; BACKUP</div>
@@ -219,6 +255,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
   <h2 id="diaryTitle">SCENT DIARY</h2>
   <div id="diaryBody"></div>
   <div class="set-btns">
+    <button id="btnShowGuide" class="btn mini-btn" type="button">? GUIDE</button>
     <button id="btnSettings" class="btn mini-btn" type="button">⚙ SETTINGS</button>
     <button id="btnDiaryClose" class="btn mini-btn on" type="button">DONE</button>
   </div>
@@ -241,7 +278,7 @@ if (!window.THREE) {
 const THREE = window.THREE;
 setLoad(20, 'Loading graphics engine…');
 
-const VERSION = '0.9.3';
+const VERSION = '0.9.4';
 const T = 32, VIEW = 9 * T;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
   ROAD = 11, VOID = 12, WALL = 13, WOOD = 14, CEMENT = 15, CARPET = 16, TILES = 17,
@@ -816,7 +853,7 @@ function icon(k) {
   return cv;
 }
 
-// ---------- story data ----------
+const SHORT_ING = { jasmine: 'Jas', rose: 'Rose', osmanthus: 'Osm', lavender: 'Lav', mint: 'Mint', tea: 'Tea', lotus: 'Lotus', pine: 'Pine', incense: 'Inc', orange: 'Org', cedar: 'Ced' };
 const ING = {
   jasmine: { name: 'Jasmine', where: 'the school east wall' },
   rose: { name: 'Rose', where: 'the rose garden west of the school' },
@@ -892,15 +929,20 @@ const MEM2R = {
   cedar: 'You kept resin on your sleeve for a week? That sounds stubborn enough to be you.',
 };
 const SPOTS = {
-  jasmine: [[16.5, 7.5], [16.5, 9.5]], rose: [[4.5, 15.5], [7.5, 17.5], [8.5, 14.6]], osmanthus: [[56.9, 7.6], [53.6, 8.9]],
-  lavender: [[38.5, 30.5], [42.5, 33.5], [46.5, 31.5], [50.5, 35.5], [55.5, 32.5]], mint: [[35.5, 13.5], [35.5, 16.5], [35.5, 19.5], [33.5, 25.5]],
-  orange: [[51.5, 16.5], [54.5, 16.5], [57.5, 16.5]], pine: [[37.5, 5.5], [41.5, 8.5], [45.5, 4.5]],
+  jasmine: [[16.5, 7.5], [16.5, 9.5], [16.5, 6.2], [17.8, 7.2], [17.8, 8.8], [15.5, 10.6], [7.2, 8.2], [19.5, 31.8]],
+  rose: [[4.5, 15.5], [7.5, 17.5], [8.5, 14.6], [3.8, 17.8], [6.0, 15.0], [5.2, 18.2]],
+  osmanthus: [[56.9, 7.6], [53.6, 8.9], [51.5, 6.5], [58.5, 9.2], [52.2, 10.5], [57.5, 5.2]],
+  lavender: [[38.5, 30.5], [42.5, 33.5], [46.5, 31.5], [50.5, 35.5], [55.5, 32.5], [39.5, 36.5], [44.5, 29.5], [53.5, 37.5]],
+  mint: [[35.5, 13.5], [35.5, 16.5], [35.5, 19.5], [33.5, 25.5], [28.5, 14.5], [29.2, 18.5], [28.8, 25.5], [35.2, 28.5]],
+  orange: [[51.5, 16.5], [54.5, 16.5], [57.5, 16.5], [50.5, 19.0], [55.5, 19.2], [59.2, 17.2]],
+  pine: [[37.5, 5.5], [41.5, 8.5], [45.5, 4.5], [36.5, 9.5], [40.2, 4.5], [45.2, 9.5]],
 };
 const ZONE_SPOTS = {
-  pine_ridge: [['pine', 9.0, 13.5], ['pine', 31.0, 14.5], ['cedar', 16.5, 8.5], ['cedar', 23.5, 8.5]],
-  lotus_creek: [['lotus', 17.5, 21.5], ['lotus', 21.5, 22.8], ['lotus', 35.5, 11.5], ['mint', 18.5, 13.5]],
-  tea_fields: [['tea', 10.5, 16.8], ['tea', 18.5, 17.0], ['tea', 23.0, 23.5], ['osmanthus', 26.5, 27.5], ['lavender', 30.5, 7.5]],
-  hill_shrine: [['incense', 17.5, 12.5], ['incense', 22.5, 12.5], ['osmanthus', 28.5, 17.5]],
+  pine_ridge: [['pine', 9.0, 13.5], ['pine', 31.0, 14.5], ['cedar', 16.5, 8.5], ['cedar', 23.5, 8.5], ['pine', 14.5, 18.5], ['pine', 26.5, 18.5], ['pine', 20.5, 14.5], ['cedar', 12.5, 11.5], ['cedar', 27.5, 11.5]],
+  lotus_creek: [['lotus', 17.5, 21.5], ['lotus', 21.5, 22.8], ['lotus', 35.5, 11.5], ['mint', 18.5, 13.5], ['lotus', 17.5, 18.5], ['lotus', 35.5, 19.5], ['lotus', 35.5, 24.5], ['mint', 18.5, 9.5], ['mint', 35.5, 8.5]],
+  tea_fields: [['tea', 10.5, 16.8], ['tea', 18.5, 17.0], ['tea', 23.0, 23.5], ['osmanthus', 26.5, 27.5], ['lavender', 30.5, 7.5], ['tea', 7.5, 16.5], ['tea', 15.0, 23.0], ['tea', 19.5, 10.5], ['osmanthus', 33.5, 27.5], ['lavender', 35.5, 8.5], ['jasmine', 26.5, 11.5]],
+  hill_shrine: [['incense', 17.5, 12.5], ['incense', 22.5, 12.5], ['osmanthus', 28.5, 17.5], ['incense', 16.5, 16.5], ['incense', 23.5, 16.5], ['incense', 20.5, 13.5], ['osmanthus', 11.5, 19.5], ['osmanthus', 29.5, 12.5]],
+  town: [['jasmine', 22.5, 26.5], ['rose', 13.5, 40.5], ['lavender', 61.5, 40.5], ['lotus', 22.8, 45.5], ['osmanthus', 60.5, 42.5]],
 };
 const DAYS = [0, 20, 3];
 const DAY_TITLES = ['',
@@ -1017,7 +1059,7 @@ const CLOSE = [
   'That autumn she wrote: "I told my mother about you. She said: invite him. So come for the Spring Festival." You went. You were so nervous you forgot your own name. She said it for you.'];
 
 // ---------- state ----------
-const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, att: 0, voice: 0, money: 0, inv: {}, fish: 0, bottle: null, known: new Set(), given: new Set(), clues: new Set(), shared: new Set(), talked: {}, flags: {}, promise: false, festival: false, done: false,
+const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, lastSpawnHour: 7, att: 0, voice: 0, money: 0, inv: {}, fish: 0, bottle: null, known: new Set(), given: new Set(), clues: new Set(), shared: new Set(), guided: new Set(), talked: {}, flags: {}, promise: false, festival: false, done: false,
   date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false }, letter: false, photo: false, catFed: false, sniffDay: 0, memories: [], bond: 0, ending: '' };
 const has = f => !!S.flags[f];
 const flag = f => { S.flags[f] = true; };
@@ -1045,7 +1087,7 @@ const wipe = () => { try { localStorage.removeItem(SAVE); } catch {} };
 const save = manual => {
   if (!booted && !manual) return;
   try {
-    const payload = { ver: VERSION, S: { ...S, known: [...S.known], given: [...S.given], clues: [...S.clues], shared: [...S.shared] }, map: cur.id, x: max.x, y: max.y, picks: picks.map(p => p.alive), hinted: [...hinted] };
+    const payload = { ver: VERSION, S: { ...S, known: [...S.known], given: [...S.given], clues: [...S.clues], shared: [...S.shared], guided: [...S.guided] }, map: cur.id, x: max.x, y: max.y, picks: picks.map(p => p.alive), hinted: [...hinted] };
     localStorage.setItem(SAVE, JSON.stringify(payload));
     sv = payload;
     if (manual) { syncSaveStatus(); sfx('confirm'); toast('Progress saved!', 2.5); }
@@ -1057,8 +1099,9 @@ function restore(d) {
   const src = d.S || {};
   const dp = Array.isArray(d.picks) ? d.picks : [];
   Object.assign(S, src, {
-    known: new Set(src.known || []), given: new Set(src.given || []), clues: new Set(src.clues || []), shared: new Set(src.shared || []),
+    known: new Set(src.known || []), given: new Set(src.given || []), clues: new Set(src.clues || []), shared: new Set(src.shared || []), guided: new Set(src.guided || []),
     flags: src.flags || {}, voice: src.voice || 0, memories: src.memories || [], bond: src.bond || 0,
+    lastSpawnHour: typeof src.lastSpawnHour === 'number' ? src.lastSpawnHour : Math.floor((src.min || 420) / 60),
     date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false, ...(src.date || {}) },
     mode: 'play'
   });
@@ -1880,6 +1923,7 @@ makeMap('town', 78, 54, { name: 'Qinghe Town', start: [9.5, 21.6] }, () => {
   target(36.0, 50.6, 'Sit on the park bench', () => sitWait('bench'));
   target(70.0, 14.5, 'Sit by the avenue', () => sitWait('bench'));
   target(72.5, 14.5, 'The signpost', () => say([['Max', '(COUNTY — 40 KM. One day you will go. Not today.)']]));
+  for (const [k, x, y] of ZONE_SPOTS.town) drop(k, x, y);
 });
 
 // ---------- 4 connected nature zones ----------
@@ -2053,10 +2097,246 @@ function goal() {
   if (S.promise) return 'Festival night (day 20): be on the hill.';
   return `Collect Qinghe's signature scents (${S.known.size}/9). Festival is night 20.`;
 }
+// ---------- picture + text guide card (new map, new activity, new day) ----------
+const GUIDE_KEY = 'qinghe-1986-guides';
+let guidesOn = (() => { try { return localStorage.getItem(GUIDE_KEY) !== '0'; } catch { return true; } })();
+let guideOpen = false, guideT = 0, guideKey = '';
+const MAP_GUIDES = {
+  home: { title: 'Your House', body: 'Talk to Mom by the stove for pocket money & daily tofu jobs. Mix scents at the northeast desk.', tipDesktop: 'E — talk or craft', tipMobile: 'ACT — talk or craft', art: 'home' },
+  village: { title: 'Qinghe Village', body: 'Explore school, market, river, and the four trailheads (N/S-W/E/NE) to gather scents for Rine.', tipDesktop: 'WASD move · J Diary', tipMobile: 'D-pad move · DIARY top right', art: 'village' },
+  school: { title: 'Class 2 · Qinghe School', body: 'Talk to Rine & Teacher Wu during class hours. Inspect her desk for scent clues, or rest at yours.', tipDesktop: 'E — inspect desks', tipMobile: 'ACT — inspect desks', art: 'school' },
+  lin: { title: 'The Lin House', body: 'Rine and Uncle Lin live here. Look closely at photos, Uncle Lin\'s thermos, and Rine\'s Scent Diary.', tipDesktop: 'E — talk or inspect', tipMobile: 'ACT — talk or inspect', art: 'lin' },
+  shop: { title: 'Grandma Su\'s Shop', body: 'Sell spare botanicals or buy 1986 snacks and mosquito coils here when the counter is open.', tipDesktop: 'E — talk at counter', tipMobile: 'ACT — talk at counter', art: 'shop' },
+  town: { title: 'Qinghe Town', body: 'Three nostalgia districts! Visit shops along Commercial Ave & Middle Alley, or gather blooms in Lakeside Park.', tipDesktop: 'Enter doors or sit on benches', tipMobile: 'Walk into doors · ACT on shops', art: 'town' },
+  maggie: { title: 'MAGGIE\'S TAYLOR', body: 'Buy a Crimson Silk Hair Ribbon for 6 mao to gift to Rine — she even ties it in class!', tipDesktop: 'E — talk to Maggie', tipMobile: 'ACT — talk to Maggie', art: 'maggie' },
+  flower: { title: 'Qinghe Flower Shop', body: 'Pick up fresh botanical stems or a tied Wildflower Bouquet to gift to Rine.', tipDesktop: 'E — talk to Florist A-Lan', tipMobile: 'ACT — talk to Florist A-Lan', art: 'flower' },
+  barber: { title: 'Red Star Barber Shop', body: 'Uncle Chen offers a neat 2-mao trim that boosts your confidence and Rine\'s attention.', tipDesktop: 'E — talk to Uncle Chen', tipMobile: 'ACT — talk to Uncle Chen', art: 'town_shop' },
+  cassettes: { title: 'Silver Sound Cassettes', body: 'Browse 1986 cassette tapes from Teresa Teng & classic films with Boss Wu.', tipDesktop: 'E — talk to Boss Wu', tipMobile: 'ACT — talk to Boss Wu', art: 'town_shop' },
+  postoffice: { title: 'Qinghe Post Office', body: 'Send or collect Shanghai postcards & stamps at Postmaster Zhou\'s window.', tipDesktop: 'E — talk to Postmaster Zhou', tipMobile: 'ACT — talk to Postmaster Zhou', art: 'town_shop' },
+  teahouse: { title: 'Spring Breeze Teahouse', body: 'Share steaming jasmine tea & dumplings with Auntie Hua — extra romantic during your Day 9 date.', tipDesktop: 'E — talk to Auntie Hua', tipMobile: 'ACT — talk to Auntie Hua', art: 'town_shop' },
+  bookstore: { title: 'New China Bookstore', body: 'Browse notebooks and poetry collections with Clerk Lin for extra gift & dialogue inspiration.', tipDesktop: 'E — talk to Clerk Lin', tipMobile: 'ACT — talk to Clerk Lin', art: 'town_shop' },
+  deptstore: { title: 'People\'s Department Store', body: 'Admire 1986 enamel mugs, watches, and Shanghai soap behind Auntie Mei\'s glass counter.', tipDesktop: 'E — talk to Auntie Mei', tipMobile: 'ACT — talk to Auntie Mei', art: 'town_shop' },
+  cinema: { title: 'Qinghe Town Cinema', body: 'Watch a 4-mao matinee alone or take Rine to a double feature on your Day 9 town date.', tipDesktop: 'E — talk to Usher', tipMobile: 'ACT — talk to Usher', art: 'town_shop' },
+  photo: { title: 'Qinghe Photo Studio', body: 'Frame a portrait in the studio viewfinder! Bring Rine here on Day 9 for a keepsake photo.', tipDesktop: 'E — talk to Photographer', tipMobile: 'ACT — talk to Photographer', art: 'act_photo' },
+  pine_ridge: { title: 'Misty Pine Ridge', body: 'Gather Rain-Soaked Pine and Cedar Resin along the north ridge trails.', tipDesktop: 'Walk over scents to pick', tipMobile: 'Walk over scents to pick', art: 'pine_ridge' },
+  lotus_creek: { title: 'Lotus Creek & Old Mill', body: 'Pick Crushed Lotus Leaves and Mint along the eastern waterwheel & lily ponds.', tipDesktop: 'Walk over scents to pick', tipMobile: 'Walk over scents to pick', art: 'lotus_creek' },
+  tea_fields: { title: 'Terraced Tea Fields', body: 'Harvest Sun-Dried Tea, Lavender, and Osmanthus across the western terraced hillsides.', tipDesktop: 'Walk over scents to pick', tipMobile: 'Walk over scents to pick', art: 'tea_fields' },
+  hill_shrine: { title: 'Hillside Shrine & Overlook', body: 'Ring the bronze bell and collect Temple Incense & Osmanthus overlooking Qinghe Valley.', tipDesktop: 'E — bell or sunset overlook', tipMobile: 'ACT — bell or sunset overlook', art: 'hill_shrine' },
+};
+const ACT_GUIDES = {
+  craft: { title: 'Perfume Mixing', body: 'Pick up to 3 botanicals (★ = scents Rine loves) and bottle them at your desk to gift her.', tipDesktop: '1-9 pick · Enter bottle · Esc back', tipMobile: 'Tap up to 3 · tap BOTTLE IT', art: 'act_craft' },
+  fish: { title: 'River Fishing', body: 'Watch the float carefully! Stay patient until the big "!" jumps above the water, then pull immediately.', tipDesktop: 'Press E / Space on "!"', tipMobile: 'Tap PULL on "!"', art: 'act_fish' },
+  sniff: { title: 'Scent Memory Game', body: 'Watch the flowers flash in order, then repeat the exact sequence across three rounds to earn mao.', tipDesktop: 'Press 1-4 to repeat', tipMobile: 'Tap glowing flower tiles', art: 'act_sniff' },
+  tofu: { title: 'Tofu Pole Delivery', body: 'Keep Mom\'s shoulder pole steady so neither warm tofu basket bruises before Grandma Su\'s stall.', tipDesktop: 'A / D or ◀ ▶ to balance', tipMobile: 'Steer left/right with D-pad', art: 'act_tofu' },
+  bike: { title: 'Bicycle Chain Repair', body: 'Seat the chain cleanly: trigger right as the bright gold link reaches the top sprocket notch.', tipDesktop: 'Press E / Space at top notch', tipMobile: 'Tap LOCK at top notch', art: 'act_bike' },
+  photo: { title: 'Camera Viewfinder', body: 'Center the frame smoothly over your subject before the shutter timer runs out, then snap!', tipDesktop: 'Move with WASD · E / Space snap', tipMobile: 'Drag frame · tap SNAP', art: 'act_photo' },
+  lantern: { title: 'Festival Lantern Wire', body: 'Slide along the wire and hang each lantern directly onto the highlighted golden knot.', tipDesktop: 'Press E / Space on knot', tipMobile: 'Tap HANG on knot', art: 'act_lantern' },
+  fly: { title: 'Dusk Fireflies', body: 'Steer around the twilight clearing to catch glowing fireflies before dusk fades.', tipDesktop: 'WASD / arrows to catch', tipMobile: 'D-pad or drag to catch', art: 'act_fly' },
+  sit: { title: 'Rest & Pass Time', body: 'Wait for a classmate, bus, or sunset. Botanicals and jasmine also refresh every new hour!', tipDesktop: 'Pick a time or Esc to stand', tipMobile: 'Tap time · Notes bloom hourly', art: 'act_sit' },
+};
+function drawGuideArt(art) {
+  const cv = $('guideImg'); if (!cv) return;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  P(g, '#16100b', 0, 0, 84, 64);
+  if (art === 'village' || art === 'day_sun') {
+    P(g, '#4b86b4', 2, 2, 80, 32); P(g, '#ffd27a', 60, 8, 12, 12); P(g, '#fff2b8', 63, 11, 6, 6);
+    P(g, '#589c46', 2, 34, 80, 28); P(g, '#3d8ec6', 44, 34, 14, 28); P(g, '#a8733b', 42, 42, 18, 6);
+    P(g, '#b5483a', 8, 22, 24, 14); P(g, '#efe6d0', 10, 32, 20, 10); P(g, '#6b4420', 18, 36, 4, 6);
+    blob(g, '#d89b38', 68, 28, 8); blob(g, '#ffd27a', 66, 26, 4);
+    g.drawImage(icon('jasmine'), 29, 28, 12, 12); return;
+  }
+  if (art === 'home') {
+    P(g, '#4b382a', 2, 2, 80, 18); P(g, '#b98a55', 2, 20, 80, 42);
+    P(g, '#7c532d', 10, 22, 26, 16); P(g, '#f6edd6', 13, 24, 14, 10); P(g, '#e8607a', 13, 24, 8, 10);
+    P(g, '#8a5a3a', 52, 22, 22, 16); P(g, '#ffd27a', 59, 13, 8, 10); P(g, '#f6edd6', 61, 10, 4, 3);
+    P(g, '#666', 54, 42, 20, 14); P(g, '#ff8838', 60, 48, 8, 5); return;
+  }
+  if (art === 'school') {
+    P(g, '#d8cfb8', 2, 2, 80, 18); P(g, '#a9a59c', 2, 20, 80, 42);
+    P(g, '#2d5c38', 18, 5, 48, 13); P(g, '#f6edd6', 24, 10, 18, 2); P(g, '#ffd27a', 46, 12, 10, 2);
+    for (const x of [16, 36, 56]) for (const y of [28, 44]) P(g, '#9a6a3a', x, y, 14, 10); return;
+  }
+  if (art === 'lin') {
+    P(g, '#523b2c', 2, 2, 80, 18); P(g, '#b98a55', 2, 20, 80, 42);
+    P(g, '#6a4428', 10, 22, 22, 16); P(g, '#f6edd6', 44, 10, 14, 9);
+    P(g, '#9c6b3b', 54, 24, 20, 14); P(g, '#ffd27a', 59, 27, 10, 8);
+    P(g, '#c89b54', 56, 44, 18, 12); return;
+  }
+  if (art === 'shop' || art === 'town_shop') {
+    P(g, '#3e2d24', 2, 2, 80, 18); P(g, '#c8b89e', 2, 20, 80, 42);
+    P(g, '#9e2a2b', 6, 4, 72, 8); P(g, '#ffd27a', 14, 6, 56, 4);
+    P(g, '#8a5832', 12, 34, 60, 12); P(g, '#d8334a', 20, 24, 6, 10); P(g, '#5fd08a', 30, 24, 6, 10); P(g, '#ffd27a', 40, 25, 10, 9); return;
+  }
+  if (art === 'town') {
+    P(g, '#5e8bb0', 2, 2, 80, 24); P(g, '#8f8a82', 2, 40, 80, 22); P(g, '#c8b89e', 2, 26, 80, 14);
+    P(g, '#8e3b46', 8, 14, 22, 16); P(g, '#c83e4d', 8, 22, 22, 4); P(g, '#ffe49c', 11, 16, 16, 4);
+    P(g, '#4e8a62', 34, 14, 22, 16); P(g, '#6ab07c', 34, 22, 22, 4);
+    P(g, '#9a382c', 60, 14, 18, 16); blob(g, '#ff5a3c', 57, 22, 4); return;
+  }
+  if (art === 'maggie') {
+    P(g, '#4a262c', 2, 2, 80, 18); P(g, '#d8cfb8', 2, 20, 80, 42);
+    P(g, '#7a222c', 12, 6, 60, 8); P(g, '#ffe49c', 20, 8, 44, 4);
+    P(g, '#e8607a', 26, 28, 14, 22); P(g, '#c83e4d', 44, 34, 26, 6); P(g, '#ffd27a', 52, 30, 8, 12); return;
+  }
+  if (art === 'flower') {
+    P(g, '#3e5e46', 2, 2, 80, 18); P(g, '#b98a55', 2, 20, 80, 42);
+    for (const [bx, c] of [[14, '#fff'], [34, '#e23a4e'], [54, '#f5b83d']]) {
+      P(g, '#8a5232', bx, 36, 14, 14); P(g, '#3f8a56', bx + 2, 28, 10, 8); blob(g, c, bx + 7, 26, 6);
+    }
+    g.drawImage(icon('rose'), 6, 6, 14, 14); g.drawImage(icon('jasmine'), 64, 6, 14, 14); return;
+  }
+  if (art === 'pine_ridge') {
+    P(g, '#527488', 2, 2, 80, 32); P(g, '#3d6e42', 2, 34, 80, 28);
+    for (const px of [12, 28, 54, 68]) { P(g, '#4a321e', px - 2, 30, 4, 16); P(g, '#285230', px - 10, 22, 20, 10); P(g, '#2e6338', px - 7, 13, 14, 10); P(g, '#377643', px - 4, 6, 8, 8); }
+    P(g, 'rgba(225,240,245,.45)', 6, 26, 72, 5); g.drawImage(icon('pine'), 35, 42, 14, 14); return;
+  }
+  if (art === 'lotus_creek') {
+    P(g, '#6aa84a', 2, 2, 80, 18); P(g, '#2f8096', 2, 20, 80, 42);
+    P(g, '#6b4420', 8, 8, 20, 16); blob(g, '#8a5a32', 24, 24, 9);
+    for (const [lx, ly] of [[44, 34], [64, 42], [52, 50]]) { blob(g, '#3d9954', lx, ly, 8); P(g, '#f498b8', lx - 3, ly - 5, 6, 5); }
+    g.drawImage(icon('lotus'), 10, 42, 16, 16); return;
+  }
+  if (art === 'tea_fields') {
+    P(g, '#7aaad0', 2, 2, 80, 20); P(g, '#ffd27a', 64, 6, 10, 10);
+    for (let i = 0; i < 4; i++) { P(g, i % 2 ? '#4a8a3a' : '#589c46', 2, 22 + i * 10, 80, 10); P(g, '#7ec258', 6, 24 + i * 10, 72, 3); }
+    g.drawImage(icon('tea'), 34, 40, 16, 16); return;
+  }
+  if (art === 'hill_shrine' || art === 'day_fest') {
+    P(g, art === 'day_fest' ? '#161b3a' : '#d66b38', 2, 2, 80, 34); P(g, art === 'day_fest' ? '#1e2c26' : '#86c05a', 2, 36, 80, 26);
+    P(g, '#9e2a2b', 22, 18, 6, 26); P(g, '#9e2a2b', 56, 18, 6, 26); P(g, '#b83435', 16, 14, 52, 6);
+    P(g, '#ffd27a', 38, 22, 8, 8);
+    if (art === 'day_fest') { for (const [fx, fy, fc] of [[18, 12, '#ff6f91'], [66, 10, '#ffd27a'], [44, 8, '#7ec462']]) { blob(g, fc, fx, fy, 4); P(g, '#fff', fx, fy, 2, 2); } }
+    else g.drawImage(icon('incense'), 62, 42, 16, 16);
+    return;
+  }
+  if (art === 'day_rain') {
+    P(g, '#293e54', 2, 2, 80, 36); P(g, '#4f6d4a', 2, 38, 80, 24);
+    P(g, '#a9c8e8', 14, 8, 2, 12); P(g, '#a9c8e8', 32, 14, 2, 12); P(g, '#a9c8e8', 54, 6, 2, 12); P(g, '#a9c8e8', 70, 18, 2, 12);
+    g.drawImage(icon('lavender'), 34, 40, 16, 16); return;
+  }
+  if (art === 'day_bus') {
+    P(g, '#5e8bb0', 2, 2, 80, 34); P(g, '#8f8a82', 2, 36, 80, 26);
+    P(g, '#3a5a8a', 14, 20, 56, 24); P(g, '#f6edd6', 18, 24, 14, 10); P(g, '#f6edd6', 36, 24, 14, 10); P(g, '#f6edd6', 54, 24, 12, 10);
+    blob(g, '#181818', 24, 46, 5); blob(g, '#181818', 60, 46, 5); return;
+  }
+  if (art === 'day_pack' || art === 'day_ch2') {
+    P(g, '#4f3a2c', 2, 2, 80, 60); P(g, '#8c5a32', 16, 18, 52, 34); P(g, '#c89b54', 16, 30, 52, 4);
+    P(g, '#6b4222', 34, 12, 16, 6); g.drawImage(icon('lavender'), 52, 22, 14, 14);
+    if (art === 'day_ch2') { P(g, '#f6edd6', 22, 22, 22, 24); P(g, '#ffd27a', 25, 27, 16, 2); P(g, '#e8607a', 25, 33, 12, 2); }
+    return;
+  }
+  if (art === 'act_craft') {
+    P(g, '#2a1d14', 2, 2, 80, 60); P(g, '#ffd27a', 32, 24, 20, 26); P(g, '#fff2c2', 36, 28, 12, 18); P(g, '#8a5a3a', 38, 16, 8, 8);
+    g.drawImage(icon('jasmine'), 8, 10, 16, 16); g.drawImage(icon('rose'), 60, 10, 16, 16); g.drawImage(icon('osmanthus'), 60, 40, 16, 16); return;
+  }
+  if (art === 'act_fish') {
+    P(g, '#1c4a6a', 2, 2, 80, 60); P(g, 'rgba(255,255,255,.35)', 10, 42, 64, 3); P(g, 'rgba(255,255,255,.25)', 18, 50, 48, 2);
+    P(g, '#e23a4e', 38, 36, 8, 8); P(g, '#fff', 40, 10, 4, 16); P(g, '#fff', 40, 28, 4, 4); return;
+  }
+  if (art === 'act_sniff') {
+    P(g, '#1a120c', 2, 2, 80, 60);
+    for (let i = 0; i < 4; i++) { P(g, i === 1 ? '#ffd27a' : '#3a2a1a', 6 + i * 19, 20, 16, 24); }
+    g.drawImage(icon('jasmine'), 7, 24, 14, 14); g.drawImage(icon('rose'), 26, 24, 14, 14); g.drawImage(icon('lavender'), 45, 24, 14, 14); g.drawImage(icon('mint'), 64, 24, 14, 14); return;
+  }
+  if (art === 'act_tofu') {
+    P(g, '#23170f', 2, 2, 80, 60); P(g, '#9c6b3b', 12, 18, 60, 4);
+    P(g, '#7c532d', 12, 30, 18, 14); P(g, '#f6edd6', 15, 26, 12, 6);
+    P(g, '#7c532d', 54, 30, 18, 14); P(g, '#f6edd6', 57, 26, 12, 6);
+    P(g, '#4d7a4f', 20, 50, 44, 6); P(g, '#ffd27a', 40, 48, 4, 10); return;
+  }
+  if (art === 'act_bike') {
+    P(g, '#181412', 2, 2, 80, 60);
+    g.strokeStyle = '#686259'; g.lineWidth = 4; g.beginPath(); g.arc(42, 34, 18, 0, 7); g.stroke();
+    P(g, '#ffd27a', 36, 10, 12, 8); P(g, '#f6edd6', 40, 12, 4, 4); return;
+  }
+  if (art === 'act_photo') {
+    P(g, '#243642', 2, 2, 80, 60);
+    P(g, '#f1cca8', 30, 22, 8, 8); P(g, '#eef2f6', 28, 30, 12, 16);
+    P(g, '#f1cca8', 46, 24, 8, 8); P(g, '#8fb8d6', 44, 32, 12, 14);
+    g.strokeStyle = '#ffd27a'; g.lineWidth = 2; g.strokeRect(18, 14, 48, 36); return;
+  }
+  if (art === 'act_lantern') {
+    P(g, '#181c33', 2, 2, 80, 60);
+    g.strokeStyle = '#9aa0b8'; g.lineWidth = 2; g.beginPath(); g.moveTo(8, 18); g.quadraticCurveTo(42, 28, 76, 18); g.stroke();
+    P(g, '#d9483b', 34, 24, 16, 20); P(g, '#ffd27a', 36, 22, 12, 3); P(g, '#ffd27a', 37, 44, 10, 3); return;
+  }
+  if (art === 'act_fly') {
+    P(g, '#0b1430', 2, 2, 80, 60);
+    for (const [fx, fy] of [[16, 16], [62, 18], [26, 44], [66, 48]]) { P(g, '#ffd84a', fx, fy, 5, 5); }
+    P(g, '#ff6f91', 38, 28, 8, 8); P(g, '#ff6f91', 40, 36, 4, 3); return;
+  }
+  // default / act_sit
+  P(g, '#2c4a38', 2, 2, 80, 60); P(g, '#8f6035', 16, 36, 52, 8); P(g, '#6b4420', 20, 44, 6, 10); P(g, '#6b4420', 58, 44, 6, 10);
+  blob(g, '#ffd27a', 42, 18, 10); P(g, '#18100a', 41, 12, 2, 7); P(g, '#18100a', 42, 17, 6, 2);
+}
+function applyGuidesPref() {
+  try { localStorage.setItem(GUIDE_KEY, guidesOn ? '1' : '0'); } catch {}
+  if ($('btnGuides')) {
+    $('btnGuides').textContent = guidesOn ? 'GUIDES: ON' : 'GUIDES: OFF';
+    $('btnGuides').classList.toggle('on', guidesOn);
+  }
+}
+function hideGuide() {
+  guideOpen = false; guideT = 0; guideKey = '';
+  if ($('guide')) $('guide').style.display = 'none';
+}
+function showGuide(key, custom, force = false) {
+  if (!force && !guidesOn) return false;
+  let data = custom, tag = 'GUIDE';
+  if (!data && key.startsWith('map:')) { data = MAP_GUIDES[key.slice(4)]; tag = 'NEW PLACE'; }
+  else if (!data && key.startsWith('act:')) { data = ACT_GUIDES[key.slice(4)]; tag = 'ACTIVITY GUIDE'; }
+  if (!data) return false;
+  if (!force && (key.startsWith('map:') || key.startsWith('act:'))) {
+    if (S.guided.has(key)) return false;
+    S.guided.add(key);
+  }
+  if (custom && custom.tag) tag = custom.tag;
+  guideKey = key;
+  $('guideTag').textContent = tag;
+  $('guideTitle').textContent = data.title || '';
+  $('guideBody').textContent = data.body || '';
+  $('guideTip').textContent = uiMode === 'mobile' ? (data.tipMobile || data.tip || '') : (data.tipDesktop || data.tip || '');
+  drawGuideArt(data.art || 'village');
+  $('guide').style.display = 'block';
+  guideOpen = true; guideT = (custom && custom.dur) || 14;
+  return true;
+}
+function showDayGuide(force = false) {
+  const t = S.ch === 1 ? DAY_TITLES[S.day] : DAY_TITLES2[S.day];
+  const art = S.ch === 2 ? 'day_ch2' : S.day === 20 ? 'day_fest' : S.day === 19 ? 'day_pack' : S.day === 9 ? 'day_bus' : isRain() ? 'day_rain' : 'day_sun';
+  const extra = isRain()
+    ? 'Rain slows outdoor blooms — talk indoors and check clues.'
+    : 'Jasmine & botanicals bloom fresh every hour across Qinghe.';
+  return showGuide(`day:${S.ch}:${S.day}`, {
+    tag: `NEW DAY · DAY ${S.day} OF ${DAYS[S.ch]}`,
+    title: t || `Day ${S.day}`,
+    body: `${goal()} ${extra}`,
+    tipDesktop: 'G — toggle · J — Diary · Esc — Settings',
+    tipMobile: 'Tap GOT IT to dismiss · DIARY top right',
+    art,
+    dur: 15,
+  }, force);
+}
 function hud() {
   const h = Math.floor(S.min / 60), m = Math.floor(S.min % 60);
   $('hud').innerHTML = `Day ${S.day} of ${DAYS[S.ch]} · ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${phase()} · ${cur.name || ''}\nRine's attention <span id="bar"><i style="width:${Math.min(100, S.att)}%"></i></span>  Voice: ${S.voice} · ${S.money} mao\nScent diary: ${S.known.size}/${NOTES.length}${S.known.size ? ' (' + [...S.known].slice(0, 3).map(k => ING[k].name).join(' · ') + (S.known.size > 3 ? '…' : '') + ')' : ' (empty)'}\n${goal()}`;
-  const bag = Object.keys(ING).filter(k => S.inv[k]).map(k => `${ING[k].name} ×${S.inv[k]}`).join('   ');
+  const owned = Object.keys(ING).filter(k => S.inv[k]);
+  const compactInv = uiMode === 'mobile' && (innerHeight <= 520 || innerWidth > innerHeight);
+  if (compactInv) {
+    const bagShort = owned.slice(0, 5).map(k => `${SHORT_ING[k] || ING[k].name}×${S.inv[k]}`).join('·') + (owned.length > 5 ? ` +${owned.length - 5}` : '');
+    $('inv').textContent = [
+      bagShort || 'Bag:0',
+      S.bottle && 'Btl:' + bottleName(S.bottle),
+      S.fish && `Fish×${S.fish}`,
+      S.letter && 'Letter',
+      S.photo && 'Photo',
+      has('carryingTofu') && 'Tofu',
+      has('silkRibbon') && !has('ribbonGiven') && 'Ribbon',
+      has('bouquet') && !has('bouquetGiven') && 'Bouquet'
+    ].filter(Boolean).join(' | ');
+    return;
+  }
+  const bag = owned.map(k => `${ING[k].name} ×${S.inv[k]}`).join(uiMode === 'mobile' ? ' · ' : '   ');
   $('inv').textContent = [
     bag || 'Bag: empty',
     S.bottle && 'Bottle: ' + bottleName(S.bottle),
@@ -2078,12 +2358,13 @@ function drawMini() {
 
 // ---------- moving between maps ----------
 function flash() { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = 1; requestAnimationFrame(() => { f.style.transition = 'opacity .25s'; f.style.opacity = 0; }); }
-function go(id, x, y) {
+function go(id, x, y, opt) {
   const m = MAPS[id]; if (!m) return console.error('no map', id);
   cur.group.visible = false; cur = m; m.group.visible = true; m.group.add(max.m); max.x = x; max.y = y; max.moving = false; max.running = false;
   camera.zoom = m.outdoor ? 1 : .75; camera.updateProjectionMatrix();   // interiors are shown whole, the way a room sits in nothing
   trail.length = 0; if (S.date.on || S.date.evening) { rine.x = x - .9; rine.y = y; rine.map = id; trail.push([x - .9, y]); }
   flash(); toast(m.name, 2.5); save(); parts.length = 0; if (booted) sfx('door');
+  if (booted && !(opt && opt.skipGuide)) showGuide('map:' + id);
 }
 function busToTown() {
   if (S.ch === 1 && S.day === 9) {
@@ -2092,12 +2373,12 @@ function busToTown() {
     if (!S.date.done && !has('kangDate') && S.min >= 16 * 60) return sceneNoDate6();
   }
   if (S.money < 3) return say([['Max', '(The bus to town is three mao. You count your coins. Not enough.)']]);
-  S.money -= 3; S.min += 40; go('town', 9.5, 21.6);
+  S.money -= 3; S.min += 40; go('town', 9.5, 21.6); clock(0);
 }
 function busToVillage() {
   if (S.date.on) return dateEnd();
   if (S.money < 3) return say([['Max', '(The bus home is three mao. You count your coins. Not enough. ... The driver sighs and waves you on. "Pay me next time, tofu boy.")']]);
-  S.money -= 3; S.min += 40; go('village', 11.6, 40.7);
+  S.money -= 3; S.min += 40; go('village', 11.6, 40.7); clock(0);
 }
 
 // ---------- conversations: chapter 1 (20 days) ----------
@@ -2862,9 +3143,9 @@ function endDate() {
 
 // ---------- chapter 2: the summer she came back ----------
 function startCh2() {
-  $('end').style.display = 'none'; fwOn = false; S.ch = 2; S.day = 1; S.min = 7 * 60; S.inv = {}; S.fish = 0; S.bottle = null; S.festival = false; S.promise = false; S.done = false; S.talked = {}; S.memories = []; S.letter = false;
+  $('end').style.display = 'none'; fwOn = false; S.ch = 2; S.day = 1; S.min = 7 * 60; S.lastSpawnHour = 7; S.inv = {}; S.fish = 0; S.bottle = null; S.festival = false; S.promise = false; S.done = false; S.talked = {}; S.memories = []; S.letter = false;
   S.date = { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false }; S.att = 40 + 25 * S.bond; lanterns.forEach(l => l.visible = false);
-  go('home', 3.5, 4.6);
+  go('home', 3.5, 4.6, { skipGuide: true });
   const openLs = [['Qinghe, 1987', 'One year later. The same cicadas. The same river. The same you.'],
     ['Max', S.bond === 2 ? '(Twelve letters a year. She writes about the city: tap water with no smell, girls who wear perfume to school, the bus in the rain.)' : S.bond === 1 ? '(A letter now and then. You keep them in the desk drawer, under your socks.)' : '(No letters. You wrote every week. She never wrote back. Ling says she asks about you.)'],
     ['Max', '(This morning the six o\'clock bus brought her back for the summer. Her father met it. She has a new notebook.)'],
@@ -2874,7 +3155,7 @@ function startCh2() {
   if (has('classPhoto')) openLs.push(['Max', '(The class photo is in the drawer. You are at the back. Your ears are visible.)']);
   if (has('walkedAway') || has('rejectedPublic')) openLs.push(['Max', '(She wrote anyway. Not every week. Enough.)']);
   if (S.voice <= 3) openLs.push(['Max', '(You had a whole year to learn to say things. You wrote the letters. You did not send them.)']);
-  say(openLs, () => { toast('Chapter 2 — ' + DAY_TITLES2[1], 6); hint('ch2', 'Find Rine. She is at her house in the morning, by the river in the afternoon, on the hill at dusk.'); });
+  say(openLs, () => { toast('Chapter 2 — ' + DAY_TITLES2[1], 6); hint('ch2', 'Find Rine. She is at her house in the morning, by the river in the afternoon, on the hill at dusk.'); showDayGuide(); });
 }
 function talkRine2() {
   const left = 3 - S.memories.length;
@@ -2903,12 +3184,14 @@ function finale() {
 // ---------- time, days, crafting ----------
 function nextDay() {
   if (S.ch === 1 && S.day === 9 && !S.date.done && !has('kangDate')) { S.date.ask = false; flag('kangDate'); addAtt(-4); }
-  S.day++; S.min = (S.ch === 1 && S.day === 2) ? 6 * 60 + 30 : 7 * 60;
-  max.x = 6; max.y = 33.2; go('village', 6, 33.2);
+  S.day++; S.min = (S.ch === 1 && S.day === 2) ? 6 * 60 + 30 : 7 * 60; S.lastSpawnHour = Math.floor(S.min / 60);
+  max.x = 6; max.y = 33.2; go('village', 6, 33.2, { skipGuide: true });
   for (const p of picks) { p.alive = true; p.m.visible = !isRain(); }
   const t = S.ch === 1 ? DAY_TITLES[S.day] : DAY_TITLES2[S.day];
   if (S.ch === 1 && S.day === 3) sfx('bell');
-  toast(`Day ${S.day} — ${t}`, 6); say([['Qinghe, ' + (S.ch === 1 ? '1986' : '1987'), S.ch === 1 ? MORNING[S.day] : MORNING2[S.day]]]);
+  toast(`Day ${S.day} — ${t}`, 6);
+  say([['Qinghe, ' + (S.ch === 1 ? '1986' : '1987'), S.ch === 1 ? MORNING[S.day] : MORNING2[S.day]]]);
+  showDayGuide();
 }
 function sleep() {
   if (S.date.evening) return say([['Max', '(Rine is waiting by the river.)']]);
@@ -2948,11 +3231,12 @@ function sitWait(spot) {
     clock(0); hud(); save();
     if (S.mode === 'play') toast((spot === 'bridge' ? 'You watch the river drift past.' : spot === 'desk' ? 'You trace the grain of the desk as the light shifts.' : spot === 'bed' ? 'You wake to cicadas outside the window.' : 'You rest awhile in the shade.') + ` · ${fmt(S.min)}`, 4);
   });
+  showGuide('act:sit');
 }
 function openCraft() {
   if (S.bottle) return say([['Max', '(You already carry a bottle. Giving it away is the whole point.)']]);
   if (!Object.values(S.inv).some(v => v)) return say([['Max', '(Your desk is empty. You need something that smells.)']]);
-  S.mode = 'craft'; sel = []; $('craft').style.display = 'block'; $('prompt').style.display = 'none'; drawCraft();
+  S.mode = 'craft'; sel = []; $('craft').style.display = 'block'; $('prompt').style.display = 'none'; drawCraft(); showGuide('act:craft');
 }
 function drawCraft() {
   const owned = Object.keys(ING).filter(k => S.inv[k]), box = $('craft');
@@ -2991,6 +3275,7 @@ function craftKey(k) {
   if (k >= '1' && k <= '9' && owned[k - 1]) { return toggleCraftItem(owned[k - 1]); }
   else if (k === 'enter' && sel.length) {
     sfx('bottle'); for (const i of sel) S.inv[i]--; S.bottle = sel; $('craft').style.display = 'none'; S.mode = 'play';
+    if (guideOpen && guideKey.startsWith('act:')) hideGuide();
     if (S.ch === 1 && S.day === 19 && S.min >= 17 * 60) {
       const missing = CORE_NOTES.filter(n => !S.known.has(n));
       if (!missing.length && CORE_NOTES.every(n => S.bottle.includes(n))) {
@@ -3005,13 +3290,13 @@ function craftKey(k) {
     }
     return toast(`You bottle: ${bottleName(sel)}`);
   }
-  else if (k === 'escape' || k === 'e') { $('craft').style.display = 'none'; S.mode = 'play'; return; }
+  else if (k === 'escape' || k === 'e') { $('craft').style.display = 'none'; S.mode = 'play'; if (guideOpen && guideKey.startsWith('act:')) hideGuide(); return; }
   drawCraft();
 }
 
 // ---------- minigames (a 2D canvas over the frozen world) ----------
 const mgc = $('mg').getContext('2d');
-function play(game) { mg = game; S.mode = 'game'; $('mg').style.display = 'block'; }
+function play(game) { mg = game; S.mode = 'game'; $('mg').style.display = 'block'; if (game && game.kind) showGuide('act:' + game.kind); }
 const heart = (c, x, y, s) => { c.beginPath(); c.moveTo(x, y + s); c.bezierCurveTo(x - s * 2, y - s * .5, x - s, y - s * 1.6, x, y - s * .5); c.bezierCurveTo(x + s, y - s * 1.6, x + s * 2, y - s * .5, x, y + s); c.fill(); };
 function fireflyGame(done) {   // move the heart inside the box and touch the lights
   const p = { x: 320, y: 200 }, flies = []; let t = 25, caught = 0, spawn = 0, ptr = null;
@@ -3354,7 +3639,7 @@ function openSettings(open) {
   if (settingsOpen && diaryOpen) openDiary(false);
   $('settings').style.display = settingsOpen ? 'block' : 'none';
   if (settingsOpen) {
-    clearVKeys(); applyAudioPrefs(); applyHudPref(); syncTouchUI(); syncSaveStatus();
+    clearVKeys(); applyAudioPrefs(); applyHudPref(); applyGuidesPref(); syncTouchUI(); syncSaveStatus();
     if ($('saveBox')) $('saveBox').style.display = 'none';
   }
 }
@@ -3479,10 +3764,11 @@ function press(k) {
   if (settingsOpen) { if (k === 'escape') openSettings(false); return; }
   if (diaryOpen) { if (k === 'escape' || k === 'j') { openDiary(false); sfx('select'); } return; }
   if (S.mode !== 'title') {
+    if (k === 'g') { if (guideOpen) hideGuide(); else showGuide('map:' + cur.id, null, true); sfx('select'); return; }
     if (k === 'j') { openDiary(true); sfx('select'); return; }
     if (k === 'h') { toggleHud(); sfx('select'); return; }
     if (k === 'r' && S.mode === 'play') { toggleRunMode(); sfx('select'); return; }
-    if (k === 'escape' && S.mode === 'play') { openSettings(true); sfx('select'); return; }
+    if (k === 'escape' && S.mode === 'play') { if (guideOpen) { hideGuide(); sfx('select'); return; } openSettings(true); sfx('select'); return; }
   }
   if (S.mode === 'title') {
     if (!ready) return;
@@ -3490,12 +3776,12 @@ function press(k) {
     if (!isGo(k)) return;
     booted = true; $('title').style.display = 'none';
     if (sv) { restore(sv); syncTouchUI(); return; }
-    go('home', 3.5, 4.6); syncTouchUI();
+    go('home', 3.5, 4.6, { skipGuide: true }); syncTouchUI();
     return say([['Qinghe, 1986', 'The summer the first colour TV came to the square, and the last jasmine bloomed by the school wall.'],
       ['Max', 'You are Max. You sit behind Rine in Class 2. In twenty days she leaves for the city.'],
       ['Max', 'You have never said more than "excuse me" to her. But you know one thing: she collects smells the way other girls collect stamps.'],
       ['Max', 'So here is your plan, you idiot: make her a perfume. The one that smells like the summer she wants to remember.'],
-      ['Max', 'Find fragrant things. Mix them at your desk. Give them to her. And on the night of the Harvest Festival, tell her.']], () => { toast('Chapter 1 — ' + DAY_TITLES[1], 6); hint('start', uiMode === 'mobile' ? 'Talk to your mother by the stove. (D-pad — walk · ACT — talk)' : 'Talk to your mother by the stove. (E — interact · WASD / arrows — walk)'); }); }
+      ['Max', 'Find fragrant things. Mix them at your desk. Give them to her. And on the night of the Harvest Festival, tell her.']], () => { toast('Chapter 1 — ' + DAY_TITLES[1], 6); hint('start', uiMode === 'mobile' ? 'Talk to your mother by the stove. (D-pad — walk · ACT — talk)' : 'Talk to your mother by the stove. (E — interact · WASD / arrows — walk)'); showDayGuide(); }); }
   if (S.mode === 'end') return isGo(k) && (S.ch === 1 ? startCh2() : location.reload());
   if (S.mode === 'game') return mg.key && mg.key(k);
   if (S.mode === 'dialog') {
@@ -3524,6 +3810,10 @@ $('btnTitleMusic').addEventListener('click', () => { audio(); press('m'); });
 $('btnSettings').addEventListener('click', () => { audio(); openSettings(true); sfx('select'); });
 $('btnDiary').addEventListener('click', () => { audio(); openDiary(!diaryOpen); sfx('select'); });
 $('btnDiaryClose').addEventListener('click', () => { audio(); openDiary(false); });
+$('btnShowGuide').addEventListener('click', () => { audio(); openDiary(false); showGuide('map:' + cur.id, null, true); sfx('select'); });
+$('btnGuideClose').addEventListener('click', e => { e.stopPropagation(); audio(); hideGuide(); sfx('select'); });
+$('guide').addEventListener('click', () => { audio(); hideGuide(); sfx('select'); });
+$('btnGuides').addEventListener('click', () => { audio(); guidesOn = !guidesOn; applyGuidesPref(); if (!guidesOn) hideGuide(); sfx('select'); toast(guidesOn ? 'Picture guides enabled' : 'Picture guides disabled', 2.5); });
 $('btnHud').addEventListener('click', () => { audio(); toggleHud(); sfx('select'); });
 $('btnRun').addEventListener('click', () => { audio(); toggleRunMode(); sfx('select'); });
 $('btnTitleSettings').addEventListener('click', () => { audio(); openSettings(!settingsOpen); });
@@ -3836,8 +4126,25 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
+function respawnNotesHourly() {
+  const h = Math.floor(S.min / 60);
+  if (h <= S.lastSpawnHour) return 0;
+  S.lastSpawnHour = h;
+  if (isRain()) return 0;
+  let refreshed = 0;
+  for (const p of picks) {
+    if (!p.alive) {
+      p.alive = true;
+      p.m.visible = p.map === cur.id;
+      refreshed++;
+    }
+  }
+  if (refreshed > 0 && booted && S.mode === 'play') toast('New hour — fresh jasmine & botanicals bloomed!', 3.5);
+  return refreshed;
+}
 function clock(dt) {
   S.min += dt * 1;   // relaxed pace (80% slower than original 5 min/sec)
+  respawnNotesHourly();
   const d = S.date;
   if (S.ch === 1) {
     if (S.day === 12 && S.min >= 12 * 60 && !has('bell7')) { flag('bell7'); sfx('schoolbell'); toast('The last bell of the term.', 4); }
@@ -3918,7 +4225,7 @@ function frame(now) {
     syncPortrait(false, typed < full.length && ((now / 110 | 0) % 2 === 0), (now % 3800) > 3660);
   }
   if (S.mode === 'game') { mg.update(dt); mgc.clearRect(0, 0, 640, 360); mg.draw(mgc);
-    if (mg.over) { const g = mg; mg = null; $('mg').style.display = 'none'; S.mode = 'play'; g.done(g.result); } }
+    if (mg.over) { const g = mg; mg = null; $('mg').style.display = 'none'; S.mode = 'play'; if (guideOpen && guideKey.startsWith('act:')) hideGuide(); g.done(g.result); } }
   if (lastMoney === null) lastMoney = S.money; else if (S.money !== lastMoney) { if (booted) sfx(S.money > lastMoney ? 'coin' : 'coinDown'); lastMoney = S.money; }
   // people follow their day
   const following = S.date.on || S.date.evening;
@@ -3968,6 +4275,7 @@ function frame(now) {
   }
   updateFireworks(dt);
   if (toastT > 0 && (toastT -= dt) <= 0) $('toast').style.display = 'none';
+  if (guideOpen && S.mode === 'play' && !settingsOpen && !diaryOpen && guideT > 0 && (guideT -= dt) <= 0) hideGuide();
   const t = S.mode === 'play' ? nearest() : null; $('prompt').style.display = t ? 'block' : 'none'; if (t) $('prompt').textContent = (uiMode === 'mobile' ? '' : 'E — ') + t.label;
   if (uiMode === 'mobile') {
     const ab = $('actBtn'), mgAct = S.mode === 'game' && mg && (mg.touch === 'act' || mg.touch === 'both');
@@ -4019,8 +4327,8 @@ async function bootGame() {
   $('loadWrap').style.display = 'none';
   $('begin').style.display = 'block';
   $('titleBtns').style.display = 'flex';
-  applyAudioPrefs(); applyHudPref(); applyRunPref(); setUIMode(uiMode, true); initCapacitor();
-  if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, swayers, DAYS, ING, CORE_NOTES, NOTES, CLUES, worldAct, signpostTravel, clue, S, max, rine, people, picks, go, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+  applyAudioPrefs(); applyHudPref(); applyRunPref(); applyGuidesPref(); setUIMode(uiMode, true); initCapacitor();
+  if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, swayers, DAYS, ING, CORE_NOTES, NOTES, CLUES, worldAct, signpostTravel, clue, S, max, rine, people, picks, go, clock, respawnNotesHourly, showGuide, hideGuide, showDayGuide, get guideOpen() { return guideOpen; }, get guidesOn() { return guidesOn; }, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
   requestAnimationFrame(frame);
 }
 bootGame().catch(err => { console.error(err); setLoad(0, 'Load error: ' + (err && err.message || err)); });
