@@ -60,7 +60,7 @@ jobs:
         run: |
           mkdir -p dist/pc-bundle
           cp index.html manifest.webmanifest icon-192.png icon-512.png play.bat play.sh README.md dist/pc-bundle/
-          cp -r vendor dist/pc-bundle/
+          cp -r vendor art dist/pc-bundle/
           (cd dist/pc-bundle && zip -r ../Qinghe-1986-pc.zip .)
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/Qinghe-1986-android-beta.apk
 

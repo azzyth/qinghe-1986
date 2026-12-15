@@ -28,7 +28,7 @@ if (fs.existsSync(modPath)) {
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
-for (const rel of ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor']) {
+for (const rel of ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor', 'art']) {
   const src = path.join(root, rel);
   if (!fs.existsSync(src)) continue;
   fs.cpSync(src, path.join(out, rel), { recursive: true });
