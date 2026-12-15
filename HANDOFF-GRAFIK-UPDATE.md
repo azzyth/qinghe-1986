@@ -14,7 +14,7 @@ Untuk agent yang melanjutkan perbaikan grafik *The Scent of 1986*. Baca sampai h
 | Tahap | Area | Status |
 |---|---|---|
 | 1 | Alun-alun desa, toko Su, tepi sungai, karakter, potret, kamera, cahaya, UI | Selesai dibuat |
-| 2 | Seluruh desa | Berikutnya |
+| 2 | Seluruh desa | Selesai dibuat — Beta v1.0.0, di-merge ke `main` |
 | 3 | Kota | Belum |
 | 4 | Interior | Belum, masih memakai gambar lama |
 | 5 | Peta alam (hutan pinus, kolam teratai, kebun teh, kuil) | Belum |
@@ -82,7 +82,7 @@ Hasil uji tahap 1: 20 peta terbuka tanpa error, save versi asli terbuka utuh, da
 
 ## Pertanyaan terbuka untuk pemilik
 
-- Max bisa berjalan di atas sungai desa. Ini sudah ada sejak versi asli. Memblokirnya mengubah aturan gerak, jadi tanyakan dulu.
+- **Keputusan sungai desa:** tetap bisa **diinjak** (sesuai keputusan pemilik pada 2026-12-15).
 - Save lama yang posisinya tepat di benda baru (misalnya sepeda di dekat toko Su) akan memunculkan Max di titik awal desa.
 
 ## Langkah berikutnya

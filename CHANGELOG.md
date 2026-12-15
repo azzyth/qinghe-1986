@@ -2,6 +2,12 @@
 
 All notable updates and beta releases for **The Scent of 1986** (`qinghe-1986`).
 
+## [Beta v1.0.0] - 2026-12-15
+- **Graphics Update Stage 1 + Stage 2 (Full Qinghe Village)**: Merged procedural Jiangnan pixel-art ground/trees/houses/characters/portraits (`art/core.js`, `art/people.js`, `art/world.js`), warm lamp/window/TV glow lighting, integer-pixel camera zoom, live village title screen, and 1986 notebook diary + tear-off calendar UI.
+- **Village-Wide 1986 Set Dressing**: Added schoolyard blackboard (`黑板报`), flagpole, bicycle rack, flower beds, and chalk hopscotch; South & East neighborhood yard props (China Post mailbox, bamboo antenna mast, washbasin, well bucket, bamboo piles, drying trays, lanterns); orchard harvest ladders & wooden fencing; and hillside shrine stele (`清音`) + traditional Chinese stone garden lanterns.
+- **Smoothed Lavender Fields**: Refined lavender row density and organic blossom clusters so the field reads cleanly at all zoom levels.
+- **PC & Android Release Sync**: Upgraded to Beta `1.0.0` (Android `versionCode 17`, `versionName "1.0.0"`), bundling `art/` into `www/`, `android/app/src/main/assets/public/`, PC zip, and GitHub Pages while preserving existing `0.9.4` saves and walkable village river tiles.
+
 ## [Beta v0.9.4] - 2026-12-13
 - **Illustrated Picture + Text Guides (`#guide`)**: Added pixel-art picture + text guide cards when entering a new map, trying a new activity (mixing perfume, fishing, sniff test, tofu balance, bicycle chain, photo studio, lanterns, fireflies, sitting), or starting a new day, plus a `GUIDES: ON/OFF` toggle in Settings and `? GUIDE` button in the Diary (`G` shortcut on desktop).
 - **Hourly Perfume Notes & Boosted Spawn Rates**: Jasmine and all other botanicals now bloom fresh every new game hour (in addition to new days) and have significantly more spawn points across Qinghe Village, Qinghe Town park/alley, and the 4 nature trails.

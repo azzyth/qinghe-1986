@@ -200,7 +200,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="title">
   <canvas id="titleZh" width="96" height="48" role="img" aria-label="清河"></canvas>
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v0.9.4</div>
+  <div id="verTag">BETA v1.0.0</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -299,7 +299,7 @@ const THREE = window.THREE;
 if (!window.QART || !QART.ground) { setLoad(0, 'Missing ./art folder — keep index.html inside the qinghe-1986 folder.'); return; }
 setLoad(20, 'Loading graphics engine…');
 
-const VERSION = '0.9.4';
+const VERSION = '1.0.0';
 const T = 32;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
   ROAD = 11, VOID = 12, WALL = 13, WOOD = 14, CEMENT = 15, CARPET = 16, TILES = 17,
@@ -416,7 +416,7 @@ const blob = (g, c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r,
 const target = (x, y, label, act) => { cur.targets.push({ x, y, label, act }); check(x, y); };
 
 // a prop from art/world.js, standing at (x, y) in tiles; pass solid = [x, y, w, h] to block tiles
-const prop = (kind, x, y, solid, opt) => { const m = sprite(QART.getProp(kind), x, y, opt); if (solid) block(...solid); if (kind === 'notice' || kind === 'slogan' || kind === 'tv') cur.occl.push({ m, x0: x * T - m.material.map.image.width * .42, x1: x * T + m.material.map.image.width * .42, top: y * T - m.material.map.image.height, y, a: 1 }); return m; };
+const prop = (kind, x, y, solid, opt) => { const m = sprite(QART.getProp(kind), x, y, opt); if (solid) block(...solid); if (kind === 'notice' || kind === 'slogan' || kind === 'tv' || kind === 'school_board' || kind === 'flagpole' || kind === 'radio_mast') cur.occl.push({ m, x0: x * T - m.material.map.image.width * .42, x1: x * T + m.material.map.image.width * .42, top: y * T - m.material.map.image.height, y, a: 1 }); return m; };
 // things tall enough to hide Max: they turn see-through while he stands behind them
 const occlude = (m, cv, x, y, part = .8) => cur.occl.push({ m, x0: x * T - cv.width * part / 2, x1: x * T + cv.width * part / 2, top: y * T - cv.height, y, a: 1 });
 function building(x0, y0, w, d, st, inside) {   // footprint x0..x0+w-1, rows y0..y0+d; the roof rises above it
@@ -1324,6 +1324,58 @@ function dressVillage() {
   for (const [x, y] of [[28.6, 20.3], [34.5, 24.5], [34.2, 26.6], [28.2, 28.2], [34.9, 18.3], [28.4, 25.6], [35.3, 14.2], [34.2, 30.4]]) prop('reeds', x, y);
   critter('hen', 10.4, 34.3, 1.4); critter('hen2', 11.2, 34.9, 1.2); critter('hen', 22.8, 19.2, 1.2); critter('hen2', 5.8, 23.9, 1.1);
   critter('duck', 32.6, 18.4, .8); critter('duck', 32.2, 17.2, .8); critter('duck', 30.8, 30.4, .7);
+  // stage 2: schoolyard, south & east homes, lavender border, orange orchard, hill & shrine trail
+  cur.paint.push(g => {
+    const sx = 13.2 * T, sy = 11.4 * T;
+    for (let i = 0; i < 4; i++) {
+      QART.P(g, 'rgba(246,240,224,.78)', sx, sy + i * 10, 12, 1);
+      QART.P(g, 'rgba(246,240,224,.78)', sx, sy + i * 10, 1, 10);
+      QART.P(g, 'rgba(246,240,224,.78)', sx + 12, sy + i * 10, 1, 10);
+    }
+    QART.P(g, 'rgba(246,240,224,.78)', sx, sy + 40, 13, 1);
+    for (const [tx, ty] of [[54.4, 9.2], [54.8, 10.0], [54.2, 10.8], [55.1, 11.5]]) {
+      QART.disc(g, '#b4b5ae', tx * T, ty * T, 6, 3.2);
+      QART.disc(g, '#d6d4c8', tx * T - 1, ty * T - 1, 4, 2);
+    }
+  });
+  // schoolyard
+  prop('school_board', 8.5, 10.4, [8, 10, 2, 1]);
+  prop('flagpole', 15.3, 12.4, [15, 12, 1, 1]);
+  prop('bike_rack', 5.6, 11.4, [5, 11, 2, 1]);
+  prop('flower_bed', 10.4, 10.2); prop('flower_bed', 13.6, 10.2);
+  prop('pots', 7.3, 13.4); prop('pots', 16.6, 13.4);
+  prop('pole', 17.5, 13.6, [17, 13, 1, 1]); cur.glows.push([17.5 * T - 14, 13.6 * T - 88, 22, 'bulb']);
+  // south neighborhood (Uncle Zhao, stone well, Postman Chen, Auntie Mei)
+  prop('bicycle', 16.5, 47.9, [16, 47, 2, 1]); prop('radio_mast', 22.5, 47.4, [22, 47, 1, 1]);
+  prop('coal', 17.2, 46.2); prop('stool', 22.7, 48.3);
+  prop('pole', 15.4, 48.7, [15, 48, 1, 1]); cur.glows.push([15.4 * T - 14, 48.7 * T - 88, 22, 'bulb']);
+  prop('well_bucket', 26.9, 48.1);
+  prop('mailbox', 36.4, 48.1, [36, 47, 1, 1]); prop('bicycle', 41.7, 47.9, [41, 47, 2, 1]); prop('pots', 37.7, 48.1);
+  prop('pole', 34.9, 48.8, [35, 48, 1, 1]); cur.glows.push([34.9 * T - 14, 48.8 * T - 88, 22, 'bulb']);
+  prop('washtub', 46.2, 47.8, [46, 47, 1, 1]); prop('vat', 48.1, 47.9, [48, 47, 1, 1]);
+  prop('pots', 53.5, 47.9); prop('broom', 52.9, 47.2); prop('baskets', 47.3, 48.4);
+  prop('pole', 54.6, 48.8, [54, 48, 1, 1]); cur.glows.push([54.6 * T - 14, 48.8 * T - 88, 22, 'bulb']);
+  for (const [x, y] of [[28.5, 46.8], [35.6, 46.8], [28.7, 52.8], [35.8, 52.6]]) prop('reeds', x, y);
+  boat(31.6, 54.4);
+  critter('hen', 23.2, 51.8, 1.3); critter('hen2', 46.5, 51.9, 1.2);
+  // east neighborhood (Creekside Cottage & Bamboo Lane)
+  prop('bamboo_pile', 68.2, 19.6, [68, 19, 2, 1]); prop('vat', 74.6, 19.8, [74, 19, 1, 1]); prop('pots', 70.3, 20.0);
+  prop('pole', 68.4, 23.6, [68, 23, 1, 1]); cur.glows.push([68.4 * T - 14, 23.6 * T - 88, 22, 'bulb']);
+  prop('trays', 68.2, 33.8, [67, 33, 2, 1]); prop('bamboo_pile', 75.6, 31.8, [75, 31, 2, 1]);
+  prop('baskets', 74.4, 34.2); prop('stool', 69.4, 34.4);
+  critter('hen', 69.2, 36.2, 1.2);
+  // lavender border
+  for (const x of [37.2, 44.2, 48.5, 52.8, 56.5]) prop('fence_h', x, 27.8);
+  prop('baskets', 39.2, 27.9); prop('stool', 42.6, 27.9); prop('trays', 57.0, 27.7);
+  // orange orchard
+  prop('ladder', 51.6, 15.7); prop('ladder', 57.6, 18.7);
+  prop('baskets', 52.6, 14.3); prop('baskets', 58.2, 14.3);
+  for (const x of [50.5, 54.5, 58.5]) prop('fence_h', x, 20.3);
+  // hill & shrine trail
+  prop('stone_stele', 59.5, 5.2, [59, 4, 1, 1]);
+  for (const [x, y] of [[60.6, 5.5], [60.6, 8.5], [70.5, 5.5], [78.5, 5.5]]) { prop('stone_lantern', x, y); cur.glows.push([x * T, y * T - 28, 24, 'fire']); }
+  prop('boulder', 50.0, 3.6); prop('boulder', 60.5, 3.4); prop('boulder', 49.6, 9.8);
+  prop('stool', 52.2, 4.4);
 }
 
 // ---------- the village (expanded 84x58 with South & East neighborhoods + 4 nature trailheads) ----------
