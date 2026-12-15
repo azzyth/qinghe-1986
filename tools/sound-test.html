@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uji suara — The Scent of 1986</title>
+<style>
+  body { margin: 0; padding: 24px; background: #f1e6cd; color: #3b2a1c; font: 15px/1.5 Georgia, serif; }
+  main { max-width: 1060px; margin: auto; } h1 { margin: 0 0 4px; font-size: 24px; } h2 { margin: 26px 0 8px; font-size: 17px; border-bottom: 1px solid #b99b6b; }
+  p { margin: 4px 0 12px; } .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } label { display: inline-flex; gap: 6px; align-items: center; margin-right: 12px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid #8a6a42; background: #fffaf0; color: inherit; border-radius: 4px; cursor: pointer; } button:hover { background: #f7dfae; } button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #b8452f; outline-offset: 1px; }
+  button.on { background: #b8452f; color: #fff; } select { font: inherit; padding: 5px; } small { color: #6d5338; }
+</style>
+</head>
+<body><main>
+<h1>Uji suara</h1>
+<p>Klik satu tombol untuk mendengar satu bunyi. Bunyi yang sama punya beberapa variasi, jadi klik berulang akan sedikit berbeda. Sebutkan nama di tombol kalau ada yang ingin diubah.</p>
+<div class="row"><label>Efek <input id="vs" type="range" min="0" max="100" value="75"></label><label>Suara latar <input id="va" type="range" min="0" max="100" value="70"></label></div>
+<h2>Suara latar per tempat</h2>
+<div class="row">
+  <button id="amb">Mulai</button>
+  <label>Tempat <select id="map"></select></label><label>Jam <input id="hour" type="range" min="6" max="22" step="0.5" value="8"> <b id="hv">08:00</b></label>
+  <label>Hari <select id="act"><option value="1">1–7 (ramai)</option><option value="2">8–14</option><option value="3">15–20 (lengang)</option><option value="0">Musim panas 1987</option></select></label>
+  <label><input id="rain" type="checkbox"> Hujan</label><label><input id="water" type="checkbox"> Dekat sungai</label><label><input id="fest" type="checkbox"> Festival</label>
+</div>
+<h2>Momen pilihan besar</h2>
+<div class="row" id="moment"></div>
+<h2>Aroma</h2><div class="row" id="scent"></div>
+<h2>Suara tokoh</h2><div class="row" id="voice"></div>
+<div id="groups"></div>
+</main>
+<script src="../art/sound.js"></script>
+<script>
+const $ = id => document.getElementById(id), Q = window.QSND, D = Q.debug; let ctx = null, on = false;
+function start() { if (!ctx) { ctx = new AudioContext(); const m = ctx.createGain(); m.gain.value = .5; m.connect(ctx.destination); Q.init(ctx, m); vols(); } return ctx.resume(); }
+const vols = () => Q.setVol({ sfx: $('vs').value / 100, amb: $('va').value / 100, music: 0 });
+$('vs').oninput = $('va').oninput = vols;
+const add = (box, label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = async () => { await start(); fn(b); }; box.append(b); return b; };
+const PLACES = { village: 'Desa', home: 'Rumah Max', lin: 'Rumah Rine', school: 'Sekolah', shop: 'Toko Su', town: 'Kota', cinema: 'Bioskop', bookstore: 'Toko buku', deptstore: 'Toserba', postoffice: 'Kantor pos', maggie: 'Penjahit', flower: 'Toko bunga', barber: 'Tukang cukur', cassettes: 'Toko kaset', teahouse: 'Kedai teh', pine_ridge: 'Bukit pinus', lotus_creek: 'Sungai teratai', tea_fields: 'Kebun teh', hill_shrine: 'Kuil bukit' };
+for (const k in PLACES) $('map').add(new Option(PLACES[k], k));
+const W = 84, H = 58, dry = new Uint8Array(W * H), wet = dry.slice(); for (let y = 0; y < H; y++) wet[y * W + 33] = 2;
+const SPOT = { village: [22, 24], home: [6.5, 7], town: [42, 30], lotus_creek: [20, 12], hill_shrine: [20, 13], pine_ridge: [20, 18], tea_fields: [26, 18], cassettes: [6, 6], teahouse: [7, 6] };
+function state() { const map = $('map').value, out = ['village', 'town', 'pine_ridge', 'lotus_creek', 'tea_fields', 'hill_shrine'].includes(map), [x, y] = $('water').checked ? [31, 20] : SPOT[map] || [6.5, 6], a = +$('act').value;
+  return { map, out, W, H, tile: $('water').checked ? wet : dry, x, y, h: +$('hour').value, day: 1, ch: a ? 1 : 2, act: a || 1, rain: $('rain').checked, festival: $('fest').checked && map === 'village', mode: 'play', critters: [], here: n => n !== 'Dad', lesson: $('hour').value < 12 ? 1 : 0, bottle: null, fireworks: false, heavy: false }; }
+(function loop() { if (on) Q.update(state); requestAnimationFrame(loop); })();
+const run = v => { on = v; $('amb').textContent = v ? 'Berhenti' : 'Mulai'; $('amb').classList.toggle('on', v); if (ctx) D.bus().amb.gain.value = v ? $('va').value / 100 : 0; };
+$('amb').onclick = async () => { await start(); run(!on); };
+$('hour').oninput = () => { const h = +$('hour').value; $('hv').textContent = String(h | 0).padStart(2, '0') + (h % 1 ? ':30' : ':00'); };
+add($('moment'), 'Dunia menahan napas', () => { run(true); Q.hush(); }); add($('moment'), 'Max bicara', () => Q.release('voice')); add($('moment'), 'Max diam', () => Q.release('silence'));
+const S = { jasmine: 'Melati', rose: 'Mawar', osmanthus: 'Osmanthus', lavender: 'Lavender', mint: 'Mint', tea: 'Teh', lotus: 'Teratai', pine: 'Pinus', incense: 'Dupa', orange: 'Jeruk', cedar: 'Cedar' };
+for (const k in S) add($('scent'), S[k], () => Q.act('pickup', k)); add($('scent'), 'Melati + Mawar + Osmanthus (melodi utuh)', () => Q.phrase(['jasmine', 'rose', 'osmanthus']));
+const V = { Max: 270, Rine: 610, Mom: 340, Dad: 165, Ling: 530, Kang: 200, 'Teacher Wu': 225, 'Grandma Su': 255 };
+for (const k in V) add($('voice'), k, () => { for (let i = 0; i < 14; i++) if (i % 5 !== 4) setTimeout(() => Q.murmur(V[k] * (1.04 - i * .006) * (1 + (i % 3 - 1) * .06), { rough: k === 'Grandma Su' || k === 'Teacher Wu' }), i * 105); });
+const GROUPS = { 'Langkah kaki': /^step/, 'Buku, pena, menu': /^(pencil|underline|scribble|page|paper|tear|stamp|coin|coinDown|drawer)$/, 'Pintu dan perjalanan': /^(door|doorShop|curtain|bus|truck|creak|cloth|box)$/, 'Lonceng': /^(temple|windbell|schoolbell|bikebell|postbike)$/, 'Benda sehari-hari': /^(chalk|tape|abacus|scissors|sewing|poststamp|knock|broom|launder|potlid|steamPuff|sizzlePuff|well|drip|radioTune|clink|thermos|shutter|cork|bottle|stem|snore)$/, 'Minigame': /^(plop|splash|bite|link|slip|hook|basket|boom)$/, 'Hewan': /^(rooster|hen|duck|sparrow|bulbul|dove|cuckoo|pecker|frog|dog|cat|cicada|cicada2|cricket)$/, 'Latar dan instrumen': /./ }, seen = new Set();
+for (const g in GROUPS) { const h = document.createElement('h2'), r = document.createElement('div'); h.textContent = g; r.className = 'row'; for (const n in D.LIB) if (!seen.has(n) && GROUPS[g].test(n)) { seen.add(n); let src = null; const loop = D.LIB[n].loop || D.LIB[n].beat; add(r, n, b => { if (src) { src.stop(); src = null; b.classList.remove('on'); return; } const s = Q.play(n, { db: loop ? 6 : 0 }); if (loop && s) { s.loop = true; src = s; b.classList.add('on'); } }); } $('groups').append(h, r); }
+Q.warm();
+</script>
+</body></html>
