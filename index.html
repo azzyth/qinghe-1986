@@ -57,15 +57,15 @@ body.indoor #topBar{top:calc(12px + var(--sat))}
 .guide-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #guideTip{font-size:11px;color:var(--soft);line-height:1.25}
 #btnGuideClose{padding:2px 8px;font-size:11px;flex-shrink:0}
-#craft{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 24px;display:none;font-size:15px;line-height:1.7;max-width:calc(100vw - 24px);box-sizing:border-box;z-index:18}
-.craft-title{color:var(--red);font-weight:bold;margin-bottom:10px}
-.craft-list{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
-.craft-item{background:rgba(255,250,238,.85);border:1px solid rgba(107,66,50,.45);color:var(--ink);font:inherit;text-align:left;padding:5px 10px;cursor:pointer}
+#craft{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;display:none;font-size:14px;line-height:1.45;width:min(480px,calc(100vw - 20px - var(--sal) - var(--sar)));max-height:calc(100vh - 24px - var(--sat) - var(--sab));overflow-y:auto;box-sizing:border-box;z-index:24}
+.craft-title{color:var(--red);font-weight:bold;margin-bottom:8px;font-size:14px}
+.craft-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:5px;margin-bottom:8px;max-height:48vh;overflow-y:auto}
+.craft-item{background:rgba(255,250,238,.85);border:1px solid rgba(107,66,50,.45);color:var(--ink);font:inherit;text-align:left;padding:5px 8px;cursor:pointer;font-size:13px;line-height:1.25}
 .craft-item.sel{border-color:#7c1c24;background:var(--red);color:#fff3d2}
-.craft-note{font-size:13px;margin:8px 0 12px}
+.craft-note{font-size:13px;margin:8px 0 10px}
 .craft-btns{display:flex;gap:10px;flex-wrap:wrap}
 #mg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid var(--paper);outline:2px solid var(--edge);background:#000;display:none;image-rendering:pixelated;max-width:96vw;max-height:72vh;z-index:17;touch-action:none}
-#hud.hud-min,#inv.hud-min{display:none!important}
+#hud.hud-min,#inv.hud-min,body.modal-open #inv,body.modal-open #prompt{display:none!important}
 #diary{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px - var(--sal) - var(--sar)));max-height:82vh;overflow-y:auto;padding:20px 26px 18px 46px;display:none;z-index:28;box-sizing:border-box;background:linear-gradient(90deg,transparent 0 32px,rgba(181,40,47,.42) 32px 33px,transparent 33px 35px,rgba(181,40,47,.42) 35px 36px,transparent 36px),var(--paper);scrollbar-color:var(--edge) var(--paper2)}
 #diary h2,#settings h2{position:relative;margin:0 0 12px;font-size:19px;color:var(--red);letter-spacing:1.5px}
 #diary h2::after{content:'清河';position:absolute;right:2px;top:-6px;padding:3px 6px;border:3px solid var(--red);border-radius:5px;font-size:20px;line-height:1.1;letter-spacing:2px;opacity:.82;transform:rotate(-7deg)}
@@ -112,20 +112,41 @@ body.titling #hud,body.titling #inv,body.titling #mini,body.titling #topBar,body
 #actBtn{position:fixed;right:calc(18px + var(--sar));bottom:calc(24px + var(--sab));width:82px;height:82px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;touch-action:none;font-size:16px;font-weight:bold;letter-spacing:1px}
 #actBtn small{font-size:10px;font-weight:normal;opacity:.75;margin-top:2px;letter-spacing:0}
 #actBtn.ready{border-color:#ffd27a;color:#ffd27a;box-shadow:0 0 14px rgba(255,210,122,.28),4px 4px 0 rgba(0,0,0,.5)}
-body.mobile-mode #hud{left:calc(8px + var(--sal));top:calc(8px + var(--sat));padding:5px 8px;font-size:11px;line-height:1.38;max-width:calc(100vw - 156px - var(--sal) - var(--sar))}
-body.mobile-mode .slip{padding:3px 7px}
-body.mobile-mode #mini{width:128px;height:88px;right:calc(8px + var(--sar));top:calc(8px + var(--sat))}
-body.mobile-mode #topBar{right:calc(8px + var(--sar));top:calc(104px + var(--sat));gap:4px;max-width:136px;flex-wrap:wrap;justify-content:flex-end}
-body.mobile-mode #topBar .mini-btn{padding:3px 6px;font-size:11px}
+body.mobile-mode #hud{left:calc(8px + var(--sal));top:calc(8px + var(--sat));gap:5px;font-size:10px;line-height:1.22;max-width:calc(100vw - 116px - var(--sal) - var(--sar))}
+body.mobile-mode.indoor #hud{max-width:calc(100vw - 124px - var(--sal) - var(--sar))}
+body.mobile-mode .cal{width:3.4em;border-width:1.5px;box-shadow:2px 2px 0 var(--paper2),3px 3px 0 rgba(40,24,40,.32)}
+body.mobile-mode .cal b{font-size:.66em;padding:1px 0;letter-spacing:1px}
+body.mobile-mode .cal i{font-size:1.7em;line-height:1.08}
+body.mobile-mode .cal s{font-size:.62em;padding-bottom:2px;margin:0 3px}
+body.mobile-mode .slip{padding:3px 6px 4px}
+body.mobile-mode .slip .place{font-size:.84em}
+body.mobile-mode .slip .goal{margin-top:2px;padding-top:2px}
+body.mobile-mode #mini{width:92px;height:64px;right:calc(8px + var(--sar));top:calc(8px + var(--sat));outline-width:3px;outline-offset:-4px}
+body.mobile-mode #topBar{right:calc(8px + var(--sar));top:calc(78px + var(--sat));gap:4px;max-width:112px;flex-wrap:wrap;justify-content:flex-end}
+body.mobile-mode #topBar .mini-btn{padding:3px 6px;font-size:10px}
 body.mobile-mode.indoor #topBar{top:calc(8px + var(--sat))}
-body.mobile-mode #inv{left:calc(8px + var(--sal));bottom:calc(162px + var(--sab));padding:4px 7px;font-size:10px;line-height:1.3;max-width:min(210px,52vw);max-height:84px;overflow:hidden;white-space:pre-wrap}
-body.mobile-mode #guide{top:calc(134px + var(--sat));width:min(348px,calc(100vw - 18px - var(--sal) - var(--sar)));padding:7px 9px}
-body.mobile-mode #guideImg{width:68px;height:52px}
+body.mobile-mode #dpad{width:104px;height:104px;left:calc(10px + var(--sal));bottom:calc(10px + var(--sab))}
+body.mobile-mode .dp{width:32px;height:32px;font-size:13px}
+body.mobile-mode .dp-u{left:36px;top:5px}body.mobile-mode .dp-d{left:36px;bottom:5px}
+body.mobile-mode .dp-l{left:5px;top:36px}body.mobile-mode .dp-r{right:5px;top:36px}
+body.mobile-mode .dp-c{left:41px;top:41px;width:22px;height:22px}
+body.mobile-mode #actBtn{width:64px;height:64px;right:calc(10px + var(--sar));bottom:calc(18px + var(--sab));font-size:13px}
+body.mobile-mode #inv{left:calc(118px + var(--sal));right:calc(80px + var(--sar));bottom:calc(10px + var(--sab));margin:0 auto;width:fit-content;max-width:calc(100vw - 198px - var(--sal) - var(--sar));max-height:42px;overflow:hidden;padding:3px 6px;font-size:9.5px;line-height:1.22;border-width:1px;box-shadow:2px 2px 0 rgba(0,0,0,.45);text-align:center;white-space:normal}
+body.mobile-mode #guide{top:calc(108px + var(--sat));width:min(340px,calc(100vw - 18px - var(--sal) - var(--sar)));padding:6px 8px}
+body.mobile-mode #guideImg{width:64px;height:48px}
 body.mobile-mode #guideTitle{font-size:12px}
-body.mobile-mode #guideBody{font-size:11px;line-height:1.32}
+body.mobile-mode #guideBody{font-size:11px;line-height:1.3}
 body.mobile-mode #guideTip{font-size:10px}
-body.mobile-mode #prompt{left:auto;right:calc(14px + var(--sar));bottom:calc(114px + var(--sab));transform:none;font-size:12px;padding:4px 9px;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
-body.mobile-mode #toast{top:calc(118px + var(--sat));max-width:82vw;font-size:13px;padding:5px 10px}
+body.mobile-mode #prompt{left:auto;right:calc(10px + var(--sar));bottom:calc(90px + var(--sab));transform:none;font-size:11px;padding:3px 8px;max-width:54vw;overflow:hidden;text-overflow:ellipsis}
+body.mobile-mode #toast{top:calc(88px + var(--sat));max-width:84vw;font-size:12px;padding:4px 9px}
+body.mobile-mode #craft{width:calc(100vw - 16px - var(--sal) - var(--sar));padding:10px 12px;font-size:12px;line-height:1.3}
+body.mobile-mode .craft-title{font-size:12px;margin-bottom:6px}
+body.mobile-mode .craft-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:44vh}
+body.mobile-mode .craft-item{padding:5px 7px;font-size:11px;line-height:1.25}
+body.mobile-mode .craft-note{font-size:11px;margin:6px 0 8px}
+body.mobile-mode .craft-btns .btn{padding:5px 10px;font-size:12px}
+body.mobile-mode #diary{padding:14px 14px 14px 28px}
+body.mobile-mode #settings{padding:14px 16px}
 body.mobile-mode #dialog{bottom:calc(10px + var(--sab));width:calc(100vw - 16px - var(--sal) - var(--sar));padding:10px 14px;min-height:84px;max-height:52vh;overflow-y:auto}
 body.mobile-mode #dlgRow{gap:10px}
 body.mobile-mode #portrait{width:96px;height:96px;margin:0;border-width:3px}
@@ -135,18 +156,18 @@ body.mobile-mode #mg{max-height:54vh}
 body.mobile-mode #title h1,body.mobile-mode #end h1{font-size:28px;letter-spacing:2px}
 body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5}
 @media (max-height:520px),(orientation:landscape) and (max-width:960px){
-  body.mobile-mode #hud{padding:4px 7px;font-size:10px;line-height:1.26;max-width:min(205px,calc(40vw - 12px))}
+  body.mobile-mode #hud{padding:0;font-size:9.5px;line-height:1.2;max-width:min(210px,calc(42vw - 12px))}
   body.mobile-mode #portrait{width:64px;height:64px}
-  body.mobile-mode #dpad{width:118px;height:118px;left:calc(12px + var(--sal));bottom:calc(10px + var(--sab))}
-  body.mobile-mode .dp{width:36px;height:36px;font-size:14px}
-  body.mobile-mode .dp-u{left:41px;top:6px}body.mobile-mode .dp-d{left:41px;bottom:6px}
-  body.mobile-mode .dp-l{left:6px;top:41px}body.mobile-mode .dp-r{right:6px;top:41px}
-  body.mobile-mode .dp-c{left:46px;top:46px;width:24px;height:24px}
-  body.mobile-mode #actBtn{width:70px;height:70px;right:calc(14px + var(--sar));bottom:calc(16px + var(--sab));font-size:14px}
-  body.mobile-mode #prompt{bottom:calc(94px + var(--sab));right:calc(12px + var(--sar))}
-  body.mobile-mode #inv{left:50%;bottom:calc(6px + var(--sab));transform:translateX(-50%);max-width:calc(100vw - 260px - var(--sal) - var(--sar));max-height:42px;overflow:hidden;padding:3px 7px;font-size:9.5px;line-height:1.22;border-width:1px;box-shadow:2px 2px 0 rgba(0,0,0,.45);text-align:center;white-space:normal}
+  body.mobile-mode #dpad{width:108px;height:108px;left:calc(10px + var(--sal));bottom:calc(8px + var(--sab))}
+  body.mobile-mode .dp{width:33px;height:33px;font-size:13px}
+  body.mobile-mode .dp-u{left:37px;top:5px}body.mobile-mode .dp-d{left:37px;bottom:5px}
+  body.mobile-mode .dp-l{left:5px;top:37px}body.mobile-mode .dp-r{right:5px;top:37px}
+  body.mobile-mode .dp-c{left:43px;top:43px;width:22px;height:22px}
+  body.mobile-mode #actBtn{width:66px;height:66px;right:calc(12px + var(--sar));bottom:calc(14px + var(--sab));font-size:13px}
+  body.mobile-mode #prompt{bottom:calc(86px + var(--sab));right:calc(12px + var(--sar))}
+  body.mobile-mode #inv{left:calc(126px + var(--sal));right:calc(86px + var(--sar));bottom:calc(6px + var(--sab));max-width:calc(100vw - 212px - var(--sal) - var(--sar));max-height:40px}
   body.mobile-mode #toast{top:calc(72px + var(--sat))}
-  body.mobile-mode #guide{left:calc(50% + 36px);top:calc(6px + var(--sat));width:min(300px,calc(100vw - 365px - var(--sal) - var(--sar)));padding:5px 7px}
+  body.mobile-mode #guide{left:calc(50% + 28px);top:calc(6px + var(--sat));width:min(300px,calc(100vw - 340px - var(--sal) - var(--sar)));padding:5px 7px}
   body.mobile-mode .guide-row{gap:7px}
   body.mobile-mode #guideImg{width:54px;height:42px}
   body.mobile-mode #guideTag{font-size:9px;margin-bottom:1px}
@@ -200,7 +221,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="title">
   <canvas id="titleZh" width="96" height="48" role="img" aria-label="清河"></canvas>
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v1.0.0</div>
+  <div id="verTag">BETA v1.0.1</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -299,7 +320,7 @@ const THREE = window.THREE;
 if (!window.QART || !QART.ground) { setLoad(0, 'Missing ./art folder — keep index.html inside the qinghe-1986 folder.'); return; }
 setLoad(20, 'Loading graphics engine…');
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const T = 32;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
   ROAD = 11, VOID = 12, WALL = 13, WOOD = 14, CEMENT = 15, CARPET = 16, TILES = 17,
@@ -2104,7 +2125,7 @@ function hud() {
   if (html !== hudHtml) $('hud').innerHTML = hudHtml = html;
   if (uiMode !== 'mobile') return;
   const owned = Object.keys(ING).filter(k => S.inv[k]);
-  const compactInv = uiMode === 'mobile' && (innerHeight <= 520 || innerWidth > innerHeight);
+  const compactInv = uiMode === 'mobile';
   if (compactInv) {
     const bagShort = owned.slice(0, 5).map(k => `${SHORT_ING[k] || ING[k].name}×${S.inv[k]}`).join('·') + (owned.length > 5 ? ` +${owned.length - 5}` : '');
     $('inv').textContent = [
@@ -3519,6 +3540,7 @@ function syncTouchUI() {
   lastSyncKey = key;
   $('topBar').style.display = S.mode === 'title' ? 'none' : 'flex';
   document.body.classList.toggle('indoor', indoor);
+  document.body.classList.toggle('modal-open', S.mode === 'craft' || S.mode === 'game');
   if (!on) { $('touchUI').style.display = 'none'; clearVKeys(); return; }
   const showDpad = S.mode === 'play' || mgTouch === 'dpad' || mgTouch === 'both';
   const showAct = S.mode === 'play' || mgTouch === 'act' || mgTouch === 'both';
@@ -3915,7 +3937,7 @@ function drawFX(dt, now) {
 let zoomStep = 0, zoomNow = 0;
 const devPx = () => { const r = window.devicePixelRatio || 1; return [Math.round(innerWidth * r), Math.round(innerHeight * r), r]; };
 function zoomGoal() {
-  const [w, h] = devPx(), base = Math.max(1, Math.round(Math.min(h / 360, w / 210)));
+  const [w, h] = devPx(), base = Math.max(1, Math.round(Math.min(h / 360, w / 280)));
   let lo = Math.max(1, base - 1);
   if (cur && cur.outdoor) { lo = 1; while (lo < base && (cur.W * T * lo < w || cur.H * T * lo < h)) lo++; }   // never zoom past the edge of the map
   zoomStep = Math.max(lo - base, Math.min(1, zoomStep)); return base + zoomStep;

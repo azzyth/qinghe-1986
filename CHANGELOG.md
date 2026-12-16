@@ -2,6 +2,9 @@
 
 All notable updates and beta releases for **The Scent of 1986** (`qinghe-1986`).
 
+## [Beta v1.0.1] - 2026-12-16
+- **Compact Android / Phone HUD & Perfume Craft Modal**: Shrunk mobile HUD elements (tear-off calendar, time/goal slip, minimap, D-pad, and ACT button), enabled the compact inventory summary in portrait mode too (centered between controls with no clipped text), widened portrait camera framing so rooms and streets aren't over-zoomed, and converted `#craft` (`MIX A PERFUME`) into a bounded 2-column scrollable panel so all 11 scents and buttons fit cleanly on phone screens.
+
 ## [Beta v1.0.0] - 2026-12-15
 - **Graphics Update Stage 1 + Stage 2 (Full Qinghe Village)**: Merged procedural Jiangnan pixel-art ground/trees/houses/characters/portraits (`art/core.js`, `art/people.js`, `art/world.js`), warm lamp/window/TV glow lighting, integer-pixel camera zoom, live village title screen, and 1986 notebook diary + tear-off calendar UI.
 - **Village-Wide 1986 Set Dressing**: Added schoolyard blackboard (`黑板报`), flagpole, bicycle rack, flower beds, and chalk hopscotch; South & East neighborhood yard props (China Post mailbox, bamboo antenna mast, washbasin, well bucket, bamboo piles, drying trays, lanterns); orchard harvest ladders & wooden fencing; and hillside shrine stele (`清音`) + traditional Chinese stone garden lanterns.

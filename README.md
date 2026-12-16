@@ -1,12 +1,12 @@
 # The Scent of 1986
 
-![Version](https://img.shields.io/badge/Version-Beta%20v1.0.0-brightgreen)
+![Version](https://img.shields.io/badge/Version-Beta%20v1.0.1-brightgreen)
 [![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 [![Play Live](https://img.shields.io/badge/Play-Browser%20%2F%20Android-orange)](https://azzyth.github.io/qinghe-1986/)
 
-Current version: Beta v1.0.0
+Current version: Beta v1.0.1
 
 this is for my girlfriend, I love her so much!!. In the summer of 1986, Qinghe Village gets its first colour television, and jasmine blooms along the school wall. You play as Max, a quiet boy who sits behind Rine in Class 2. Ten days before she leaves for the city, he tries to make her a perfume that smells like home, and to say what he has kept to himself all year.
 
@@ -66,6 +66,7 @@ Your progress autosaves to local storage after every conversation, pickup, and d
 
 See [`CHANGELOG.md`](CHANGELOG.md) for the full version history.
 
+- **Beta v1.0.1**: Compact Android/mobile HUD across both portrait and landscape (smaller tear-off calendar, status slip, minimap, D-pad, ACT button, compact bottom-center inventory pill, wider portrait camera framing, and a 2-column scrollable perfume mixing panel that stays cleanly on-screen).
 - **Beta v1.0.0**: Full Qinghe Village graphics overhaul (Stage 1 + Stage 2): procedural 1986 Jiangnan architecture & Hanzi signs, time-of-day warm lighting, integer-pixel zoom camera, 1986 diary & tear-off calendar UI, schoolyard (flagpole, blackboard `黑板报`, bicycle rack, flower beds), South & East neighborhood yards, smoother two-row lavender fields, orange orchard ladders & fencing, and hillside shrine trail with Chinese stone lanterns. Preserves all stories, quests, river walkability, and `0.9.4` saves across PC & Android.
 - **Beta v0.9.4**: Added illustrated picture + text guides for new maps, new activities, and new days; hourly botanical & jasmine respawning with higher spawn rates across Qinghe; and a compact horizontal mobile inventory HUD.
 - **Beta v0.9.3**: Fixed direct `file://` opening of `index.html` (classic `vendor/three.global.js` bundle instead of CORS-blocked ES modules) and added an animated loading progress bar while Qinghe Village and Qinghe Town load.
