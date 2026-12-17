@@ -221,7 +221,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="title">
   <canvas id="titleZh" width="96" height="48" role="img" aria-label="清河"></canvas>
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v1.0.1</div>
+  <div id="verTag">BETA v1.1.0</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -320,13 +320,13 @@ const THREE = window.THREE;
 if (!window.QART || !QART.ground) { setLoad(0, 'Missing ./art folder — keep index.html inside the qinghe-1986 folder.'); return; }
 setLoad(20, 'Loading graphics engine…');
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const T = 32;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
   ROAD = 11, VOID = 12, WALL = 13, WOOD = 14, CEMENT = 15, CARPET = 16, TILES = 17,
   TEA = 18, BAMBOO_FLOOR = 19, STONE = 20, LOTUS_WATER = 21, WILDFLOWER = 22;
 const MAPS = {}, people = [], picks = [];
-let cur, seed = 1, max, rine, ready = false;
+let cur, seed = 1, max, rine, ling, ready = false;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const at = (x, y) => y * cur.W + x;
 const rect = (x, y, w, h, t) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < cur.W && j < cur.H) cur.tile[at(i, j)] = t; };
@@ -434,7 +434,33 @@ function makeMap(id, W, H, opt, build) {
 // ---------- pixel art ----------
 const P = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const blob = (g, c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-const target = (x, y, label, act) => { cur.targets.push({ x, y, label, act }); check(x, y); };
+const target = (x, y, label, act) => {
+  const wrapped = () => {
+    const comp = typeof activeCompanion === 'function' ? activeCompanion() : null;
+    const lbl = typeof label === 'function' ? label() : label;
+    const bKey = cur && cur.id ? `${cur.id}:${lbl}` : '';
+    const entry = bKey && COMPANION_BANTER[bKey];
+    if (comp && entry && S.mode === 'play') {
+      const ck = entry.clue, firstClue = ck && !S.clues.has(ck) && !S.known.has(ck);
+      if (ck) S.clues.add(ck);
+      const ls = comp === rine ? entry.rine : (entry.ling || lingFallbackBanter(lbl));
+      if (ls && ls.length) {
+        const fresh = !S.banter.has(bKey);
+        if (fresh) {
+          S.banter.add(bKey);
+          if (comp === rine && S.banter.size % 3 === 1) addAtt(1);
+        }
+        return say(ls, () => {
+          if (firstClue) toast(`Diary clue: ${ING[ck].name}`, 4);
+          else if (fresh) toast(`Shared moment (${S.banter.size})`, 2.5);
+          save();
+        });
+      }
+    }
+    return act();
+  };
+  cur.targets.push({ x, y, label, act: wrapped }); check(x, y);
+};
 
 // a prop from art/world.js, standing at (x, y) in tiles; pass solid = [x, y, w, h] to block tiles
 const prop = (kind, x, y, solid, opt) => { const m = sprite(QART.getProp(kind), x, y, opt); if (solid) block(...solid); if (kind === 'notice' || kind === 'slogan' || kind === 'tv' || kind === 'school_board' || kind === 'flagpole' || kind === 'radio_mast') cur.occl.push({ m, x0: x * T - m.material.map.image.width * .42, x1: x * T + m.material.map.image.width * .42, top: y * T - m.material.map.image.height, y, a: 1 }); return m; };
@@ -729,6 +755,179 @@ const RINE_LINES = {
 };
 const LING_LINES = ['I lent her my cassette. She said the tape smells like the shop. That\'s Rine for you.', 'She keeps a notebook. Not a diary, a scent diary. She writes down what each day smelled like.', 'Her dad says the bus to the city leaves at six, after the festival. Everyone knows.', 'Don\'t give her just any flower. She only likes the smells that mean something to her.'];
 const SU_LINES = ['In my day you gave a girl a handkerchief, and that was that.', 'Orange soda, one mao. Mosquito coil, two. Don\'t waste your money on both.', 'The first colour TV in the village came last month. The whole square watched the same opera. Nobody went home.'];
+// ---------- 2-person walk-along object dialogues (OMORI / Faraway Town style) ----------
+const COMPANION_BANTER = {
+  'village:The village TV': {
+    rine: [['Max', '(Uncle Zhao\'s colour TV flickers inside the wooden cabinet.)'], ['Rine', 'My father says the whole county heard when they turned it on the first night. Half the mosquitoes in Qinghe came to watch the opera too.']],
+    ling: [['Ling', 'Twenty grown-ups staring at one wooden box! I sit in front and block Kang\'s view on purpose.']],
+  },
+  'village:Fruit & herb stall': {
+    clue: 'tea',
+    rine: [['Rine', 'Grandma Su dries tea from the west terraces right beside the oranges.'], ['Max', '(When she leans over the bamboo tray, both scents mix at once.)'], ['Rine', 'You know why she turns each leaf by hand? She told me if you rush drying, the summer drops right out of it.']],
+    ling: [['Ling', 'Grandma Su sells orange soda for one mao, and somehow always knows whether you washed behind your ears.']],
+  },
+  'village:Riverbank reeds': {
+    clue: 'mint',
+    rine: [['Max', '(You crush a sprig of wild mint between your fingers and hold it out.)'], ['Rine', 'Cold water and sharp green leaves. That\'s what July tastes like when you stand ankle-deep by the pier.']],
+    ling: [['Ling', 'In third grade I dropped a frog down Zhang\'s collar right here in these reeds. Best Tuesday of my life.']],
+  },
+  'village:The old tree': {
+    clue: 'osmanthus',
+    rine: [['Rine', 'Sometimes when the square gets too loud, I climb up here just to count who is still hanging laundry down by the river.'], ['Rine', 'From under these branches, nothing in Qinghe looks like it\'s in a hurry.']],
+    ling: [['Ling', 'This tree is so old my grandma says her grandma used to hide buns in the roots. Rine likes the shade—maybe she learned it from the tree.']],
+  },
+  'village:Village Stone Well': {
+    rine: [['Max', '(You lean over the stone rim and drop a tiny pebble. Splash.)'], ['Rine', 'Try whispering to it. When I was eight I asked if it would rain before school exams, and the echo sounded so serious I studied all night anyway.']],
+    ling: [['Ling', 'Dare you to yell "DA TOU LOVES CARP" down the well! ...No? Coward. I\'ll remember that.']],
+  },
+  'village:Uncle Zhao\'s courtyard': {
+    rine: [['Rine', 'See that old antenna wire running up to the roof tiles? Uncle Zhao spent all August twisting copper coat hangers onto it just to catch Shanghai news.']],
+  },
+  'village:Postman Chen\'s cottage': {
+    rine: [['Max', '(Spares spools of hemp twine sit neatly on the brick stoop.)'], ['Rine', 'Postman Chen knows whose cousin got married before the family does, just by the handwriting on the envelope.']],
+  },
+  'village:Auntie Mei\'s house': {
+    rine: [['Rine', 'Soap flakes and sun-baked cotton. Funny how you can tell whose house you\'re passing with your eyes shut.']],
+  },
+  'village:Creekside cottage': {
+    rine: [['Rine', 'Imagine waking up every morning to the sound of water heading toward Lotus Creek. Quiet enough to hear every bicycle three lanes away.']],
+  },
+  'village:Bamboo Lane house': {
+    rine: [['Rine', 'Fresh split bamboo always smells a little sweet—like rain on dry straw before you weave the baskets.']],
+  },
+  'village:School bulletin board': {
+    rine: [['Max', '(Red ink honour lists and chalk-dust timetables pinned behind chicken wire.)'], ['Rine', 'My name used to be under the physics column before I started writing scents in the margins instead of formulas.'], ['Max', '"Your handwriting was neater than Teacher Wu\'s anyway."']],
+    ling: [['Ling', 'Look at that notice: "No bringing crickets inside tin pencil boxes." That rule was named after Da Tou.']],
+  },
+  'village:School flagpole': {
+    rine: [['Rine', 'Every Monday morning everyone squinted into the sun pretending not to yawn during assembly. Look how crooked the paint near the bottom already is.']],
+    ling: [['Ling', 'During summer break the rope clangs against the iron pole every time wind blows off the ridge. Drives Teacher Wu crazy!']],
+  },
+  'village:School bicycle rack': {
+    rine: [['Max', '(Three rusty Phoenix bicycles leaned together like tired sparrows.)'], ['Rine', 'Remember when you tried riding with no hands down the dirt lane and ended up inside the hibiscus hedge?']],
+  },
+  'village:Village noticeboard': {
+    rine: [['Rine', 'Bus schedules in fading chalk, harvest quota posters, and someone\'s lost rooster flyer. Half of Qinghe\'s history lives on this pine board.']],
+    ling: [['Ling', 'Wait—somebody drew a mustache on the Lost Pig poster. Honestly it makes the pig look much more trustworthy.']],
+  },
+  'village:Painted slogan wall': {
+    rine: [['Rine', 'Even with the whitewash peeling at the corners, the red paint holds onto the sun all afternoon. Warm plaster has its own smell, doesn\'t it?']],
+  },
+  'village:Postman Chen\'s mailbox': {
+    rine: [['Rine', 'Do you think city mailboxes look taller than ours? Wait... you\'ll write to me in this one, won\'t you, Max?']],
+    ling: [['Ling', 'If Rine forgets to answer a letter once she\'s in Shanghai, tell Postman Chen to deliver a brick.']],
+  },
+  'village:Sun-warmed laundry line': {
+    rine: [['Max', '(White cotton shirts billow softly over the grass between the south cottages.)'], ['Rine', 'Clean sheets dried in southern wind are better than any fancy department-store cologne.']],
+  },
+  'village:Hillside stone stele': {
+    rine: [['Max', '(Half-erased strokes carved into pale granite beside the first stone step.)'], ['Rine', 'My father says nobody remembers which harvest year they carved this for—only that the old trail starts right beside it.']],
+  },
+  'village:Lavender wooden fence': {
+    rine: [['Rine', 'Careful where you lean—bees sleep under the bottom rail after noon. Look how purple the slope looks from just this height.']],
+  },
+  'village:Uncle Zhao\'s radio mast': {
+    rine: [['Rine', 'At dusk the whole mast hums a little when the wind picks up. Almost like it\'s trying to pull distant voices straight down to the square.']],
+  },
+  'home:The radio': {
+    rine: [['Rine', 'Your father listens to the coastal forecast on this every night, right? Funny how a tiny wooden speaker can make a room feel bigger.']],
+    ling: [['Ling', 'Your dad turns this up so loud during weather reports I can hear whether it\'s raining from two courtyards over!']],
+  },
+  'home:A photograph': {
+    rine: [['Max', '(You at four, squinting hard at a wooden camera.)'], ['Rine', 'You haven\'t changed much, Max. You still look at things twice before deciding whether to laugh.']],
+  },
+  'lin:A notebook': {
+    rine: [['Rine', 'Hey—don\'t read the back pages yet. Wait... okay, you can smell the pressed lavender between the cover sheets if you want.']],
+  },
+  'lin:The sewing machine': {
+    rine: [['Rine', 'Before my mother left for Shanghai, she hemmed every summer skirt on that Flying Man pedal. Even the oil on the shuttle smells like home to me.']],
+  },
+  'lin:A photograph': {
+    clue: 'rose',
+    rine: [['Rine', 'That bottle in her hand... she told me a good scent stays behind even when someone forgets the exact day you wore it.']],
+  },
+  'lin:Uncle Lin\'s thermos': {
+    clue: 'pine',
+    rine: [['Rine', 'Unscrew the cap carefully—rain-soaked needles from Misty Pine Ridge still linger inside the cork. That\'s my father\'s favorite walk.']],
+  },
+  'lin:A packed suitcase': {
+    rine: [['Max', '(Brown twine and scuffed leather waiting by the wall.)'], ['Rine', 'Let\'s not look at the suitcase today, Max. Outside the window is still August.']],
+  },
+  'school:The blackboard': {
+    rine: [['Rine', 'Chalk dust in afternoon light looks like snow that forgot to be cold. Promise you won\'t wash the corner board until September?']],
+    ling: [['Ling', 'Quick! Draw Teacher Wu\'s glasses huge before he walks in—no, wait, Max is too chicken to do it!']],
+  },
+  'school:Her desk': {
+    clue: 'lavender',
+    rine: [['Rine', 'You caught my physics book petals, didn\'t you? Turn to page 84—the wild lavender from the southern slope keeps the margins from smelling like ink.']],
+    ling: [['Ling', 'Max sits right behind her and still acts surprised every time she turns around. Honestly, both of you are hopeless.']],
+  },
+  'shop:The shelves': {
+    rine: [['Rine', 'Mosquito coils, sour plums, matches, and orange soda under the counter. If the city only has one smell, Qinghe\'s shop has twenty at once.']],
+    ling: [['Ling', 'Grandma Su hides the freshest pickled plums behind the tea tins. Don\'t tell Xiao Yu I told you.']],
+  },
+  'deptstore:Glass radio counter': {
+    rine: [['Rine', 'Look at the red peonies painted on those enamel mugs. My mother wrote that people in Shanghai buy thermoses with flowers just like those.']],
+  },
+  'maggie:Vintage sewing machine': {
+    rine: [['Rine', 'That brass Butterfly wheel spins so smooth! Imagine sewing something bright enough to wear to the harvest lanterns.']],
+    ling: [['Ling', 'Auntie Maggie says if you sit still five minutes she\'ll tailor you a suit. Run while you can, Max!']],
+  },
+  'maggie:Bolts of silk cloth': {
+    rine: [['Max', '(Rolls of indigo cotton and scarlet crepe stacked beside cedar chips.)'], ['Rine', 'Feels cooler than summer wind. Hold that blue silk up to the light for a second, Max.']],
+  },
+  'flower:Fresh flower buckets': {
+    rine: [['Rine', 'Cold water, stem sap, white jasmine, and roses all crowding one room. If someone bottled this doorway, I\'d carry it on the bus forever.']],
+  },
+  'barber:Barber mirror': {
+    rine: [['Rine', 'Look at us in that giant mirror—two country kids blinking under sandalwood talcum powder! Don\'t move, your hair actually stands up nicer when Uncle Chen clips it.']],
+  },
+  'cassettes:Listening counter': {
+    rine: [['Rine', 'Put one side of the headphones against my ear too. Listen—even the crackle on an old cassette tape sounds warm.']],
+  },
+  'teahouse:Teapot & steamer': {
+    rine: [['Rine', 'Hot dumpling steam and unfurling jasmine tea... my glasses would fog right up if I wore them, and yours would too.']],
+  },
+  'town:1986 Newsstand': {
+    rine: [['Rine', 'Paper ink freshly printed from the county press! Whenever people open Youth Literature on the bus, the whole row smells like cedar pulp.']],
+  },
+  'town:The bus': {
+    rine: [['Max', '(Green enamel panels warm in the street sun, faint diesel curling off the exhaust.)'], ['Rine', 'Try not to think about morning buses today. This one goes both ways, right?']],
+  },
+  'town:The signpost': {
+    rine: [['Rine', '"COUNTY — 40 KM." Strange how a piece of wood can tell you how far away something is without knowing how heavy it feels.']],
+  },
+  'pine_ridge:Mossy cedar stump': {
+    clue: 'pine',
+    rine: [['Max', '(Amber sap beads along the dark rings of the cedar stump.)'], ['Rine', 'Touch the bark lightly—sticky, warm, and sharper than the needles overhead. That\'s cedar resin, Max. Keep some for the diary.']],
+  },
+  'lotus_creek:the old mill': {
+    rine: [['Max', '(Water slaps lazily against the mossy oak paddles of the old mill.)'], ['Rine', 'Wet cedar, moss, and crushed lotus leaves downstream. My father carried me across that sill when the creek ran high in \'79.']],
+  },
+  'tea_fields:the tea drying shed': {
+    rine: [['Rine', 'Stand in the doorway for a minute—warm roasted leaves drying in the shade smell better than any candy in town.']],
+  },
+  'tea_fields:Sun-warmed tea leaves': {
+    clue: 'tea',
+    rine: [['Rine', 'Rub just one tender bud between your palms. Sweet, toasted, and bright—Grandma Su swears sun-dried leaves hold onto afternoon light.']],
+  },
+  'hill_shrine:the hillside shrine': {
+    rine: [['Rine', 'Sweep marks on the stone steps mean someone old still climbs up here every week. Old cedar roofbeams hold sandalwood smoke for decades.']],
+  },
+  'hill_shrine:Weathered bronze bell': {
+    clue: 'incense',
+    rine: [['Max', '(You brush the cold bronze rim and listen as the ring floats across Qinghe Valley.)'], ['Rine', 'Close your eyes until the ring fades. Even down in the courtyard, that temple incense hangs right under your collar.']],
+  },
+};
+const lingFallbackBanter = lbl => {
+  const m = cur ? cur.id : 'village';
+  if (m === 'pine_ridge') return [['Ling', `${lbl}? Spooky quiet up here—bet if we shout, our echo wakes the squirrels back down in the square!`]];
+  if (m === 'lotus_creek') return [['Ling', `${lbl} right beside the creek! Xiao Yu bragged she can skip six stones out here—personally I\'d settle for two without soaking my shoes.`]];
+  if (m === 'tea_fields') return [['Ling', `Careful near ${lbl}, Max—Grandma Su can spot a squished tea sprout from half a mile away.`]];
+  if (m === 'hill_shrine') return [['Ling', `${lbl} is older than Teacher Wu\'s jokes! Look at the valley from up here—every roof looks like a matchbox.`]];
+  if (m === 'town') return [['Ling', `Whoa, ${lbl}! Town smells way louder than Qinghe—coal smoke, popcorn, and fried dumplings all at once.`]];
+  return [['Ling', `Inspecting ${lbl} together? Careful, Max—if we poke around any longer, folks will think we\'re writing a village report.`]];
+};
 const ENDS = {
   best: ['THE GOLDEN SUMMER', [
     'The next morning the bus left at six. She was at the window. She wasn\'t crying. She was writing.',
@@ -761,7 +960,7 @@ const CLOSE = [
   'That autumn she wrote: "I told my mother about you. She said: invite him. So come for the Spring Festival." You went. You were so nervous you forgot your own name. She said it for you.'];
 
 // ---------- state ----------
-const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, lastSpawnHour: 7, att: 0, voice: 0, money: 0, inv: {}, fish: 0, bottle: null, known: new Set(), given: new Set(), clues: new Set(), shared: new Set(), guided: new Set(), talked: {}, flags: {}, promise: false, festival: false, done: false,
+const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, lastSpawnHour: 7, att: 0, voice: 0, money: 0, inv: {}, fish: 0, bottle: null, known: new Set(), given: new Set(), clues: new Set(), shared: new Set(), guided: new Set(), banter: new Set(), companion: '', talked: {}, flags: {}, promise: false, festival: false, done: false,
   date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false }, letter: false, photo: false, catFed: false, sniffDay: 0, memories: [], bond: 0, ending: '' };
 const has = f => !!S.flags[f];
 const flag = f => { S.flags[f] = true; };
@@ -789,7 +988,7 @@ const wipe = () => { try { localStorage.removeItem(SAVE); } catch {} };
 const save = manual => {
   if (!booted && !manual) return;
   try {
-    const payload = { ver: VERSION, S: { ...S, known: [...S.known], given: [...S.given], clues: [...S.clues], shared: [...S.shared], guided: [...S.guided] }, map: cur.id, x: max.x, y: max.y, picks: picks.map(p => p.alive), hinted: [...hinted] };
+    const payload = { ver: VERSION, S: { ...S, known: [...S.known], given: [...S.given], clues: [...S.clues], shared: [...S.shared], guided: [...S.guided], banter: [...S.banter] }, map: cur.id, x: max.x, y: max.y, picks: picks.map(p => p.alive), hinted: [...hinted] };
     localStorage.setItem(SAVE, JSON.stringify(payload));
     sv = payload;
     if (manual) { syncSaveStatus(); sfx('confirm'); toast('Progress saved!', 2.5); }
@@ -801,7 +1000,7 @@ function restore(d) {
   const src = d.S || {};
   const dp = Array.isArray(d.picks) ? d.picks : [];
   Object.assign(S, src, {
-    known: new Set(src.known || []), given: new Set(src.given || []), clues: new Set(src.clues || []), shared: new Set(src.shared || []), guided: new Set(src.guided || []),
+    known: new Set(src.known || []), given: new Set(src.given || []), clues: new Set(src.clues || []), shared: new Set(src.shared || []), guided: new Set(src.guided || []), banter: new Set(src.banter || []), companion: src.companion || '',
     flags: src.flags || {}, voice: src.voice || 0, memories: src.memories || [], bond: src.bond || 0,
     lastSpawnHour: typeof src.lastSpawnHour === 'number' ? src.lastSpawnHour : Math.floor((src.min || 420) / 60),
     date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false, ...(src.date || {}) },
@@ -898,7 +1097,7 @@ function sfx(kind) {
 const VOICES = { Max: [270, 'triangle', .15], Rine: [610, 'sine', .2], Mom: [340, 'triangle', .15], Dad: [165, 'triangle', .18], Ling: [530, 'triangle', .13], Su: [255, 'sawtooth', .05],
   Kang: [200, 'triangle', .17], 'Uncle Lin': [185, 'sine', .22], 'Grandma Lin': [295, 'triangle', .13], 'Teacher Wu': [225, 'square', .045], Zhang: [400, 'triangle', .14], Mei: [480, 'triangle', .13],
   'Class Photographer': [215, 'triangle', .14], 'Xiao Yu': [690, 'sine', .17], Usher: [235, 'triangle', .14], 'Postman Chen': [310, 'triangle', .15], 'Da Tou': [150, 'sine', .24], 'Xiao Mei': [780, 'sine', .15],
-  'Uncle Zhao': [205, 'triangle', .15], Cat: [760, 'sine', .12], Driver: [175, 'triangle', .16], Vendor: [330, 'triangle', .14], 'Ticket seller': [370, 'triangle', .13], 'Old Tang': [215, 'sawtooth', .04],
+  'Uncle Zhao': [205, 'triangle', .15], Radio: [220, 'square', .06], Cat: [760, 'sine', .12], Driver: [175, 'triangle', .16], Vendor: [330, 'triangle', .14], 'Ticket seller': [370, 'triangle', .13], 'Old Tang': [215, 'sawtooth', .04],
   'Young Pioneer': [560, 'triangle', .13], 'Egg woman': [350, 'triangle', .13] };
 function blip(who, expr) {
   if (!actx || actx.state !== 'running') return;
@@ -1097,7 +1296,10 @@ room('shop', 8, 6, 'Su\'s shop', TILES, ['village', 18, 20.7], () => {
   furn('shelf', 2, 2); furn('shelf', 8, 2); furn('counter', 4, 4); furn('crate', 2, 6);
   target(3, 4.4, 'The shelves', () => say([['Max', '(Mosquito coils, matches, soap, a row of bottles with no labels. The whole shop smells like a kitchen at New Year.)']]));
   target(8.5, 4.4, 'The shelves', () => say([['Max', '(Biscuits in tins, dried mushrooms, a cardboard box of cassettes with the tape of one song on every one.)']]));
-  NPC('Xiao Yu', { skin: '#f6d3b0', hair: '#3a2416', top: '#e8a0b0', legs: '#f6d3b0', skirt: '#5a6a9a', braids: true }, 'shop', 5.0, 3.9, () => [], () => S.min < 18 * 60);
+  personSprite('Xiao Yu', { skin: '#f6d3b0', hair: '#3a2416', top: '#e8a0b0', legs: '#f6d3b0', skirt: '#5a6a9a', braids: true }, 'shop', 5.0, 3.9, {
+    lines: () => [],
+    where: () => (S.ch === 1 && !isRain() && [6, 11, 15, 19].includes(S.day) && S.min >= 12 * 60 && S.min < 17 * 60) ? ['lotus_creek', 19.6, 22.6] : S.min < 18 * 60 ? ['shop', 5.0, 3.9] : null
+  }); check(5.0, 3.9);
 });
 const SHOP_DOORS_UNUSED = null;
 room('cinema', 10, 7, 'Qinghe Town Cinema', CARPET, SHOP_DOORS.cinema, () => {
@@ -1532,14 +1734,6 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
   personSprite('Uncle Zhao', { skin: SKIN, hair: '#3a3a3a', top: '#7a6a4a', legs: '#3a3a48' }, 'village', 16.4, 23.7, { when: () => S.min < 20 * 60 || S.festival,
     talk() {
       if (S.festival) return say([['Uncle Zhao', 'The TV is on. Nobody is watching the TV. That is the highest compliment a TV can get.']]);
-      if (S.ch === 1 && S.day === 10 && !has('radio10Done')) {
-        flag('radio10Done');
-        return say([
-          ['Uncle Zhao', 'Hear that crackle? Caught a coastal station out of Shanghai between thunderheads.'],
-          ['Radio', '"...warm fronts drifting north toward Shanghai harbour; autumn ferries running on schedule..."'],
-          ['Max', '(Even through static, Shanghai sounds very far away—and suddenly very close.)']
-        ]);
-      }
       if (S.ch === 1 && S.day === 17 && !has('lanternsHelped')) {
         return say([
           ['Uncle Zhao', 'Hold that end of the wire, Max. Four lanterns before dusk — careful, the wire is from 1974.']
@@ -1554,6 +1748,35 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
           ], () => toast(ok ? 'Strung the lanterns cleanly (+3 mao)' : 'Helped string the lanterns (+2 mao)', 4));
         })));
       }
+      if (S.ch === 1 && !has('arc_radio_1') && worldAct() === 1) {
+        flag('arc_radio_1');
+        return say([
+          ['Uncle Zhao', 'Listen to this tin box—all static since yesterday\'s heat! Twisting the copper antenna only picks up crickets.'],
+          ['Max', '(You tighten the brass terminal on the mast wire. A faint burst of coastal static hisses back.)'],
+          ['Uncle Zhao', 'Better, kid. Come back when the weather shifts—maybe we\'ll catch Shanghai clear!']
+        ], () => toast('Neighborhood Story: Uncle Zhao\'s Radio (1/3)', 4));
+      }
+      if (S.ch === 1 && !has('arc_radio_2') && (S.day >= 10 || (worldAct() >= 2 && has('arc_radio_1')))) {
+        return say([
+          ['Uncle Zhao', 'Help me turn the brass dial slow, Max. There\'s a coastal broadcast hiding between those rain clouds!']
+        ], () => play(radioGame(ok => {
+          flag('radio10Done'); flag('arc_radio_1'); flag('arc_radio_2');
+          S.money += ok ? 2 : 1; if (ok) addAtt(2);
+          say([
+            ['Uncle Zhao', ok ? 'Clean as brass! Hear that coastal station out of Shanghai?' : 'Mostly hiss, wait—there it goes for ten seconds! Good ear, kid.'],
+            ['Radio', '"...warm fronts drifting north toward Shanghai harbour; autumn ferries running on schedule..."'],
+            ['Max', '(Even through the speaker grain, Shanghai sounds very far away—and suddenly very close.)']
+          ], () => toast('Neighborhood Story: Uncle Zhao\'s Radio (2/3)', 4));
+        })));
+      }
+      if (S.ch === 1 && has('arc_radio_2') && !has('arc_radio_3') && worldAct() === 3) {
+        flag('arc_radio_3'); addAtt(2);
+        return say([
+          ['Uncle Zhao', 'No static tonight—just old folk songs echoing clean across the square.'],
+          ['Radio', '(Soft huqin strings drift past Grandma Su\'s fruit awning while neighbors tap their toes on wooden stools.)'],
+          ['Uncle Zhao', 'People pack their bags, kid, but good tunes stay on the frequency. Sit down whenever you want a listen.']
+        ], () => toast('Completed Story: Uncle Zhao\'s Radio (3/3)', 4));
+      }
       say([['Uncle Zhao', 'Twenty people watched the opera at my house last night. My mother-in-law cried. It was a comedy.'], ['Uncle Zhao', 'A colour TV. The whole village comes to look at it. I have to keep the windows open or they faint from the heat.']]);
     } });
   { const cv = QART.cat(); 
@@ -1562,6 +1785,8 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
       if (S.festival) return ['village', 11.6, 23.6];
       if (isRain() && S.catFed && S.min < 17 * 60) return ['lin', 2.6, 5.4];
       if (S.ch === 1 && S.day === 19 && S.min >= 17 * 60) return ['village', 5.2, 32.5];
+      if (S.ch === 1 && worldAct() === 3 && has('arc_cat_2')) return ['village', 22.6, 32.6];
+      if (S.ch === 1 && worldAct() >= 2 && has('arc_cat_1')) return ['village', 18.3, 32.3];
       return ['village', 6.5, 16.6];
     };
     p.talk = () => {
@@ -1580,6 +1805,33 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
           else { if (S.fish) { S.fish--; S.catFed = true; } say([['Cat', '(The cat eats quietly and blinks once.)']]); }
         });
       }
+      if (S.ch === 1 && !has('arc_cat_1')) {
+        if (S.fish) {
+          S.fish--; S.catFed = true; flag('arc_cat_1');
+          return say([['Cat', '(The stray calico gobbles the river carp in one bite, then washes one whisker like nothing happened.)'], ['Max', '(It edges two steps closer to the sunny garden wall.)']], () => toast('Neighborhood Story: The Calico Cat (1/3)', 4));
+        }
+        return say([
+          ['Cat', '(The stray calico watches you from under the eaves with half-shut yellow eyes.)'],
+          ['Max', '(Share a few warm crumbs from your pocket?)', ['Offer crumbs quietly', 'Leave it be']]
+        ], i => {
+          if (i === 0) { S.catFed = true; flag('arc_cat_1'); say([['Cat', '(It sniffs your fingers twice, nibbles carefully, and decides you are harmless.)']], () => toast('Neighborhood Story: The Calico Cat (1/3)', 4)); }
+        });
+      }
+      if (S.ch === 1 && has('arc_cat_1') && !has('arc_cat_2') && (worldAct() >= 2 || S.fish > 0)) {
+        if (S.fish) S.fish--;
+        flag('arc_cat_2'); addAtt(1); S.inv.osmanthus = (S.inv.osmanthus || 0) + 1;
+        return say([
+          ['Cat', '(You scratch gently behind its notched ear. It thumps a single tail-beat against the brick step.)'],
+          ['Max', '(Stuck to its collarless ruff is a dried yellow osmanthus twig from the hill.)']
+        ], () => toast('Neighborhood Story: The Calico Cat (2/3)', 4));
+      }
+      if (S.ch === 1 && has('arc_cat_2') && !has('arc_cat_3') && worldAct() === 3) {
+        flag('arc_cat_3'); addAtt(2);
+        return say([
+          ['Cat', '(Napping in a patch of late sunlight right on the Lin stoop. It opens both eyes and presses against your ankle.)'],
+          ['Max', '(Even a stray knows when someone on the courtyard is about to pack up and leave.)']
+        ], () => toast('Completed Story: The Calico Cat (3/3)', 4));
+      }
       say([['Cat', S.fish ? (S.fish--, S.catFed = true, '(The cat eats the fish in one bite and looks at you with something like respect.)') : S.catFed ? '(The cat has decided you are its person. It will be at your window every morning. You are not sure how you feel about this.)' : 'Meow.']]);
     };
     people.push(p); check(6.5, 16.6); }
@@ -1593,6 +1845,16 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
   target(28.0, 21.3, 'Sit on the bench', () => sitWait('bench'));
   target(9.0, 24.6, 'Sit on the bench', () => sitWait('bench'));
   target(55.6, 7.5, 'The old tree', () => clue('osmanthus', S.known.has('osmanthus') ? '(Older than the village. It blooms late this summer: tiny gold osmanthus flowers, and the whole hill smells of them.)' : '(Older than the village. Wait—look at the tiny golden buds along the upper branches. Ask Rine on the hill what this tree means to her.)'));
+  target(8.5, 11.3, 'School bulletin board', () => say([['Max', '(Faded chalk announcements and neat red honour lists behind chicken wire. Someone pinned a crane beside Rine\'s name.)']]));
+  target(15.3, 13.2, 'School flagpole', () => say([['Max', '(Iron rope taps softly against the painted pole in the noon wind. You stood below it half-asleep every Monday.)']]));
+  target(5.6, 12.2, 'School bicycle rack', () => say([['Max', '(Rusty Phoenix frames leaning side by side like tired cranes. One bell still rings when wind hits the spokes.)']]));
+  target(23.0, 25.3, 'Village noticeboard', () => say([['Max', '(Layered paper notices: grain quotas, bus hours, and a yellow scrap offering kittens by the east bridge.)']]));
+  target(5.2, 21.1, 'Painted slogan wall', () => say([['Max', '(Sun-warmed whitewash and bold red strokes. Your father helped repaint the corner after the \'84 summer floods.)']]));
+  target(36.4, 48.8, 'Postman Chen\'s mailbox', () => say([['Max', '(Green painted tin on a cedar post. Even empty, it smells slightly of damp stamps and bicycle oil.)']]));
+  target(43.5, 48.2, 'Sun-warmed laundry line', () => say([['Max', '(Linen shirts snap gently above the grass, trailing the sharp clean scent of soap flakes.)']]));
+  target(59.5, 6.2, 'Hillside stone stele', () => say([['Max', '(Cool gray stone with half-worn carvings pointing up toward the pine ridge and the old shrine.)']]));
+  target(44.2, 28.4, 'Lavender wooden fence', () => say([['Max', '(Low weathered slats holding back waves of purple spikes. Bees murmur lazily right below the rail.)']]));
+  target(22.5, 48.2, 'Uncle Zhao\'s radio mast', () => has('arc_radio_2') ? say([['Max', '(Copper guy-wires hum softly against the evening sky.)'], ['Max', '(Tune Uncle Zhao\'s coastal receiver again?)', ['Tune radio frequency', 'Just listen to the wind']]], i => { if (i === 0) play(radioGame(ok => toast(ok ? 'Clean signal from Shanghai!' : 'Soft static across the square.', 3))); }) : say([['Max', '(Bamboo pole, copper wire, and porcelain insulators bolted above Uncle Zhao\'s courtyard roof.)']]));
 });
 }
 
@@ -1741,7 +2003,15 @@ makeMap('lotus_creek', 44, 32, { name: 'Lotus Creek & Old Mill', start: [3.5, 16
   ]) tree(kind, x, y);
   cur.portals[at(1, 15)] = cur.portals[at(1, 16)] = ['village', 80.5, 21.8];
   target(2.2, 16.0, 'West Trail: Qinghe Village', () => go('village', 80.5, 21.8));
-  target(21.2, 23.0, 'Flat-stone skipping dock', () => clue('lotus', '(Smooth flat river stones sit piled at the edge of the dock. Crushed lotus leaves cool the creek air around the old mill wheel.)'));
+  target(21.2, 23.0, 'Flat-stone skipping dock', () => clue('lotus', '(Smooth flat river stones sit piled at the edge of the dock. Crushed lotus leaves cool the creek air around the old mill wheel.)', () => {
+    if (S.mode !== 'play') return;
+    say([['Max', '(You pick up a palm-sized grey pebble.)', ['Skip flat stones across the creek', 'Just watch the creek']]], i => {
+      if (i === 0) play(skipGame(best => {
+        if (S.ch === 1 && !has('arc_yu_1')) { flag('arc_yu_1'); S.money += 2; toast('Neighborhood Story: Xiao Yu\'s Treasures (1/3)', 4); }
+        say([['Max', best >= 4 ? `(Skipped ${best} times cleanly past the lilies before sinking! Even the old waterwheel seems to approve.)` : `(Skipped ${best} time${best === 1 ? '' : 's'} across the ripples, sending bright rings toward the reeds.)`]]);
+      }));
+    });
+  }));
   target(37.0, 14.4, 'Sit by Lotus Creek', () => sitWait('bench'));
   for (const [k, x, y] of ZONE_SPOTS.lotus_creek) drop(k, x, y);
 });
@@ -1753,7 +2023,7 @@ makeMap('tea_fields', 44, 34, { name: 'Terraced Tea & Wildflower Fields', start:
   rect(4, 4, 18, 5, TEA); rect(4, 11, 20, 5, TEA); rect(4, 20, 18, 5, TEA); rect(4, 27, 20, 4, TEA);
   rect(24, 4, 16, 6, WILDFLOWER); rect(24, 21, 16, 10, WILDFLOWER);
   rect(24, 15, 19, 2, PATH); rect(22, 9, 2, 19, PATH); rect(4, 16, 20, 2, PATH);
-  building(28, 10, 4, 2, { roof: '#7a5a3a', wall: '#efe6d0', door: '#5a3a1a', style: 'courtyard', deco: 'flowers', name: 'the tea drying shed' }, () => say([['Max', '(Bamboo trays of green tea leaves drying in the shade. Warm, toasted, and sweet—Grandma Su says you can smell a good harvest from the road.)']]));
+  building(28, 10, 4, 2, { roof: '#7a5a3a', wall: '#efe6d0', door: '#5a3a1a', style: 'courtyard', deco: 'flowers', name: 'the tea drying shed' }, () => say([['Max', '(Bamboo trays of green tea leaves drying in the shade. Warm, toasted, and sweet—Grandma Su says you can smell a good harvest from the road.)'], ['Max', '(Help sort a spare bamboo tray while you\'re here?)', ['Sort drying tea leaves', 'Just enjoy the warm shade']]], i => { if (i === 0) play(teaSortGame(ok => toast(ok ? 'Sorted a tray of sun-dried leaves!' : 'Sorted the afternoon tray.', 3))); }));
   furn('bench', 27, 18); furn('laundry', 34, 12);
   for (const [kind, x, y] of [
     ['bamboo', 2, 5], ['bamboo', 2, 11], ['bamboo', 2, 22], ['bamboo', 2, 28],
@@ -1785,6 +2055,13 @@ makeMap('hill_shrine', 36, 30, { name: 'Hillside Shrine & Overlook', start: [3.5
   target(2.2, 15.0, 'Steps Down: Qinghe Village', () => go('village', 80.5, 6.8));
   target(29.0, 15.4, 'Sit at the sunset overlook', () => sitWait('bench'));
   target(20.5, 10.5, 'Weathered bronze bell', () => { sfx('bell'); clue('incense', '(You tap the edge of the bell. A low, clear note drifts over the roofs alongside a trace of old temple incense.)'); });
+  target(26.5, 16.5, () => S.min >= 17 * 60 ? 'Catch dusk fireflies & cicadas' : 'Lantern overlook trail', () => {
+    if (S.min < 17 * 60) return say([['Max', '(Warm pine wind drifts over the stone rail. Wait until dusk around 17:00 for fireflies and evening cicadas.)']]);
+    play(shrineFireflyGame(res => {
+      if (res.total >= 6) addAtt(1);
+      say([['Max', `(In the stone lantern glow, you cupped ${res.flies} fireflies and heard ${res.cicadas} singing cicada${res.cicadas === 1 ? '' : 's'} lift back into the dark pines.)`]]);
+    }));
+  });
   for (const [k, x, y] of ZONE_SPOTS.hill_shrine) drop(k, x, y);
 });
 }
@@ -1934,6 +2211,11 @@ const ACT_GUIDES = {
   lantern: { title: 'Festival Lantern Wire', body: 'Slide along the wire and hang each lantern directly onto the highlighted golden knot.', tipDesktop: 'Press E / Space on knot', tipMobile: 'Tap HANG on knot', art: 'act_lantern' },
   fly: { title: 'Dusk Fireflies', body: 'Steer around the twilight clearing to catch glowing fireflies before dusk fades.', tipDesktop: 'WASD / arrows to catch', tipMobile: 'D-pad or drag to catch', art: 'act_fly' },
   sit: { title: 'Rest & Pass Time', body: 'Wait for a classmate, bus, or sunset. Botanicals and jasmine also refresh every new hour!', tipDesktop: 'Pick a time or Esc to stand', tipMobile: 'Tap time · Notes bloom hourly', art: 'act_sit' },
+  teaSort: { title: 'Tea & Herb Sorting', body: 'Sort each fragrant leaf or blossom into its matching bamboo basket before the tray fills.', tipDesktop: '1-3 or A / W / D to sort', tipMobile: 'Tap the matching basket', art: 'act_teasort' },
+  skip: { title: 'Lotus Creek Stone Skipping', body: 'Stop the wrist meter inside the warm golden sweet spot to skip flat stones past the old mill.', tipDesktop: 'E / Space in golden zone', tipMobile: 'Tap THROW in golden zone', art: 'act_skip' },
+  radio: { title: 'Shortwave Radio Tuning', body: 'Turn the tuning dial until static fades and a clear broadcast waveform locks into green.', tipDesktop: 'A / D or drag tuning bar', tipMobile: 'D-pad ◀ ▶ or drag scale', art: 'act_radio' },
+  shrineFly: { title: 'Shrine Fireflies & Cicadas', body: 'Sweep your net gently at dusk to gather golden fireflies and singing autumn cicadas.', tipDesktop: 'WASD / arrows to steer net', tipMobile: 'D-pad or drag to steer', art: 'act_shrinefly' },
+  walkalong: { title: 'Walk-Along Companion', body: 'Someone is walking beside you! Inspect trees, benches, mailboxes, and shops to hear what they notice.', tipDesktop: 'E — inspect together · Chat anytime', tipMobile: 'ACT — inspect together', art: 'act_walkalong' },
 };
 function drawGuideArt(art) {
   const cv = $('guideImg'); if (!cv) return;
@@ -2066,6 +2348,31 @@ function drawGuideArt(art) {
     for (const [fx, fy] of [[16, 16], [62, 18], [26, 44], [66, 48]]) { P(g, '#ffd84a', fx, fy, 5, 5); }
     P(g, '#ff6f91', 38, 28, 8, 8); P(g, '#ff6f91', 40, 36, 4, 3); return;
   }
+  if (art === 'act_teasort') {
+    P(g, '#281d14', 2, 2, 80, 60);
+    P(g, '#8a5a32', 8, 36, 20, 18); P(g, '#529b50', 13, 30, 10, 8);
+    P(g, '#8a5a32', 32, 36, 20, 18); g.drawImage(icon('jasmine'), 35, 25, 14, 14);
+    P(g, '#8a5a32', 56, 36, 20, 18); P(g, '#ffd27a', 61, 29, 10, 8); return;
+  }
+  if (art === 'act_skip') {
+    P(g, '#2b6f86', 2, 2, 80, 60); P(g, '#589c46', 2, 2, 80, 16);
+    for (const [rx, ry, rw] of [[16, 42, 10], [38, 38, 12], [60, 34, 14]]) { g.strokeStyle = 'rgba(246,237,214,.65)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(rx, ry, rw / 2, 2.5, 0, 0, 7); g.stroke(); }
+    P(g, '#d8d2c6', 58, 26, 6, 4); return;
+  }
+  if (art === 'act_radio') {
+    P(g, '#2e2016', 2, 2, 80, 60); P(g, '#6a4224', 10, 12, 64, 42); P(g, '#1c3b2c', 16, 18, 52, 14);
+    P(g, '#7ce89e', 20, 24, 44, 2); P(g, '#e8607a', 46, 18, 3, 14);
+    blob(g, '#c89b54', 24, 42, 5); blob(g, '#c89b54', 60, 42, 5); return;
+  }
+  if (art === 'act_shrinefly') {
+    P(g, '#1a1a38', 2, 2, 80, 60); P(g, '#9e2a2b', 22, 16, 5, 32); P(g, '#9e2a2b', 57, 16, 5, 32); P(g, '#b83435', 16, 12, 52, 5);
+    P(g, '#ffd84a', 14, 18, 5, 5); P(g, '#7ee89b', 64, 22, 6, 5); P(g, '#ffd84a', 40, 38, 5, 5); return;
+  }
+  if (art === 'act_walkalong') {
+    P(g, '#3e5f3c', 2, 2, 80, 60);
+    P(g, '#f2f2ea', 26, 28, 12, 16); P(g, '#2b1d14', 28, 18, 8, 6); P(g, '#f0c8a0', 28, 22, 8, 6);
+    P(g, '#fbfbf5', 46, 30, 12, 14); P(g, '#2a1a12', 48, 20, 8, 6); P(g, '#f6d3b0', 48, 24, 8, 6); return;
+  }
   // default / act_sit
   P(g, '#2c4a38', 2, 2, 80, 60); P(g, '#8f6035', 16, 36, 52, 8); P(g, '#6b4420', 20, 44, 6, 10); P(g, '#6b4420', 58, 44, 6, 10);
   blob(g, '#ffd27a', 42, 18, 10); P(g, '#18100a', 41, 12, 2, 7); P(g, '#18100a', 42, 17, 6, 2);
@@ -2121,7 +2428,7 @@ function showDayGuide(force = false) {
 let hudHtml = '';
 function hud() {
   const h = Math.floor(S.min / 60), m = Math.floor(S.min % 60);
-  const html = `<div class="cal"><b>${S.ch === 2 ? 1987 : 1986}</b><i>${S.day}</i><s>of ${DAYS[S.ch]}</s></div><div class="slip panel"><div class="now">${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${phase()}</div><div class="place">${cur.name || ''}</div><div class="goal">${goal()}</div></div>`;
+  const html = `<div class="cal"><b>${S.ch === 2 ? 1987 : 1986}</b><i>${S.day}</i><s>of ${DAYS[S.ch]}</s></div><div class="slip panel"><div class="now">${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${phase()}</div><div class="place">${cur.name || ''}${S.companion ? ' · With ' + (S.companion === 'rine' ? 'Rine' : 'Ling') : ''}</div><div class="goal">${goal()}</div></div>`;
   if (html !== hudHtml) $('hud').innerHTML = hudHtml = html;
   if (uiMode !== 'mobile') return;
   const owned = Object.keys(ING).filter(k => S.inv[k]);
@@ -2136,7 +2443,9 @@ function hud() {
       S.photo && 'Photo',
       has('carryingTofu') && 'Tofu',
       has('silkRibbon') && !has('ribbonGiven') && 'Ribbon',
-      has('bouquet') && !has('bouquetGiven') && 'Bouquet'
+      has('bouquet') && !has('bouquetGiven') && 'Bouquet',
+      has('luckyStone') && 'Stone',
+      has('pressedOsmanthus') && 'Sachet'
     ].filter(Boolean).join(' | ');
     return;
   }
@@ -2148,7 +2457,9 @@ const keepsakes = () => [
   S.photo && 'A photograph',
   has('carryingTofu') && 'Warm tofu basket (for Grandma Su)',
   has('silkRibbon') && !has('ribbonGiven') && 'Silk hair ribbon (Maggie\'s Taylor)',
-  has('bouquet') && !has('bouquetGiven') && 'Wildflower bouquet'
+  has('bouquet') && !has('bouquetGiven') && 'Wildflower bouquet',
+  has('luckyStone') && 'Xiao Yu\'s lucky creek stone',
+  has('pressedOsmanthus') && 'Grandma Su\'s dried osmanthus sachet'
 ].filter(Boolean);
 const mm = $('mini').getContext('2d');
 function drawMini() {
@@ -2164,7 +2475,7 @@ function go(id, x, y, opt) {
   const m = MAPS[id]; if (!m) return console.error('no map', id);
   cur.group.visible = false; cur = m; m.group.visible = true; m.group.add(max.m); max.x = x; max.y = y; max.moving = false; max.running = false;
   zoomNow = zoomGoal(); applyZoom();
-  trail.length = 0; if (S.date.on || S.date.evening) { rine.x = x - .9; rine.y = y; rine.map = id; trail.push([x - .9, y]); }
+  trail.length = 0; const comp = activeCompanion(); if (comp) { comp.x = x - .85; comp.y = y; comp.map = id; trail.push([x - .85, y]); }
   flash(); toast(m.name, 2.5); save(); parts.length = 0; if (booted) sfx('door');
   if (booted && !(opt && opt.skipGuide)) showGuide('map:' + id);
 }
@@ -2284,6 +2595,16 @@ function talkRine() {
       ['Max', `(Rine adds ${ING[shareKey].name.toLowerCase()} to the margin of her notebook.)`]
     ], () => toast(`Scent shared: ★ ${ING[shareKey].name} (${S.shared.size}/9)`, 4));
   }
+  if (S.companion === 'rine' && !S.date.on && !S.date.evening) {
+    const curPlaceKey = cur.id === 'pine_ridge' ? 'pine' : cur.id === 'lotus_creek' ? 'lotus' : cur.id === 'tea_fields' ? 'tea' : cur.id === 'hill_shrine' ? 'shrine' : cur.id === 'school' ? 'school' : cur.id === 'lin' ? 'home' : place;
+    const line = (RINE_LINES[curPlaceKey] || RINE_LINES.hill)[(S.banter.size + S.day) % 3];
+    return say([
+      ['Rine', line],
+      ['Max', `(Rine is walking with you. ${S.banter.size ? `You have shared ${S.banter.size} moment${S.banter.size === 1 ? '' : 's'} together.` : 'Inspect trees, shops, or benches nearby.'})`, ['Keep walking together', 'Let\'s head back for now']]
+    ], i => {
+      if (i === 1) { stopCompanion('Rine heads back to her spot.'); say([['Rine', 'Okay. Tell me if you find a new scent down the lane!']]); }
+    });
+  }
   if (first) addAtt(5);
   S.talked.rine = S.day;
   if (S.date.ask && S.day === 9 && S.min >= 15 * 60 + 30) return say([['Rine', 'The bus leaves soon. Meet me at the stop.']]);
@@ -2331,10 +2652,22 @@ function talkRine() {
   if (S.att >= 10 && first && place === 'hill') ls.push(['Rine', 'Oh. You again. Good.']);
   ls.push(['Rine', (RINE_LINES[place] || RINE_LINES.hill)[(S.att + S.day) % 3]]);
   const asked = maybeAskDate(ls);
+  const walkReady = !asked && !S.date.ask && !S.companion && !inClass() && S.min >= 12 * 60 && S.min < 19 * 60 + 30 && (S.day >= 6 || S.att >= 12);
   if (!asked && S.day >= 4 && S.day <= 8 && S.att < 15 && !S.date.done) {
     ls.push(['Rine', 'You\'re looking at me like you want to say something.'], ['Rine', '...Ask me when you mean it.']);
   }
-  say(ls, i => { if (asked && i === 0) return askOut(); if (S.att < 22) hint('hill', 'Rine goes to the hill every evening. She only opens up to people she notices.'); });
+  if (walkReady) ls.push(['Max', '(Ask Rine to walk around Qinghe with you?)', ['"Walk with me for a bit?"', '"See you later."']]);
+  say(ls, i => {
+    if (asked && i === 0) return askOut();
+    if (walkReady && i === 0) { startCompanion('rine'); return say([['Rine', 'Sure! Let\'s see what Qinghe smells like together.']]); }
+    if (S.att < 22) hint('hill', 'Rine goes to the hill every evening. She only opens up to people she notices.');
+  });
+}
+function offerRineWalk() {
+  if (S.companion || S.date.on || S.date.evening || S.festival || inClass() || S.min >= 19 * 60 + 30) return;
+  say([['Max', '(Rine lingers a step beside you.)', ['"Walk around Qinghe with me?"', '"See you in a little while."']]], i => {
+    if (i === 0) { startCompanion('rine'); say([['Rine', 'Okay. Show me what smells different when two people look at it.']]); }
+  });
 }
 function scenePine8() {
   flag('pine8Done'); S.talked.rine = S.day; addAtt(4); S.clues.add('pine');
@@ -2342,20 +2675,34 @@ function scenePine8() {
     ['Rine', 'My father brought me up here when I was six. He taught me how pine needles smell different before rain.'],
     ['Max', '(Cool mist drifts across the lookout rail.)', ['"It\'s quieter up here."', '(Stand beside her and breathe in the pine air.)']]
   ], i => {
-    if (i === 0) { addVoice(1); addAtt(2); say([['Rine', 'It is. Up here you don\'t have to pack anything yet.']]); }
-    else { addAtt(1); say([['Rine', 'See? Even the cold smells green.']]); }
+    if (i === 0) { addVoice(1); addAtt(2); say([['Rine', 'It is. Up here you don\'t have to pack anything yet.']], offerRineWalk); }
+    else { addAtt(1); say([['Rine', 'See? Even the cold smells green.']], offerRineWalk); }
   });
 }
 function sceneShrine13() {
   flag('shrine13Done'); S.talked.rine = S.day; addAtt(5); S.clues.add('incense');
+  const finishShrine = () => {
+    if (has('shrineFliesDone')) return offerRineWalk();
+    say([
+      ['Rine', 'Wait—look past the stone lanterns. Fireflies and late cicadas are rising out of the pines before dark.'],
+      ['Rine', 'Catch a few with me before the mountain air gets cold?']
+    ], () => play(shrineFireflyGame(res => {
+      flag('shrineFliesDone');
+      addAtt(res.total >= 6 ? 3 : 2);
+      say([
+        ['Max', `(You cup ${res.flies} firefl${res.flies === 1 ? 'y' : 'ies'} and ${res.cicadas} singing cicada${res.cicadas === 1 ? '' : 's'} gently in your net.)`],
+        ['Rine', res.total >= 6 ? '(She watches each golden spark drift back toward the bronze bell.) Nobody forgets an evening like this, even after a train ride.' : '(One bright firefly rests right on her sleeve before rising into the cedar pines.) Thank you, Max.'],
+      ], offerRineWalk);
+    })));
+  };
   say([
     ['Rine', 'The transfer letter arrived this morning. It has my name printed in blue ink.'],
     ['Rine', 'Everyone congratulates me like I won a race. I only stood still long enough to be sent somewhere else.'],
     ['Max', '(What do you say?)', ['"You don\'t have to be excited."', '"Qinghe won\'t forget you."', '(Touch the sleeve of her jacket.)']]
   ], i => {
-    if (i === 0) { addVoice(2); addAtt(4); say([['Rine', '(She lets out a breath she seems to have held all week.) Thank you, Max.']]); }
-    else if (i === 1) { addVoice(2); addAtt(3); say([['Rine', 'And I won\'t forget Qinghe. Or the boy who sat behind me.']]); }
-    else { addAtt(2); say([['Rine', '(She holds your sleeve back for just one second.)']]); }
+    if (i === 0) { addVoice(2); addAtt(4); say([['Rine', '(She lets out a breath she seems to have held all week.) Thank you, Max.']], finishShrine); }
+    else if (i === 1) { addVoice(2); addAtt(3); say([['Rine', 'And I won\'t forget Qinghe. Or the boy who sat behind me.']], finishShrine); }
+    else { addAtt(2); say([['Rine', '(She holds your sleeve back for just one second.)']], finishShrine); }
   });
 }
 function scenePlan14() {
@@ -2375,8 +2722,8 @@ function scenePine16() {
     ['Rine', 'Half my shelf is already in brown boxes, and this ridge still looks exactly the same.'],
     ['Max', '(Talk about next week?)', ['"I\'ll walk up here after you leave."', '(Watch the mist drift through the cedars.)']]
   ], i => {
-    if (i === 0) { addVoice(2); addAtt(3); say([['Rine', 'Write and tell me if the mist still catches on that corner boulder.']]); }
-    else say([['Rine', 'Good. Don\'t spoil it with promises yet.']]);
+    if (i === 0) { addVoice(2); addAtt(3); say([['Rine', 'Write and tell me if the mist still catches on that corner boulder.']], offerRineWalk); }
+    else say([['Rine', 'Good. Don\'t spoil it with promises yet.']], offerRineWalk);
   });
 }
 function sceneDesk18() {
@@ -2519,9 +2866,9 @@ function sceneLav7() {
     ['Rine', 'Lavender keeps its smell even after it dries. I pressed some in my physics book.'],
     ['Max', '(She is not picking anything.)', ['"I\'ll pick some for you."', '"Take the whole field."', '(Stand with her. Don\'t pick. Don\'t speak.)']]
   ], i => {
-    if (i === 0) { addVoice(1); addAtt(3); flag('lavenderSprig'); say([['Max', '(You pick a fistful. She takes one sprig out and gives it back to you.)'], ['Rine', 'Keep one. It\'s the only thing in this village that smells the same in the city.']]); }
-    else if (i === 1) { addVoice(2); addAtt(4); say([['Rine', '(She laughs. It is the first time you have made her laugh on purpose.)'], ['Rine', 'The whole field. And the hill. And the river. In a suitcase.'], ['Max', '"Then leave the suitcase."'], ['Rine', '...You make it sound simple.']]); }
-    else { addAtt(2); say([['Rine', '(after a while) I\'m going to miss this. Not the village. This. Standing here with someone who doesn\'t explain it to me.']]); }
+    if (i === 0) { addVoice(1); addAtt(3); flag('lavenderSprig'); say([['Max', '(You pick a fistful. She takes one sprig out and gives it back to you.)'], ['Rine', 'Keep one. It\'s the only thing in this village that smells the same in the city.']], offerRineWalk); }
+    else if (i === 1) { addVoice(2); addAtt(4); say([['Rine', '(She laughs. It is the first time you have made her laugh on purpose.)'], ['Rine', 'The whole field. And the hill. And the river. In a suitcase.'], ['Max', '"Then leave the suitcase."'], ['Rine', '...You make it sound simple.']], offerRineWalk); }
+    else { addAtt(2); say([['Rine', '(after a while) I\'m going to miss this. Not the village. This. Standing here with someone who doesn\'t explain it to me.']], offerRineWalk); }
   });
 }
 function sceneHill7() {
@@ -2567,11 +2914,11 @@ function sceneRiver8() {
     ['Rine', 'You gave me a smell. It was the best thing anyone ever gave me. And I still wanted to hear you say something. Just once.'],
     ['Max', '(What do you say?)', ['"I\'m not good with words."', '"I notice things."', '"I don\'t want you to go."', '(Silence.)']]
   ], i => {
-    if (i === 0) { addVoice(1); addAtt(2); say([['Rine', 'I know. Try anyway. Before the festival.']]); }
-    else if (i === 1) { addVoice(1); addAtt(2); say([['Rine', 'I know that too. It\'s not the same as talking.']]); }
+    if (i === 0) { addVoice(1); addAtt(2); say([['Rine', 'I know. Try anyway. Before the festival.']], offerRineWalk); }
+    else if (i === 1) { addVoice(1); addAtt(2); say([['Rine', 'I know that too. It\'s not the same as talking.']], offerRineWalk); }
     else if (i === 2) {
       addVoice(3);
-      if (S.att >= 32) { addAtt(6); say([['Rine', '(She looks at the water for a long time.)'], ['Rine', 'Then say that at the festival. In front of the tree. Not to the river.']]); }
+      if (S.att >= 32) { addAtt(6); say([['Rine', '(She looks at the water for a long time.)'], ['Rine', 'Then say that at the festival. In front of the tree. Not to the river.']], offerRineWalk); }
       else { addAtt(-2); say([['Rine', 'You don\'t get to say that now. You get to say it on Day 20, or not at all.']]); }
     } else {
       addAtt(-3); flag('rineCold');
@@ -2626,6 +2973,12 @@ function talkLing() {
     if (has('tape')) return say([['Ling', 'She played my tape until it went soft. She says it smells like the shop. That\'s Rine for you.']]);
     return say([['Ling', 'She came back and the first thing she asked was where you were. I said: "Where he always is." She said: "Good." Disgusting. I love it.']]);
   }
+  if (S.companion === 'ling') {
+    return say([
+      ['Ling', 'Lead the way, Inspector Max! Wait until Grandma Su sees us poking around the village.'],
+      ['Max', '(Keep walking with Ling?)', ['Keep walking together', 'Catch you later, Ling']]
+    ], i => { if (i === 1) { stopCompanion('Ling waves goodbye.'); say([['Ling', 'See you around the square, tofu boy!']]); } });
+  }
   if (!S.known.has('jasmine')) { S.known.add('jasmine'); S.clues.add('jasmine');
     return say([['Ling', 'Max! You\'re staring at Rine again. Your ears are red, you know.'], ['Max', 'I\'m not—'], ['Ling', 'Relax. Everyone knows except her. ...Want a hint? Free of charge.'],
       ['Ling', 'She gets to school early. Every morning she stands by the east wall, where the jasmine grows. Smells it for five minutes. Weird, right?'],
@@ -2660,10 +3013,15 @@ function talkLing() {
     flag('ling10Done');
     return say([['Ling', 'The hill. After the lanterns are lit. Bring the bottle. Bring your mouth.'], ['Ling', 'And Max. If it goes badly, I will still talk to you. Somebody has to.']]);
   }
-  if (S.day >= 3 && !S.known.has('rose')) return say([['Ling', 'Psst. Ask Grandma Su at the market about Rine\'s mother. There\'s a story there.']]);
-  if (S.day >= 3 && !S.known.has('osmanthus') && S.att >= 22) return say([['Ling', 'She\'s at the hill every evening, you know. Under that big tree. Just standing there. Go talk to her.']]);
-  if (!S.date.done && !S.date.ask && S.att >= 15 && S.day >= 4 && S.day <= 8) return say([['Ling', 'You\'re almost there. Keep talking to her—that\'s the warmth where a girl says yes if you ask her out before Day 9.']]);
-  say([['Ling', LING_LINES[(S.day + S.att) % LING_LINES.length]]]);
+  const canLingWalk = !S.companion && !S.festival && !S.date.on && !S.date.evening && !inClass() && S.min >= 12 * 60 && S.min < 19 * 60;
+  const line = (S.day >= 3 && !S.known.has('rose')) ? 'Psst. Ask Grandma Su at the market about Rine\'s mother. There\'s a story there.'
+    : (S.day >= 3 && !S.known.has('osmanthus') && S.att >= 22) ? 'She\'s at the hill every evening, you know. Under that big tree. Just standing there. Go talk to her.'
+      : (!S.date.done && !S.date.ask && S.att >= 15 && S.day >= 4 && S.day <= 8) ? 'You\'re almost there. Keep talking to her—that\'s the warmth where a girl says yes if you ask her out before Day 9.'
+        : LING_LINES[(S.day + S.att) % LING_LINES.length];
+  if (!canLingWalk) return say([['Ling', line]]);
+  say([['Ling', line], ['Max', '(Ask Ling to walk around with you?)', ['"Want to walk around Qinghe?"', '"See you later."']]], i => {
+    if (i === 0) { startCompanion('ling'); say([['Ling', 'Wait—really? Lead the way! I promise I\'ll only embarrass you in front of three neighbors!']]); }
+  });
 }
 function talkSu() {
   if (S.ch === 1 && S.festival) return say([['Su', 'Tonight, no charge. The whole square. Go on, go. You\'ve been standing there since last week.']]);
@@ -2688,12 +3046,31 @@ function talkSu() {
     return say([['Su', 'Warm tofu straight from your mother\'s stove! Not a drop spilled. Here—four mao for the delivery boy.']], () => toast('Delivered warm tofu (+4 mao)', 3.5));
   }
   if (S.fish) { const n = S.fish; S.fish = 0; S.money += 3 * n; return say([['Su', `River carp? ${n > 1 ? n + ' of them. ' : ''}I\'ll give you three mao ${n > 1 ? 'each' : ''}. My grandson will eat anything that swims.`]]); }
-  if (S.ch === 1 && S.day === 4 && !has('suTea4')) {
-    flag('suTea4'); S.money += 2;
+  if (S.ch === 1 && S.day >= 4 && !has('suTea4')) {
     return say([
-      ['Su', 'Help an old woman sort the tea tray by color? Warm morning leaves come from the Terraced Tea Fields out west.'],
-      ['Su', 'Good eye, boy. Here—two mao for tea money, and remember that warm toasted smell if you visit the terraces.']
-    ], () => clue('tea'));
+      ['Su', 'Help an old woman sort the tea & flower tray into the right baskets before the noon wind picks up?']
+    ], () => play(teaSortGame(ok => {
+      flag('suTea4'); flag('arc_su_1');
+      S.money += ok ? 3 : 2; addAtt(ok ? 2 : 1);
+      say([
+        ['Su', ok ? 'Not a single blossom out of place! Sharp eye, tofu boy. These tender buds come from the Terraced Tea Fields out west.' : 'Close enough, boy—and an honest day\'s hands still smell sweet. These buds come from the Terraced Tea Fields out west.'],
+        ['Su', 'Here—warm leaves for the road and a couple mao. Remember that toasted smell when you visit the terraces.']
+      ], () => { clue('tea'); toast('Neighborhood Story: Grandma Su\'s Herbs (1/3)', 4); });
+    })));
+  }
+  if (S.ch === 1 && has('arc_su_1') && !has('arc_su_2') && worldAct() >= 2) {
+    flag('arc_su_2'); addAtt(1); S.inv.tea = (S.inv.tea || 0) + 1;
+    return say([
+      ['Su', 'Look how dark green the summer mint turned after three days in the sun—while west terrace tea keeps its honey color inside each curled bud.'],
+      ['Su', 'Take a pinched leaf in your pocket. Dry plants remember noon longer than fresh ones do.']
+    ], () => toast('Neighborhood Story: Grandma Su\'s Herbs (2/3)', 4));
+  }
+  if (S.ch === 1 && has('arc_su_2') && !has('arc_su_3') && worldAct() === 3) {
+    flag('arc_su_3'); flag('pressedOsmanthus'); addAtt(2); S.inv.osmanthus = (S.inv.osmanthus || 0) + 1;
+    return say([
+      ['Su', 'Autumn osmanthus now! Half the square rushes to sweep fallen blossoms away, when dried petals inside rice paper keep a summer warm past New Year.'],
+      ['Su', 'Here—a small folded osmanthus sachet for your bag. You understand why the Lin girl visits that hill now, don\'t you?']
+    ], () => toast('Completed Story: Grandma Su\'s Herbs (3/3)', 4));
   }
   if (S.day >= 3 && !S.known.has('rose')) { S.known.add('rose'); S.clues.add('rose');
     return say([['Su', 'Ah, the tofu boy\'s son. Orange soda, one mao. Mosquito coil, two.'], ['Max', 'Grandma Su... what does Rine\'s mother do in Shanghai?'],
@@ -2858,7 +3235,7 @@ function finish(kind) {
 // ---------- the date ----------
 const spark = msg => { S.date.spark++; toast('♥ ' + msg, 5); };
 function dateStart() {
-  S.date.ask = false; S.date.on = true; S.min = Math.max(S.min, 16 * 60) + 40; go('town', 9.5, 21.6);
+  S.companion = ''; S.date.ask = false; S.date.on = true; S.min = Math.max(S.min, 16 * 60) + 40; go('town', 9.5, 21.6);
   say([['Rine', 'You\'re on time. I was early. I was an hour early.'], ['Max', '(The bus smells like diesel and oranges. Rine sits by the window and names every smell on the way: pigs, rain, fried dough, a factory.)'],
     ['Rine', 'The cinema. The photo studio. The park. I\'ve never been. Have you? ... Then we\'ll find out together.']], () => toast('A date. The last bus home leaves at half past six.', 6));
 }
@@ -2945,7 +3322,7 @@ function endDate() {
 
 // ---------- chapter 2: the summer she came back ----------
 function startCh2() {
-  $('end').style.display = 'none'; fwOn = false; S.ch = 2; S.day = 1; S.min = 7 * 60; S.lastSpawnHour = 7; S.inv = {}; S.fish = 0; S.bottle = null; S.festival = false; S.promise = false; S.done = false; S.talked = {}; S.memories = []; S.letter = false;
+  $('end').style.display = 'none'; fwOn = false; S.ch = 2; S.day = 1; S.min = 7 * 60; S.lastSpawnHour = 7; S.inv = {}; S.fish = 0; S.bottle = null; S.festival = false; S.promise = false; S.done = false; S.talked = {}; S.memories = []; S.letter = false; S.companion = '';
   S.date = { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false }; S.att = 40 + 25 * S.bond; lanterns.forEach(l => l.visible = false);
   go('home', 3.5, 4.6, { skipGuide: true });
   const openLs = [['Qinghe, 1987', 'One year later. The same cicadas. The same river. The same you.'],
@@ -2986,6 +3363,7 @@ function finale() {
 // ---------- time, days, crafting ----------
 function nextDay() {
   if (S.ch === 1 && S.day === 9 && !S.date.done && !has('kangDate')) { S.date.ask = false; flag('kangDate'); addAtt(-4); }
+  S.companion = '';
   S.day++; S.min = (S.ch === 1 && S.day === 2) ? 6 * 60 + 30 : 7 * 60; S.lastSpawnHour = Math.floor(S.min / 60);
   max.x = 6; max.y = 33.2; go('village', 6, 33.2, { skipGuide: true });
   for (const p of picks) { p.alive = true; p.m.visible = !isRain(); }
@@ -3350,15 +3728,294 @@ function lanternGame(done) {   // hang 4 paper lanterns at the glowing wire knot
   };
   return g;
 }
+function teaSortGame(done) {   // sort 8 fragrant leaves & blossoms into 3 bamboo baskets
+  const kinds = ['tea', 'jasmine', 'osmanthus'];
+  const names = ['TEA LEAF', 'JASMINE', 'OSMANTHUS'];
+  const colors = ['#58a65a', '#f6f2e4', '#ffd27a'];
+  const icons = kinds.map(icon);
+  const pickNext = () => Math.random() * 3 | 0;
+  let curItem = pickNext(), sorted = 0, misses = 0, t = 22, flash = 0, flashOk = true, bob = 0;
+  const sortAs = idx => {
+    if (g.over) return;
+    if (idx === curItem) {
+      sorted++; flash = .22; flashOk = true; sfx('confirm');
+      if (sorted >= 8) { g.over = true; g.result = 1; return; }
+      curItem = pickNext();
+    } else {
+      misses++; flash = .26; flashOk = false; sfx('select');
+      if (misses >= 3) { g.over = true; g.result = 0; return; }
+      curItem = pickNext();
+    }
+  };
+  const g = {
+    kind: 'teaSort', touch: 'canvas',
+    update(dt) {
+      bob += dt * 4.5;
+      if (flash > 0) flash = Math.max(0, flash - dt);
+      if ((t -= dt) <= 0) { g.over = true; g.result = sorted >= 8 ? 1 : 0; }
+    },
+    key(k) {
+      if (k === '1' || k === 'a' || k === 'arrowleft') sortAs(0);
+      else if (k === '2' || k === 'w' || k === 's' || k === 'arrowup' || k === 'arrowdown') sortAs(1);
+      else if (k === '3' || k === 'd' || k === 'arrowright') sortAs(2);
+    },
+    pointer(cx, cy) {
+      if (cy < 204 || cy > 344) return;
+      for (let i = 0; i < 3; i++) {
+        const bx = 56 + i * 184;
+        if (cx >= bx && cx <= bx + 160) { sortAs(i); break; }
+      }
+    },
+    draw(c) {
+      c.fillStyle = '#241a12'; c.fillRect(0, 0, 640, 360);
+      c.fillStyle = '#3a2a1a'; c.fillRect(236, 72, 168, 118);
+      c.strokeStyle = '#c89b54'; c.lineWidth = 3; c.strokeRect(236, 72, 168, 118);
+      const yOff = Math.sin(bob) * 4;
+      c.fillStyle = 'rgba(255,226,154,.14)'; c.beginPath(); c.arc(320, 124 + yOff, 38, 0, 6.28); c.fill();
+      c.imageSmoothingEnabled = false;
+      c.drawImage(icons[curItem], 292, 92 + yOff, 56, 56);
+      c.textAlign = 'center'; c.fillStyle = colors[curItem]; c.font = 'bold 14px monospace';
+      c.fillText(names[curItem], 320, 174);
+      for (let i = 0; i < 3; i++) {
+        const bx = 56 + i * 184;
+        c.fillStyle = '#5a3b20'; c.fillRect(bx, 224, 160, 102);
+        c.strokeStyle = colors[i]; c.lineWidth = 3; c.strokeRect(bx, 224, 160, 102);
+        c.drawImage(icons[i], bx + 56, 236, 48, 48);
+        c.fillStyle = '#f6edd6'; c.font = 'bold 13px monospace';
+        c.fillText(`${i + 1} · ${names[i]}`, bx + 80, 309);
+      }
+      if (flash > 0) { c.strokeStyle = flashOk ? '#88e08a' : '#e8607a'; c.lineWidth = 5; c.strokeRect(18, 46, 604, 298); }
+      c.textAlign = 'left'; c.fillStyle = '#f6edd6'; c.font = '16px monospace';
+      c.fillText(`Tea & Herb Sorting   Sorted: ${sorted}/8   Slips: ${misses}/3   Time: ${Math.max(1, Math.ceil(t))}s`, 32, 34);
+      c.textAlign = 'center'; c.font = '13px monospace'; c.fillStyle = '#d6be8c';
+      c.fillText(uiMode === 'mobile' ? 'Tap the basket that matches the scented leaf or flower above' : 'Press 1, 2, 3 or click a basket to sort', 320, 346);
+      c.textAlign = 'left';
+    },
+    get sorted() { return sorted; }, get misses() { return misses; }, get current() { return kinds[curItem]; }, get t() { return t; },
+    done,
+  };
+  return g;
+}
+function skipGame(done) {   // skip a flat stone cleanly across Lotus Creek (3 throws)
+  let aimT = 0, throwsLeft = 3, best = 0, lastSkips = 0, phase = 'aim', fT = 0, fDur = 1.2, bounces = [];
+  const ripples = [];
+  const g = {
+    kind: 'skip', touch: 'act', actLabel: 'THROW',
+    update(dt) {
+      if (phase === 'aim') aimT += dt;
+      else if (phase === 'flight') {
+        const prev = Math.floor((fT / fDur) * bounces.length);
+        fT += dt;
+        const next = Math.floor((fT / fDur) * bounces.length);
+        if (next > prev && next <= bounces.length) {
+          const b = bounces[next - 1];
+          ripples.push({ x: b.x, y: b.y, r: 6, life: .8 });
+          sfx(next >= 4 ? 'confirm' : 'pickup');
+        }
+        if (fT >= fDur) {
+          if (throwsLeft <= 0) { g.over = true; g.result = best; }
+          else { phase = 'aim'; aimT = 0; }
+        }
+      }
+      for (const rp of ripples) { rp.r += 40 * dt; rp.life -= dt; }
+      for (let i = ripples.length - 1; i >= 0; i--) if (ripples[i].life <= 0) ripples.splice(i, 1);
+    },
+    key(k) {
+      if (!isGo(k) || phase !== 'aim') return;
+      const pos = Math.sin(aimT * 2.55), d = Math.abs(pos);
+      const skips = d <= .12 ? 6 : d <= .25 ? 5 : d <= .44 ? 3 : d <= .68 ? 2 : 1;
+      lastSkips = skips; best = Math.max(best, skips); throwsLeft--;
+      bounces = Array.from({ length: skips }, (_, idx) => ({ x: 110 + (idx + 1) * (440 / (skips + 1)), y: 174 + (idx % 2) * 8 - idx * 4 }));
+      fT = 0; fDur = .7 + skips * .2; phase = 'flight';
+    },
+    pointer() { g.key('e'); },
+    draw(c) {
+      c.fillStyle = '#255c72'; c.fillRect(0, 0, 640, 360);
+      c.fillStyle = '#589c46'; c.fillRect(0, 0, 640, 96);
+      c.fillStyle = '#3b7f96'; c.fillRect(0, 96, 640, 184);
+      for (const [lx, ly] of [[150, 140], [290, 215], [470, 150]]) { c.fillStyle = '#3d9954'; c.beginPath(); c.arc(lx, ly, 15, 0, 6.28); c.fill(); c.fillStyle = '#f498b8'; c.fillRect(lx - 4, ly - 5, 8, 6); }
+      for (const rp of ripples) { c.strokeStyle = `rgba(246,237,214,${Math.max(0, rp.life)})`; c.lineWidth = 2; c.beginPath(); c.ellipse(rp.x, rp.y, rp.r, rp.r * .42, 0, 0, 6.28); c.stroke(); }
+      if (phase === 'flight' && bounces.length) {
+        const u = Math.min(1, fT / fDur), sx = 72 + u * (bounces[bounces.length - 1].x - 60);
+        const hop = Math.abs(Math.sin(u * Math.PI * bounces.length));
+        const sy = 196 - u * 28 - hop * 22;
+        c.fillStyle = '#dfd9cc'; c.beginPath(); c.ellipse(sx, sy, 8, 4, 0, 0, 6.28); c.fill();
+      }
+      c.fillStyle = '#18100a'; c.fillRect(110, 294, 420, 24);
+      c.fillStyle = '#4d7a4f'; c.fillRect(216, 296, 208, 20);
+      c.fillStyle = '#ffd27a'; c.fillRect(272, 296, 96, 20);
+      c.strokeStyle = '#f6edd6'; c.lineWidth = 2; c.strokeRect(110, 294, 420, 24);
+      const pos = Math.sin(aimT * 2.55), mx = 320 + pos * 202, aligned = Math.abs(pos) <= .25;
+      c.fillStyle = aligned ? '#fff6c4' : '#e8607a'; c.fillRect(mx - 6, 288, 12, 36);
+      c.fillStyle = '#f6edd6'; c.font = '16px monospace';
+      c.fillText(`Stone Skipping   Stones left: ${throwsLeft}   Best: ${best} skip${best === 1 ? '' : 's'}`, 32, 34);
+      c.textAlign = 'center'; c.font = '14px monospace'; c.fillStyle = aligned ? '#ffd27a' : '#f6edd6';
+      c.fillText(phase === 'flight' ? `${lastSkips} skip${lastSkips === 1 ? '' : 's'}!` : (uiMode === 'mobile' ? 'Tap canvas or THROW in the gold zone' : 'Press E / Space in the gold sweet spot'), 320, 342);
+      c.textAlign = 'left';
+    },
+    get phase() { return phase; }, get throwsLeft() { return throwsLeft; }, get best() { return best; },
+    get aligned() { return phase === 'aim' && Math.abs(Math.sin(aimT * 2.55)) <= .25; },
+    snapSweet() { aimT = 0; },
+    done,
+  };
+  return g;
+}
+function radioGame(done) {   // tune Uncle Zhao's 1986 shortwave dial past static to lock 2 broadcasts
+  const targets = [{ f: .26, label: 'Shanghai Coastal Weather (820 kHz)' }, { f: .74, label: 'Qinghe Evening Folk (1320 kHz)' }];
+  let freq = .5, station = 0, lock = 0, t = 28, wavePh = 0, ptrDown = false;
+  const g = {
+    kind: 'radio', touch: 'dpad', drag: true,
+    update(dt) {
+      wavePh += dt * 7;
+      const dx = moveVec()[0];
+      if (dx) freq = Math.max(0, Math.min(1, freq + dx * .42 * dt));
+      const st = targets[station], dist = Math.abs(freq - st.f);
+      if (dist <= .055) {
+        lock = Math.min(1, lock + dt / .85);
+        if (lock >= 1) {
+          sfx('confirm'); station++; lock = 0;
+          if (station >= targets.length) { g.over = true; g.result = 1; return; }
+        }
+      } else {
+        lock = Math.max(0, lock - dt * .9);
+      }
+      if ((t -= dt) <= 0) { g.over = true; g.result = station >= 1 ? 1 : 0; }
+    },
+    key(k) {
+      if (k === 'a' || k === 'arrowleft') freq = Math.max(0, freq - .04);
+      else if (k === 'd' || k === 'arrowright') freq = Math.min(1, freq + .04);
+    },
+    pointer(cx) { ptrDown = true; freq = Math.max(0, Math.min(1, (cx - 90) / 460)); },
+    pointerUp() { ptrDown = false; },
+    draw(c) {
+      c.fillStyle = '#241a12'; c.fillRect(0, 0, 640, 360);
+      c.fillStyle = '#5c3a1e'; c.fillRect(58, 56, 524, 250);
+      c.strokeStyle = '#c89b54'; c.lineWidth = 4; c.strokeRect(58, 56, 524, 250);
+      c.fillStyle = '#173025'; c.fillRect(88, 86, 464, 72);
+      c.strokeStyle = '#8cb698'; c.lineWidth = 2; c.strokeRect(88, 86, 464, 72);
+      const st = targets[Math.min(1, station)], dist = Math.abs(freq - st.f), clear = dist <= .055;
+      for (let i = 0; i <= 10; i++) { const tx = 90 + i * 46; c.fillStyle = '#9dd4ae'; c.fillRect(tx, 102, 2, i % 2 ? 12 : 20); }
+      const gx = 90 + st.f * 460;
+      c.fillStyle = 'rgba(255,210,122,.28)'; c.fillRect(gx - 22, 88, 44, 68);
+      const nx = 90 + freq * 460;
+      c.fillStyle = clear ? '#ffd27a' : '#e8607a'; c.fillRect(nx - 3, 82, 6, 80);
+      c.strokeStyle = clear ? '#8ce89a' : '#d6be8c'; c.lineWidth = 2.5; c.beginPath();
+      for (let px = 0; px <= 440; px += 6) {
+        const amp = clear ? 14 : 20, noise = clear ? 0 : Math.sin(px * .7 + wavePh * 3.1) * 14 * Math.min(1, dist * 5);
+        const py = 216 + Math.sin(px * .06 + wavePh) * amp + noise;
+        if (px === 0) c.moveTo(100 + px, py); else c.lineTo(100 + px, py);
+      }
+      c.stroke();
+      c.fillStyle = '#18100a'; c.fillRect(140, 264, 360, 18);
+      c.fillStyle = clear ? '#7ce89e' : '#c89b54'; c.fillRect(142, 266, 356 * lock, 14);
+      c.strokeStyle = '#f6edd6'; c.lineWidth = 2; c.strokeRect(140, 264, 360, 18);
+      c.fillStyle = '#f6edd6'; c.font = '16px monospace';
+      c.fillText(`Shortwave Radio   Station ${Math.min(2, station + 1)}/2   Time: ${Math.max(1, Math.ceil(t))}s`, 32, 34);
+      c.textAlign = 'center'; c.font = '14px monospace'; c.fillStyle = clear ? '#7ce89e' : '#ffd27a';
+      c.fillText(clear ? `LOCKING: ${st.label}` : `Searching: ${st.label}`, 320, 336);
+      c.textAlign = 'left';
+    },
+    get station() { return station; }, get freq() { return freq; },
+    get targetFreq() { return targets[Math.min(1, station)].f; },
+    get lock() { return lock; },
+    get aligned() { return Math.abs(freq - targets[Math.min(1, station)].f) <= .055; },
+    snapStation() { freq = targets[Math.min(1, station)].f; },
+    done,
+  };
+  return g;
+}
+function shrineFireflyGame(done) {   // gather dusk fireflies and cicadas near Hillside Shrine
+  const p = { x: 320, y: 210 }, bugs = [];
+  let t = 20, flies = 0, cicadas = 0, spawn = 0, ptr = null;
+  const g = {
+    kind: 'shrineFly', touch: 'dpad', drag: true,
+    update(dt) {
+      let [dx, dy] = moveVec();
+      if (!dx && !dy && ptr) { const pdx = ptr.x - p.x, pdy = ptr.y - p.y, d = Math.hypot(pdx, pdy); if (d > 6) { dx = pdx / d; dy = pdy / d; } }
+      else if (dx && dy) { const l = Math.hypot(dx, dy); dx /= l; dy /= l; }
+      p.x = Math.min(595, Math.max(45, p.x + dx * 200 * dt)); p.y = Math.min(325, Math.max(60, p.y + dy * 200 * dt));
+      if ((spawn -= dt) < 0) {
+        spawn = .42;
+        const a = Math.random() * 6.28, isCicada = bugs.length % 4 === 3;
+        bugs.push({ x: 60 + Math.random() * 520, y: 75 + Math.random() * 235, vx: Math.cos(a) * (isCicada ? 58 : 38), vy: Math.sin(a) * (isCicada ? 58 : 38), life: 5.5, isCicada });
+      }
+      for (const b of bugs) {
+        b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+        if (b.x < 42 || b.x > 598) b.vx *= -1;
+        if (b.y < 60 || b.y > 328) b.vy *= -1;
+        if (Math.hypot(b.x - p.x, b.y - p.y) < 18) { b.life = 0; if (b.isCicada) cicadas++; else flies++; sfx('pickup'); }
+      }
+      for (let i = bugs.length - 1; i >= 0; i--) if (bugs[i].life <= 0) bugs.splice(i, 1);
+      if ((t -= dt) <= 0) { g.over = true; g.result = { flies, cicadas, total: flies + cicadas * 2 }; }
+    },
+    draw(c) {
+      c.fillStyle = '#141736'; c.fillRect(0, 0, 640, 360);
+      c.fillStyle = '#2d243b'; c.fillRect(0, 260, 640, 100);
+      c.fillStyle = '#8f2c2c'; c.fillRect(190, 92, 12, 168); c.fillRect(438, 92, 12, 168); c.fillRect(160, 82, 320, 14);
+      for (const b of bugs) {
+        const pulse = .5 + .5 * Math.sin(b.life * 8);
+        c.fillStyle = b.isCicada ? `rgba(126,232,155,${.28 * pulse})` : `rgba(255,216,74,${.28 * pulse})`;
+        c.fillRect(b.x - 10, b.y - 10, 20, 20);
+        c.fillStyle = b.isCicada ? '#7ee89b' : '#ffd84a';
+        c.fillRect(b.x - 4, b.y - 4, b.isCicada ? 10 : 8, 8);
+      }
+      c.strokeStyle = '#f6edd6'; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, 16, 0, 6.28); c.stroke();
+      c.fillStyle = 'rgba(255,210,122,.2)'; c.fill();
+      c.fillStyle = '#f6edd6'; c.font = '16px monospace';
+      c.fillText(`Shrine Dusk   Fireflies: ${flies}   Cicadas: ${cicadas}   Time: ${Math.max(1, Math.ceil(t))}s`, 32, 34);
+    },
+    pointer(cx, cy) { ptr = { x: cx, y: cy }; },
+    pointerUp() { ptr = null; },
+    get t() { return t; }, get flies() { return flies; }, get cicadas() { return cicadas; }, get total() { return flies + cicadas * 2; },
+    done,
+  };
+  return g;
+}
 function fishing() {
   if (S.fish >= 3) return say([['Max', '(Three fish. The cat is watching you from the bank. It has been watching you for some time.)']]);
   play(fishGame(ok => say([['Max', ok ? '(The float jumps. You pull up a river carp, silver and indignant.)' : '(The line comes up empty. The river keeps its secrets.)']], () => { if (ok) S.fish++; })));
 }
 function bindExtraTalks() {
-people.find(p => p.name === 'Xiao Yu').talk = () => {
+const runNoseTest = () => {
   if (S.sniffDay === S.day) return say([['Xiao Yu', 'One test a day. Grandma says a nose needs rest. Mine needs a nap.']]);
   say([['Xiao Yu', 'Grandma says a perfumer needs a nose. Want to try? I show you a row of scents. You repeat it. Three rounds.']], () => play(sniffGame(ok => { S.sniffDay = S.day;
     say([['Xiao Yu', ok ? 'You did it! Three rounds. Grandma says to give you five mao for the nose. She said "the nose", not "his nose".' : 'That\'s a nose. It is not a good nose. Come back tomorrow. I\'ll show you again.']], () => { if (ok) S.money += 5; }); })));
+};
+const runSkipWithYu = () => {
+  say([['Xiao Yu', 'Watch carefully! You flick from the wrist right as it leaves the water—beat my five skips if you can!']], () => play(skipGame(best => {
+    const first = !has('arc_yu_1');
+    if (first) { flag('arc_yu_1'); S.money += 2; }
+    say([['Xiao Yu', best >= 4 ? `WOAH—${best} skips?! Wait until I tell Grandma Su! Almost beat my record!` : `${best} skip${best === 1 ? '' : 's'}! Not bad for someone who mostly sits behind Rine in class.`]], () => { if (first) toast('Neighborhood Story: Xiao Yu\'s Treasures (1/3)', 4); });
+  })));
+};
+people.find(p => p.name === 'Xiao Yu').talk = n => {
+  if (S.ch === 1 && has('arc_yu_2') && !has('arc_yu_3') && worldAct() === 3) {
+    flag('arc_yu_3'); flag('luckyStone'); addAtt(2);
+    return say([
+      ['Xiao Yu', 'Hey Max! Look—this flat pale pebble from behind the mill wheel skips seven times when the creek is calm.'],
+      ['Xiao Yu', 'Keep it in your pocket. If you go to the city—or if Rine forgets how the creek sounds—shake it next to your ear!']
+    ], () => toast('Completed Story: Xiao Yu\'s Treasures (3/3)', 4));
+  }
+  if (S.ch === 1 && has('arc_yu_1') && !has('arc_yu_2') && worldAct() >= 2) {
+    flag('arc_yu_2'); addAtt(1);
+    return say([
+      ['Xiao Yu', 'I\'ve been trading dried cicada shells and speckled creek pebbles out of my tin pencil box all week!'],
+      ['Xiao Yu', 'At dusk near the old Hillside Shrine, green cicadas sing right alongside fireflies. Try catching some before autumn cools!']
+    ], () => toast('Neighborhood Story: Xiao Yu\'s Treasures (2/3)', 4));
+  }
+  if (n && n.map === 'lotus_creek') {
+    return say([
+      ['Xiao Yu', 'Hear the old waterwheel? Wait until dusk and the whole creek glitters.'],
+      ['Max', '(Do something with Xiao Yu?)', ['Skip flat stones together', 'Scent nose test (+5 mao)', 'Just saying hi']]
+    ], i => { if (i === 0) runSkipWithYu(); else if (i === 1) runNoseTest(); });
+  }
+  if (S.ch === 1 && !has('arc_yu_1') && S.day >= 6) {
+    return say([
+      ['Xiao Yu', 'If you have time after lunch, find me out east by Lotus Creek! Bet you can\'t skip a flat stone five times past the old mill!'],
+      ['Max', '(Try Xiao Yu\'s daily scent nose test instead?)', ['Start nose test (+5 mao)', 'Maybe later']]
+    ], i => { if (i === 0) runNoseTest(); });
+  }
+  runNoseTest();
 };
 people.find(p => p.name === 'Mom').talk = talkMom;
 }
@@ -3368,9 +4025,13 @@ const blocked = (x, y) => { const tx = Math.floor(x), ty = Math.floor(y); return
 const isGo = k => k === 'e' || k === 'enter' || k === ' ';
 function nearest() {
   let best = null, bd = 1.6;
-  const consider = (x, y, label, act) => { const d = Math.hypot(x - max.x, y - max.y); if (d < bd) { bd = d; best = { label, act }; } };
-  for (const p of people) if (p !== max && p.m.visible && p.map === cur.id) consider(p.x, p.y, 'Talk to ' + p.name, () => { faceEachOther(p); p.talk(p); });
-  for (const t of cur.targets) consider(t.x, t.y, typeof t.label === 'function' ? t.label() : t.label, t.act);
+  const comp = typeof activeCompanion === 'function' ? activeCompanion() : null;
+  const consider = (x, y, label, act, pen = 0) => {
+    const d = Math.hypot(x - max.x, y - max.y);
+    if (d < 1.6 && d + pen < bd) { bd = d + pen; best = { label, act }; }
+  };
+  for (const p of people) if (p !== max && p.m.visible && p.map === cur.id) consider(p.x, p.y, (p === comp ? 'Chat with ' : 'Talk to ') + p.name, () => { faceEachOther(p); p.talk(p); }, p === comp ? .65 : 0);
+  for (const t of cur.targets) consider(t.x, t.y, typeof t.label === 'function' ? t.label() : t.label, t.act, 0);
   return best;
 }
 function talkMom() {
@@ -3498,6 +4159,13 @@ function renderDiary() {
       sec('OTHER SCENTS COLLECTED');
       for (const k of wild) row(`${ING[k].name} ×${S.inv[k] || 0}`, `Found near ${ING[k].where}`);
     }
+    sec('NEIGHBORHOOD STORIES & WALK-ALONGS');
+    const arcs = arcProgress();
+    row(`The Stray Calico Cat (${arcs.cat}/3)${arcs.cat >= 3 ? ' · ✓ Complete' : ''}`, arcs.cat === 0 ? 'Often spotted near the garden wall north of Max\'s house.' : arcs.cat === 1 ? 'Edges closer to Lin courtyard once fed or visited in Act II.' : arcs.cat === 2 ? 'Naps on the sunny steps of Rine\'s house in Act III.' : 'Curled calmly by Rine\'s stoop to see her off.');
+    row(`Uncle Zhao's Static Radio (${arcs.radio}/3)${arcs.radio >= 3 ? ' · ✓ Complete' : ''}`, arcs.radio === 0 ? 'Check in on Uncle Zhao by the village square.' : arcs.radio === 1 ? 'Help Uncle Zhao tune shortwave stations in Act II (Day 10+).' : arcs.radio === 2 ? 'Listen again in Act III when folk music reaches the square.' : 'Shortwave broadcasts ring cleanly across the evening square.');
+    row(`Xiao Yu's Creek Treasures (${arcs.yu}/3)${arcs.yu >= 3 ? ' · ✓ Complete' : ''}`, arcs.yu === 0 ? 'Visit Lotus Creek dock or talk to Xiao Yu on Day 6+.' : arcs.yu === 1 ? 'Check back with Xiao Yu in Act II about her cicada-shell box.' : arcs.yu === 2 ? 'Talk to Xiao Yu in Act III for her luckiest river stone.' : 'She trusted you with her luckiest 7-skip pebble.');
+    row(`Grandma Su's Drying Herbs (${arcs.su}/3)${arcs.su >= 3 ? ' · ✓ Complete' : ''}`, arcs.su === 0 ? 'Sort tea & flowers for Grandma Su from Day 4 onward.' : arcs.su === 1 ? 'Visit Grandma Su again in Act II to see sun-cured tea buds.' : arcs.su === 2 ? 'Check her stall in Act III for autumn osmanthus petals.' : 'She pressed a dried osmanthus sachet for your bag.');
+    row(`Walk-Along Moments: ${S.banter.size} shared`, S.companion ? `Currently walking with ${S.companion === 'rine' ? 'Rine' : 'Ling'}.` : 'Invite Rine or Ling to walk with you on afternoons and nature trails.');
     sec('PERFUME & SUMMER');
     row('Bottle: ' + (S.bottle ? bottleName(S.bottle) : 'Empty (mix at your desk)'),
       S.date.done || S.date.day === 9 ? `Town date sparks: ${S.date.spark} of 5 · Harvest Festival: night 20` : 'Harvest Festival is on night 20.');
@@ -3969,6 +4637,29 @@ function respawnNotesHourly() {
   if (refreshed > 0 && booted && S.mode === 'play') toast('New hour — fresh jasmine & botanicals bloomed!', 3.5);
   return refreshed;
 }
+function arcProgress() {
+  const count = prefix => [1, 2, 3].filter(n => has(`${prefix}_${n}`)).length;
+  return { cat: count('arc_cat'), radio: count('arc_radio'), yu: count('arc_yu'), su: count('arc_su') };
+}
+function activeCompanion() {
+  if (S.date.on || S.date.evening || S.companion === 'rine') return rine;
+  if (S.companion === 'ling') return ling;
+  return null;
+}
+function startCompanion(who, msg) {
+  S.companion = who;
+  const c = activeCompanion();
+  if (c && cur) { c.map = cur.id; c.x = max.x - .8; c.y = max.y; trail.length = 0; trail.push([c.x, c.y]); }
+  toast(msg || (who === 'rine' ? 'Rine is walking with you! Inspect objects together.' : 'Ling is tagging along!'), 4);
+  showGuide('act:walkalong');
+  save();
+}
+function stopCompanion(msg) {
+  if (!S.companion) return;
+  S.companion = ''; trail.length = 0;
+  if (msg) toast(msg, 3.5);
+  save();
+}
 function clock(dt) {
   S.min += dt * 1;   // relaxed pace (80% slower than original 5 min/sec)
   respawnNotesHourly();
@@ -3976,9 +4667,14 @@ function clock(dt) {
   if (S.ch === 1) {
     if (S.day === 12 && S.min >= 12 * 60 && !has('bell7')) { flag('bell7'); sfx('schoolbell'); toast('The last bell of the term.', 4); }
     if (S.day === 20 && !S.festival && S.min >= 18 * 60) hint('festival', 'Tonight is the festival. Mix your scents at your desk before seven.');
-    if (S.day === 20 && !S.festival && S.min >= 19 * 60) { S.festival = true; lanterns.forEach(l => l.visible = true);
+    if (S.day === 20 && !S.festival && S.min >= 19 * 60) { S.companion = ''; S.festival = true; lanterns.forEach(l => l.visible = true);
       return say([['Qinghe, 1986', 'Night falls. The Harvest Festival begins.'], ['Max', '(Paper lanterns. A cassette player playing Teresa Teng. The whole square smells like frying dough and orange soda.)'], ['Max', '(And Rine is on the hill, under the old tree. You have until ten.)']]); }
     if (S.day === 9 && !d.ask && !d.done && !has('kangDate') && S.min >= 18 * 60) return sceneNoDate6();
+  }
+  if (S.companion && !d.on && !d.evening && !S.festival && S.min >= 20 * 60 && S.mode === 'play') {
+    const who = S.companion === 'rine' ? 'Rine' : 'Ling';
+    stopCompanion();
+    return say([[who, who === 'Rine' ? 'It\'s getting late—my father will look for me. Walk with me again tomorrow?' : 'Whoa, it\'s past eight! My mom\'s going to yell. Catch you tomorrow, Max!']]);
   }
   if (S.min < 22 * 60) return;
   if (S.ch === 1 && S.day === 20) return finish('missed');
@@ -4006,13 +4702,14 @@ function update(dt) {
   if (!isRain()) for (const p of picks) if (p.alive && p.map === cur.id && Math.hypot(p.x - max.x, p.y - max.y) < .8) { p.alive = false; p.m.visible = false; S.inv[p.k] = (S.inv[p.k] || 0) + 1; if (NOTES.includes(p.k)) S.clues.add(p.k); toast(`Picked: ${ING[p.k].name}${NOTES.includes(p.k) && !S.shared.has(p.k) ? ' (share with Rine!)' : ''}`); sfx('pickup'); save(); }
   clock(dt);
 }
-function follow(dt) {
+function follow(dt, npc = activeCompanion()) {
+  if (!npc) return;
   if (max.moving) trail.push([max.x, max.y]); else if (trail.length > 40) trail.shift();
-  const t = trail[0]; rine.moving = false; rine.running = false; if (!t) return;
-  const dx = t[0] - rine.x, dy = t[1] - rine.y, d = Math.hypot(dx, dy);
+  const t = trail[0]; npc.moving = false; npc.running = false; if (!t) return;
+  const dx = t[0] - npc.x, dy = t[1] - npc.y, d = Math.hypot(dx, dy);
   if (d < .12) { trail.shift(); return; }
   const fast = isRunning() || d > 2.2 || trail.length > 10;
-  const s = Math.min(d, (fast ? 7.4 : 4.4) * dt); rine.x += dx / d * s; rine.y += dy / d * s; rine.dir = dx < 0 ? -1 : 1; rine.face = Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down'; rine.moving = true; rine.running = fast;
+  const s = Math.min(d, (fast ? 7.4 : 4.4) * dt); npc.x += dx / d * s; npc.y += dy / d * s; npc.dir = dx < 0 ? -1 : 1; npc.face = Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down'; npc.moving = true; npc.running = fast;
 }
 function viewTex(p, view, f) { const k = view + f; return p.texs[k] || (p.texs[k] = tex(person(p.look, f === 'b' ? 0 : f, view, f === 'b'))); }
 function faceEachOther(p) {   // when you talk to someone, you both turn to face each other
@@ -4050,7 +4747,7 @@ function animate(p, dt) {
   p.m.scale.x = p.sx * (view === 'side' && p.dir < 0 ? -1 : 1);
   const bob = p.moving ? 0 : (!p.moving && Math.sin(p.t * 2.2 + p.x * 1.7) > .35 ? 1 : 0);   // idle breathing or sprint bounce: a one-pixel bob
   p.m.position.set(p.x * T, -p.y * T + bob, p.y * 0.01);
-  if (p === max || p === rine) dustStep(p);
+  if (p === max || p === rine || p === ling) dustStep(p);
 }
 let last = performance.now(), tick = 0;
 function frame(now) {
@@ -4065,10 +4762,10 @@ function frame(now) {
     if (mg.over) { const g = mg; mg = null; $('mg').style.display = 'none'; S.mode = 'play'; if (guideOpen && guideKey.startsWith('act:')) hideGuide(); g.done(g.result); } }
   if (lastMoney === null) lastMoney = S.money; else if (S.money !== lastMoney) { if (booted) sfx(S.money > lastMoney ? 'coin' : 'coinDown'); lastMoney = S.money; }
   // people follow their day
-  const following = S.date.on || S.date.evening;
+  const comp = activeCompanion(), following = !!comp;
   for (const p of people) { if (p === max) continue;
     let here = true; p.moving = false;
-    if (p === rine && following) { follow(dt); rine.map = cur.id; }
+    if (p === comp) { follow(dt, p); p.map = cur.id; }
     else if (p.patrol && p.map === cur.id && (!p.when || p.when()) && S.mode === 'play' && Math.hypot(p.x - max.x, p.y - max.y) > 1.7) {
       p.pi = p.pi || 0;
       const wp = p.patrol[p.pi % p.patrol.length], dx = wp[0] - p.x, dy = wp[1] - p.y, dist = Math.hypot(dx, dy);
@@ -4080,13 +4777,13 @@ function frame(now) {
       }
     }
     else { const w = p.where ? p.where() : null; if (w) { p.map = w[0]; p.x = w[1]; p.y = w[2]; } else if (p.where) here = false; }
-    p.m.visible = here && p.map === cur.id && (!p.when || p.when());
+    p.m.visible = here && p.map === cur.id && (p === comp || !p.when || p.when());
     if (p.m.visible && p.m.parent !== cur.group) cur.group.add(p.m);
     animate(p, dt); }
   const treeWind = 0.65 + 0.55 * Math.sin(now / 2600) + 0.25 * Math.sin(now / 1100);
   if (!isRain()) for (const s of swayers) if (s.map === cur.id) s.m.rotation.z = Math.sin(now / 900 + s.ph) * 0.022 * treeWind;
   animate(max, dt);
-  if (!following) { const place = rine.map + rine.x; if (place !== lastPlace && S.mode === 'play') { if (lastPlace && rine.map !== 'lin' && !(S.ch === 2 && rine.map === 'village' && rine.x < 40)) { const rp = rinePlace(); toast(`Rine walks to ${rp === 'school' ? 'the classroom' : rp === 'field' ? 'the lavender field' : rp === 'bridge' ? 'the river' : rp === 'hill' ? 'the hill' : rp === 'square' ? 'the square' : rp === 'bus' ? 'the bus stop' : rp === 'pine' ? 'Misty Pine Ridge' : rp === 'lotus' ? 'Lotus Creek' : rp === 'tea' ? 'the Tea Fields' : rp === 'shrine' ? 'Hillside Shrine' : 'her house'}.`); } lastPlace = place; } }
+  if (comp !== rine) { const place = rine.map + rine.x; if (place !== lastPlace && S.mode === 'play') { if (lastPlace && rine.map !== 'lin' && !(S.ch === 2 && rine.map === 'village' && rine.x < 40)) { const rp = rinePlace(); toast(`Rine walks to ${rp === 'school' ? 'the classroom' : rp === 'field' ? 'the lavender field' : rp === 'bridge' ? 'the river' : rp === 'hill' ? 'the hill' : rp === 'square' ? 'the square' : rp === 'bus' ? 'the bus stop' : rp === 'pine' ? 'Misty Pine Ridge' : rp === 'lotus' ? 'Lotus Creek' : rp === 'tea' ? 'the Tea Fields' : rp === 'shrine' ? 'Hillside Shrine' : 'her house'}.`); } lastPlace = place; } }
   for (const p of picks) { p.m.visible = p.alive && p.map === cur.id && !isRain(); if (p.m.visible) p.m.position.y = -(p.y + .25) * T + Math.sin(now / 300 + p.x) * 2; }
   // camera, light
   const zGoal = zoomGoal(); if (zoomNow !== zGoal) { zoomNow += (zGoal - zoomNow) * Math.min(1, dt * 11); if (Math.abs(zGoal - zoomNow) < .012) zoomNow = zGoal; applyZoom(); }
@@ -4150,14 +4847,14 @@ async function bootGame() {
     const lost = m.poi.filter(([x, y]) => { const tx = Math.floor(x), ty = Math.floor(y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = tx + dx, ny = ty + dy; if (nx >= 0 && ny >= 0 && nx < m.W && ny < m.H && seen[at(nx, ny)]) return false; } return true; });
     console.assert(lost.length === 0, 'unreachable in ' + m.id, JSON.stringify(lost));
   }
-  for (const [id, x, y] of [...Object.values(SPOTS).flat().map(p => ['village', ...p]), ...Object.entries(ZONE_SPOTS).flatMap(([id, ps]) => ps.map(([, x, y]) => [id, x, y])), ['village', 53.3, 7.7], ['village', 39.2, 27.4], ['village', 31.6, 22.8], ['village', 54.5, 16.5], ['town', 16, 26.7], ['town', 28, 26.7], ['town', 40, 26.7], ['town', 51, 26.7], ['town', 63, 26.7], ['school', 9.5, 4.7], ['school', 10.5, 4.7], ['lin', 9.4, 6.6], ['village', 12.5, 23.6], ['village', 15.2, 23.1], ['pine_ridge', 20.5, 8.2], ['lotus_creek', 36.5, 14.8], ['tea_fields', 27.5, 20.0], ['hill_shrine', 27.5, 15.5]]) {
+  for (const [id, x, y] of [...Object.values(SPOTS).flat().map(p => ['village', ...p]), ...Object.entries(ZONE_SPOTS).flatMap(([id, ps]) => ps.map(([, x, y]) => [id, x, y])), ['village', 53.3, 7.7], ['village', 39.2, 27.4], ['village', 31.6, 22.8], ['village', 54.5, 16.5], ['town', 16, 26.7], ['town', 28, 26.7], ['town', 40, 26.7], ['town', 51, 26.7], ['town', 63, 26.7], ['school', 9.5, 4.7], ['school', 10.5, 4.7], ['lin', 9.4, 6.6], ['village', 12.5, 23.6], ['village', 15.2, 23.1], ['pine_ridge', 20.5, 8.2], ['lotus_creek', 36.5, 14.8], ['lotus_creek', 19.6, 22.6], ['tea_fields', 27.5, 20.0], ['hill_shrine', 27.5, 15.5], ['hill_shrine', 26.5, 16.5]]) {
     const m = MAPS[id], x0 = Math.floor(x), y0 = Math.floor(y); let ok = false;
     for (let dy = -1; dy <= 1 && !ok; dy++) for (let dx = -1; dx <= 1 && !ok; dx++) { const nx = x0 + dx, ny = y0 + dy; if (nx >= 0 && ny >= 0 && nx < m.W && ny < m.H && !m.solid[ny * m.W + nx]) ok = true; }
     console.assert(ok, 'blocked spot', id, x, y);
   }
   console.assert(bottleName(['jasmine', 'rose', 'osmanthus']) === 'Qinghe, 1986' && bottleName(['mint', 'pine']) === 'Mint · Rain-Soaked Pine' && NOTES.length === 9, 'bottleName/NOTES');
 
-  cur = MAPS.village; max = people.find(p => p.name === 'Max'); rine = people.find(p => p.name === 'Rine');
+  cur = MAPS.village; max = people.find(p => p.name === 'Max'); rine = people.find(p => p.name === 'Rine'); ling = people.find(p => p.name === 'Ling');
   go('village', 32.6, 22.4);
   sv = (() => { try { const d = JSON.parse(localStorage.getItem(SAVE)); return d && d.S && d.S.ch && MAPS[d.map] && Array.isArray(d.picks) ? d : null; } catch { return null; } })();
   setLoad(100, 'Ready!');
@@ -4166,7 +4863,7 @@ async function bootGame() {
   $('begin').style.display = 'block';
   $('titleBtns').style.display = 'flex';
   applyAudioPrefs(); applyHudPref(); applyRunPref(); applyGuidesPref(); setUIMode(uiMode, true); initCapacitor();
-  if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, swayers, DAYS, ING, CORE_NOTES, NOTES, CLUES, worldAct, signpostTravel, clue, S, max, rine, people, picks, go, clock, respawnNotesHourly, showGuide, hideGuide, showDayGuide, get guideOpen() { return guideOpen; }, get guidesOn() { return guidesOn; }, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+  if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, swayers, DAYS, ING, CORE_NOTES, NOTES, CLUES, COMPANION_BANTER, worldAct, signpostTravel, clue, arcProgress, activeCompanion, startCompanion, stopCompanion, teaSortGame, skipGame, radioGame, shrineFireflyGame, play, S, max, rine, ling, people, picks, go, clock, respawnNotesHourly, showGuide, hideGuide, showDayGuide, get guideOpen() { return guideOpen; }, get guidesOn() { return guidesOn; }, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
   requestAnimationFrame(frame);
 }
 bootGame().catch(err => { console.error(err); setLoad(0, 'Load error: ' + (err && err.message || err)); });

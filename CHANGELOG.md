@@ -2,6 +2,12 @@
 
 All notable updates and beta releases for **The Scent of 1986** (`qinghe-1986`).
 
+## [Beta v1.1.0] - 2026-12-17
+- **Companion Walk-Along & 46+ Two-Person Object Dialogues**: Invite Rine (or Ling) to walk beside you across Qinghe Village, 1986 Town shops, interiors, and all 4 nature trails. Inspecting props (school bulletin board, flagpole, bike rack, Postman Chen's mailbox, drying laundry, radio mast, shrine bell, shops, and more) switches narration into responsive two-person banter tracked in your Scent Diary.
+- **4 Multi-Day Villager Micro-Arcs**: Evolving Act I → Act III neighborhood stories for the Stray Calico Cat (earning trust to napping on Rine's stoop), Uncle Zhao's Static Radio, Xiao Yu's Creek Treasures (lucky 7-skip stone), and Grandma Su's Drying Herbs (dried osmanthus sachet), complete with a dedicated `NEIGHBORHOOD STORIES & WALK-ALONGS` Scent Diary section.
+- **4 New Cozy Mini-Moments**: Added **Tea & Herb Sorting** (Grandma Su Day 4+ & drying shed), **Stone Skipping** (Lotus Creek dock & Xiao Yu), **Shortwave Radio Tuning** (Uncle Zhao Day 10+ & courtyard radio mast), and **Dusk Fireflies & Cicadas** (Hillside Shrine Day 13 & twilight overlook), each with pixel-art activity guide cards and full desktop + touch controls.
+- **PC & Android Release Sync**: Upgraded to Beta `1.1.0` (Android `versionCode 19`, `versionName "1.1.0"`) while keeping `1.0.x` saves and walkable village river tiles compatible.
+
 ## [Beta v1.0.1] - 2026-12-16
 - **Compact Android / Phone HUD & Perfume Craft Modal**: Shrunk mobile HUD elements (tear-off calendar, time/goal slip, minimap, D-pad, and ACT button), enabled the compact inventory summary in portrait mode too (centered between controls with no clipped text), widened portrait camera framing so rooms and streets aren't over-zoomed, and converted `#craft` (`MIX A PERFUME`) into a bounded 2-column scrollable panel so all 11 scents and buttons fit cleanly on phone screens.
 
