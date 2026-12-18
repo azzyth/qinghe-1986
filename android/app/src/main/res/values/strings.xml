@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">The Scent of 1986</string>
+    <string name="title_activity_main">The Scent of 1986</string>
+    <string name="package_name">com.qinghe1986.app</string>
+    <string name="custom_url_scheme">com.qinghe1986.app</string>
+</resources>
