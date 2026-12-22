@@ -221,7 +221,7 @@ body.mobile-mode #title p,body.mobile-mode #end p{font-size:13px;line-height:1.5
 <div id="title">
   <canvas id="titleZh" width="96" height="48" role="img" aria-label="清河"></canvas>
   <h1>THE SCENT OF 1986</h1>
-  <div id="verTag">BETA v1.1.0</div>
+  <div id="verTag">BETA v1.1.1</div>
   <p>A summer in Qinghe Village. A girl who collects smells. A boy who cannot talk.</p>
   <div id="modeBox" class="panel">
     <div class="mode-lbl">SELECT MODE</div>
@@ -320,7 +320,7 @@ const THREE = window.THREE;
 if (!window.QART || !QART.ground) { setLoad(0, 'Missing ./art folder — keep index.html inside the qinghe-1986 folder.'); return; }
 setLoad(20, 'Loading graphics engine…');
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const T = 32;
 const G = 0, PATH = 1, WATER = 2, LAV = 3, SAND = 4, PLAZA = 5, GARDEN = 6, FOREST = 7, ORCHARD = 8, HILL = 9, BRIDGE = 10,
   ROAD = 11, VOID = 12, WALL = 13, WOOD = 14, CEMENT = 15, CARPET = 16, TILES = 17,
@@ -504,10 +504,10 @@ function portraitLook(who) {
 function inferExpr(who, text, explicit) {
   if (explicit) return explicit;
   const s = (text || '').trim();
-  if (/ears are (red|on fire)|don't look at me|not looking|look at the floor|\(quietly\)|looking at me|it's fine\.|notice things|\.\.\.okay|\.\.\.right|\.\.\.good|you're strange|good strange|wrote it down|never told anyone|i sit behind you|i was early|staring at/i.test(s)) return 'shy';
-  if (/crying|sadly|miss you|hands are empty|disaster|coward|can't\.|don't go|wrong|leaves on saturday|suitcase|door closing|sorry|forget|never once|alone|nothing comes out|stare at the back|empty\./i.test(s)) return 'sad';
-  if (/huh\?|twice\?|eyes widen|you came\.|ninety-one|laboratory|magic trick|red! your ears|max\. max\.|what do you mean|how did you/i.test(s)) return 'surprised';
-  if (/smiling|laugh|smile|thank you|gentleman|good\.|honest|best part|love it|fun|bright|golden|promise|nice photo|really\.|i know\. that's why/i.test(s)) return 'smile';
+  if (/ears are (red|on fire)|don't look at me|not looking|look at the floor|\(quietly\)|looking at me|it's fine\.|notice things|\.\.\.okay|\.\.\.right|\.\.\.good|you're strange|good strange|wrote it down|never told anyone|i sit behind you|i was early|staring at|cheeks warm|blush|allowed to|suits you/i.test(s)) return 'shy';
+  if (/crying|sadly|miss you|hands are empty|disaster|coward|can't\.|don't go|wrong|leaves on saturday|suitcase|door closing|sorry|forget|never once|alone|nothing comes out|empty\./i.test(s)) return 'sad';
+  if (/huh\?|twice\?|eyes widen|you came\.|ninety-one|laboratory|magic trick|red! your ears|max\. max\.|what do you mean|how did you|for me\?|really\?!|wait—you went/i.test(s)) return 'surprised';
+  if (/smiling|laugh|smile|thank you|gentleman|good\.|honest|best part|love it|fun|bright|golden|promise|nice photo|really\.|i know\. that's why|happy|glad|pretty|summer dress|twirl|remembered every/i.test(s)) return 'smile';
   return 'neutral';
 }
 function drawPortrait(who, expr, mouthOpen, blink) {
@@ -699,7 +699,7 @@ const MORNING = ['',
   'The cicadas start at six. Twenty days until the city bus takes Rine north. Today is the first day of your plan.',
   'The tofu is selling. Your mother is short one pair of hands. School starts at eight; the stall starts at six.',
   'The postman\'s bicycle rings twice. A letter from Shanghai, he says. For the Lin family.',
-  'Saturday. Grandma Su is spreading bamboo tea trays by her stall, humming about the terraced fields out west.',
+  'Saturday. Dad and Kang are waiting outside your house to fix the bicycle chain—follow the gold pin on your minimap. Grandma Su is spreading tea trays at the square too.',
   'Rain. The river is the colour of tea. Nobody goes out; everybody talks inside the Lin house.',
   'Morning mist lifts off the eastern creek. Xiao Yu claims he can skip a flat stone six times past the old mill.',
   'Sunday sunlight spills across the village paths. A good afternoon to see the west terraces before the week begins.',
@@ -740,19 +740,97 @@ const NIGHT_CARDS = ['',
   '(Half the square lingered outdoors just listening to Uncle Zhao\'s radio play an old folk tune.)',
   '(You carry a pocket full of small goodbyes home in the dark.)',
   '(The whole village is asleep. You are not. Tomorrow night the lanterns burn, and you have one last chance to speak.)'];
-const RINE_LINES = {
-  school: ['Class is so quiet without the cicadas. I like it. You can hear the chalk.', 'Ling says the city has buildings made of glass. I don\'t want to see myself in them.', 'Everyone is signing notebooks for the end of term. I don\'t know what to write. "Good luck"? It sounds like a bus ticket.'],
-  field: ['Lavender keeps its smell even after it dries. I pressed some in my physics book.', 'Do you think a smell can remember a whole summer?', 'The mint by the river grows where the water is coldest. It smells like a clean morning.'],
-  hill: ['From here you can see the whole village. The chimney. The river. The school.', 'When the wind comes from the south, you can smell the orange orchard.', 'It\'s strange. Up here I never want to leave. Down there, everyone says I should be excited.'],
-  home: ['You came to my house. My father is right there. ... Sit down. Do you want tea?', 'The boxes are by the door. Don\'t look at them.', 'You smell like outside. Cedar and warm dust. It\'s a good smell.'],
-  bridge: ['The river smells the same. In the city the water comes from a tap. It has no smell at all.', 'Teach me to fish? ... No. I want to watch you.', 'I wrote about this river in my notebook. Three pages. The city has no river.'],
-  square: ['The lanterns look brighter before they are lit. Everyone is talking at once.', 'Grandma Su says the whole village can smell the frying dough from the river.', 'Every time someone asks if I\'m packed, it feels a day closer.'],
-  bus: ['The bus comes at 15:30. Don\'t be late.', 'I\'ve never been to the cinema in town. Or the photo studio.', 'You brought coins for the bus? Good.'],
-  pine: ['North of the village, the air stays cool even at noon.', 'My father knows every cedar trunk along this ridge.', 'Wait—listen. When wind hits the upper needles, it sounds almost like rain.'],
-  lotus: ['The creek water clears out here past the mill.', 'If you bruise a lotus leaf by mistake, your fingers smell like pond summer all day.', 'Xiao Yu thinks skipping five stones is a life achievement. Look—he\'s probably right.'],
-  tea: ['Grandma Su says tea harvested before noon keeps half the sunlight inside it.', 'Walking up the green rows makes the whole valley look small.', 'Don\'t step on the young shoots. Grandma Su notices every footprint.'],
-  shrine: ['From this overlook you can count every roof in Qinghe.', 'My mother burned incense up here once before she moved away.', 'When the bell rings up here, it feels like time waits a second before moving again.'],
+const RINE_CHATS = {
+  school: [
+    ['Class is so quiet without the cicadas. I like it. You can hear the chalk.', [['"What\'s your favorite sound in class?"', 'The wooden pencil sharpener clicking twice before math. Wait—don\'t tell anyone I notice yours.', 'smile'], ['"Do you ever doodle during Wu\'s lecture?"', 'Only little maps of where the jasmine wind comes through the window. Look—page twelve!', 'smile'], ['(Listen to the chalk dust settle.)', 'See? Silence in here feels like warm paper.', 'shy']], 'smile'],
+    ['Ling says the city school has buildings made of glass. I wonder if they smell like anything at all.', [['"I\'ll mail you dried school chalk."', 'Haha! Please don\'t—the postman will think we\'re crazy. Wait... maybe one jasmine petal instead?', 'smile'], ['"Glass can\'t smell like old wooden desks."', 'You\'re right. No cedar, no ink blots, no rain off the eaves. Glad you noticed too.', 'shy']], 'neutral'],
+    ['Everyone is signing notebooks for the end of term. What should I write in yours?', [['"Write a smell you want to remember."', 'Easy. Chalk dust, warm orange soda, and the boy behind me dropping eraser crumbs.', 'smile'], ['"Just write your name big."', 'My name? Okay—right across the front cover so you can\'t lose it.', 'shy'], ['"Draw the old hill tree."', 'Give me your pencil—I\'ll draw it crooked so it looks like ours.', 'smile']], 'smile'],
+    ['Look at the sunlight sliding across row two. Almost afternoon bell.', [['"Race you to the school gate?"', 'You\'re wearing canvas shoes and I have a book bag—fine, three-step head start!', 'smile'], ['"Sit near the window with me?"', 'I already leave the curtain tucked back so the breeze reaches your desk too.', 'shy']], 'smile'],
+    ['Do you remember who lent me an eraser in third grade?', [['"Me. Half a blue rubber block."', 'Still remember? I kept the wrapper folded in my physics book for a whole term.', 'shy'], ['"Was it Da Tou?"', 'Da Tou traded his for a picture of a carp! Nice try, Max—it was you.', 'smile']], 'smile'],
+    ['Someone left fresh jasmine right on the east windowsill this morning.', [['"Probably the wind."', 'Wind doesn\'t lay three stems side by side in a neat row. Thank you, Max.', 'smile'], ['"Smells brighter than yesterday."', 'Everything smells brighter when you actually stop to look at it.', 'smile']], 'shy'],
+  ],
+  field: [
+    ['Lavender keeps its smell even after it dries. I pressed some in my physics book.', [['"Which page should I remember?"', 'Page 84—right beside gravity. Fitting, right? Some things always pull you back.', 'shy'], ['"Can I smell the cover?"', 'Here, lean closer. Careful—don\'t wrinkle the purple petals.', 'smile']], 'smile'],
+    ['Look how the bees sway along the purple rows without bumping into each other.', [['"Better traffic than Qinghe Town."', 'Wait until you see two bicycles arguing outside the cinema! Bees are much politer.', 'smile'], ['"Do they ever sting you?"', 'Only when I sneeze right over their blossom. Don\'t laugh—I apologized to the bee!', 'smile']], 'smile'],
+    ['Do you think a smell can hold onto a whole summer?', [['"Definitely. One whiff brings it back."', 'Then I hope whenever you pass lavender, you think of this warm afternoon.', 'shy'], ['"I\'m working on a bottle to prove it."', 'Wait—really? Let me be the very first person to test it.', 'surprised']], 'neutral'],
+    ['The wind turns purple when it sweeps across the whole slope at once.', [['"Close your eyes and tell me what\'s in it."', 'Warm dirt, sweet lavender, river mint from the west... and your laundry soap.', 'smile'], ['"Wait—you can smell my soap?"', 'Max, I sit right in front of you every day! Lemon soap and pencil shavings.', 'shy']], 'smile'],
+    ['My mother always said purple flowers bloom twice as bright just before autumn.', [['"Let\'s pick one sprig for your desk."', 'One for my notebook, and one for your jacket pocket so we match.', 'smile'], ['"Let\'s leave them for the hillside."', 'That sounds like you. Watching without taking anything away.', 'shy']], 'neutral'],
+    ['I counted seventeen tiny white butterflies between the fence and the willow.', [['"Bet there are more behind you."', 'Whoa—a whole pair just landed on the fencepost! Good eye, Max.', 'surprised'], ['"Still quieter than the market square."', 'And twice as pretty. Let\'s stay two more minutes.', 'smile']], 'smile'],
+  ],
+  hill: [
+    ['From here you can see the whole village. The chimney. The river. The school.', [['"Point out your favorite spot."', 'Right there—the bridge bend where the willow hangs low enough to touch the water.', 'smile'], ['"Can you see our two roofs?"', 'Yes! Smoke is rising from your mother\'s stove already—tofu supper tonight.', 'smile']], 'smile'],
+    ['When the wind comes from the south, you can smell the orange orchard.', [['"Want to go pick a ripe orange later?"', 'Only if you peel it—my fingers always turn yellow before I get halfway through.', 'smile'], ['"Orange and osmanthus together."', 'Like summer and autumn holding hands right at the top of this hill.', 'shy']], 'smile'],
+    ['Look at the old tree bark—someone carved tiny tick marks along the south side.', [['"Height marks from when we were kids?"', 'Look! That lowest one has my father\'s handwriting. I was only up to your elbow!', 'surprised'], ['"Should we add one for 1986?"', 'Wait until festival night—we\'ll remember it without cutting the bark.', 'shy']], 'smile'],
+    ['Sunset turns every tin roof in Qinghe into a little copper mirror.', [['"Promise you\'ll picture this view."', 'Every evening, Max. Right between the river bend and the school flagpole.', 'shy'], ['"Even prettier from up here than the town."', 'Way prettier. Town has streetlights, but Qinghe has fireflies.', 'smile']], 'smile'],
+    ['I used to think the hill moved higher every summer. Turns out it stays right where it is.', [['"Like a compass for coming home."', 'That\'s a really good sentence. You should write that one down before you forget.', 'smile'], ['"And we can climb it anytime."', 'Even when we\'re slow and old like Grandpa Li playing chess.', 'smile']], 'smile'],
+    ['Hear that bell faintly from the shrine northeast?', [['"Sounds like time slows down."', 'Right? Like the whole valley takes a deep breath together.', 'shy'], ['"Want to race up the ridge sometime?"', 'Sure—winner buys cold orange soda from Grandma Su!', 'smile']], 'smile'],
+  ],
+  home: [
+    ['You came to my house. My father is right there... sit down. Do you want warm jasmine tea?', [['"Yes please—with a little honey?"', 'Look at you getting brave! Wait right here, I\'ll bring the blue porcelain cups.', 'smile'], ['"I mostly came to check on you."', 'Oh—well, then I\'ll definitely pour you the biggest cup.', 'shy']], 'smile'],
+    ['You smell like outside. Cedar and warm dust. It\'s a good smell.', [['"I picked up fresh leaves on the lane."', 'I can tell! My whole desk starts smelling like the valley whenever you visit.', 'smile'], ['"Wait—better than mothballs?"', 'Much better than mothballs. My grandmother insists on packing three per drawer!', 'smile']], 'smile'],
+    ['My mother sent two letters in one envelope—mostly recipes and instructions to eat greens.', [['"Did she ask about Qinghe?"', 'She asked if the jasmine by the school wall bloomed yet. I wrote back yes—twice.', 'smile'], ['"Want to read me one recipe?"', 'Sweet lotus porridge. Maybe we can try Grandma Su\'s ingredients tomorrow!', 'smile']], 'neutral'],
+    ['Listen to the wooden clock ticking in the hallway. Slowest clock in the county.', [['"Maybe it doesn\'t want summer to rush."', 'Wait... I really like thinking of it that way. Good job, old clock.', 'smile'], ['"Still faster than Monday math."', 'Haha! Nothing beats Teacher Wu\'s twenty-minute chalkboard proofs.', 'smile']], 'smile'],
+    ['I organized my favorite dried petals inside my geography atlas.', [['"Which country gets the osmanthus?"', 'Right across Shanghai and Zhejiang, so the whole trip smells like home.', 'shy'], ['"Which page has the river mint?"', 'The map of the hills—tucked tight beside the contour lines.', 'smile']], 'smile'],
+    ['The breeze through the back window smells like clean cotton and sesame oil.', [['"Someone\'s cooking dinner already."', 'Probably your house! Your mom fries tofu so crisp you can smell it from our yard.', 'smile'], ['"Quiet mornings here are the best."', 'Agreed. Especially when there\'s a knock from a certain classmate.', 'shy']], 'smile'],
+  ],
+  bridge: [
+    ['The river smells the same. In the city the water comes from a tap—no smell at all.', [['"What does Qinghe river smell like?"', 'Wet limestone, willow bark, cold reeds, and summer sunshine all at once.', 'smile'], ['"I\'ll catch you a cool mint leaf."', 'Bring two—one for my pocket, one to tuck behind my ear.', 'shy']], 'smile'],
+    ['Teach me to fish? ...No, actually I just want to watch the float bob with you.', [['"Deal. You call out when it jumps."', 'I promise I won\'t yell too loud and scare the carp away!', 'smile'], ['"Da Tou says fish hear bad jokes."', 'Then definitely keep me on float duty—I laugh way too easily.', 'smile']], 'smile'],
+    ['Look at our reflections breaking whenever a duck paddles underneath the arch.', [['"Wave to the duck!"', 'Look, it blinked right back! Very polite Qinghe duck.', 'smile'], ['"Sit on the rail a minute?"', 'Scoot over—I like watching how fast the leaves drift east.', 'shy']], 'smile'],
+    ['I wrote three pages about this bridge in my notebook.', [['"What\'s on page three?"', 'How the wooden planks creak in the exact same rhythm every time someone crosses.', 'smile'], ['"Am I in any of those pages?"', 'Maybe... in the corner margin. Don\'t look so pleased about it!', 'shy']], 'shy'],
+    ['Skip a pebble from right here? Just one.', [['"Watch this sidearm throw!"', 'Two whole hops! Okay, Xiao Yu still wins, but yours made the prettiest rings.', 'smile'], ['"Let\'s just listen to the ripples."', 'Yeah. Sometimes the water says enough by itself.', 'shy']], 'smile'],
+    ['When the sunlight hits the creek straight on, it looks like scattered coins.', [['"Make a quick wish."', 'Already did. I\'m keeping it secret until festival night.', 'shy'], ['"Wonder if any carp are hiding below."', 'Two big ones near the pilings—I saw their silver tails flash!', 'surprised']], 'smile'],
+  ],
+  square: [
+    ['The lanterns look brighter even before they\'re lit. Everyone is talking at once.', [['"Want to grab a cold orange soda?"', 'Only if you drink half—two mao is serious business!', 'smile'], ['"Funny how loud our little square gets."', 'I love it though. Half the village knows every story before noon.', 'smile']], 'smile'],
+    ['Grandma Su says the whole square smells like frying dough and roasted tea.', [['"Which smell wins today?"', 'Toasted tea! Wait—no, sesame pancake right from Auntie Hua\'s basket.', 'smile'], ['"You have the sharpest nose here."', 'Comes from walking slowly instead of running like Da Tou.', 'smile']], 'smile'],
+    ['Postman Chen\'s bicycle bell rings the exact same three notes every afternoon.', [['"Ding-ding-pause-ding!"', 'You even know the rhythm! He thinks it warns the chickens, but the chickens ignore him.', 'smile'], ['"Maybe he\'s bringing good news."', 'Good news always smells like clean paper and blue ink.', 'smile']], 'smile'],
+    ['Uncle Zhao turned the radio right toward the bench so the elders can listen.', [['"Recognize that old folk tune?"', 'My grandmother hummed it while shelling beans. It makes the square feel cozy.', 'smile'], ['"Static finally cleared up."', 'Probably thanks to someone climbing around his mast wire earlier!', 'smile']], 'smile'],
+    ['Look at Xiao Mei chasing her shadow across the flagstone tiles.', [['"Remember playing hopscotch by the school?"', 'I never missed a single chalk square—except the time you made me laugh on tile six!', 'smile'], ['"Summer afternoons feel endless here."', 'Good. Let\'s stretch this one out a little longer.', 'shy']], 'smile'],
+    ['Red paper notices flapping on the board make the whole corner feel festive.', [['"Ready for the lanterns to go up?"', 'Yes! Nothing beats the square glowing warm amber after dark.', 'smile'], ['"Want to walk around the stalls together?"', 'Show me the way, Max. Maybe Grandma Su saved fresh peaches.', 'smile']], 'smile'],
+  ],
+  bus: [
+    ['The bus comes at 15:30. Funny how big a green wooden bus looks on a dirt lane.', [['"Ready for the town trip?"', 'Yes! I even folded my favorite handkerchief and kept exact change ready.', 'smile'], ['"Window seat is yours."', 'Deal—and I\'ll name every single smell from the orchard to the cinema!', 'smile']], 'smile'],
+    ['I\'ve never been to the town photo studio or MAGGIE\'S TAYLOR before.', [['"Wait till you see the crimson ribbons."', 'Oh! Are there flower pins too? I bet the whole shop smells like cedar and new cloth.', 'surprised'], ['"Then today is our first adventure."', 'Best kind of adventure—just two tickets and an afternoon.', 'shy']], 'smile'],
+    ['Look how far the dirt road stretches south between the wildflower verges.', [['"Think of it as a road that brings people back."', 'You always know the gentle way to say things, Max.', 'shy'], ['"Watch out for the puddle near the wheel."', 'Too late—my shoe got one polka dot! Still worth it.', 'smile']], 'smile'],
+    ['You brought coins for the fare? Good, I double-checked mine three times.', [['"I\'m keeping both tickets as keepsakes."', 'Let me punch a little heart corner—Wait, no, the conductor would stare!', 'smile'], ['"Got extra for popsicles too!"', 'Red bean or orange—maybe we split one of each.', 'smile']], 'smile'],
+    ['Even the signpost looks excited when late-afternoon light hits the paint.', [['"COUNTY — 40 KM. Someday we\'ll see it."', 'Someday. Right now I\'m pretty happy waiting right here with you.', 'shy'], ['"Think the driver keeps oranges inside?"', 'Guaranteed! Every bus to town smells like peeled mandarin and diesel.', 'smile']], 'smile'],
+    ['The grass beside the wooden bench smells warm from baking all afternoon.', [['"Sit until we hear the engine?"', 'Sure—there\'s no rush when someone nice is waiting with you.', 'shy'], ['"Listen, you can hear cicadas by the ditch."', 'Little summer orchestra playing us off to town.', 'smile']], 'smile'],
+  ],
+  pine: [
+    ['North of the village, the air stays cool even at noon.', [['"Breathe deep—feels like washing your lungs."', 'Crisp rain-soaked pine and mossy bark! Even my thoughts feel quieter up here.', 'smile'], ['"Cold enough for a jacket?"', 'Just barely—keeps us walking briskly!', 'smile']], 'smile'],
+    ['My father knows every cedar trunk along this ridge by name.', [['"Which tree is your favorite?"', 'That tall leaning one by the lookout rail—you can smell amber sap from five steps away.', 'smile'], ['"He taught you well."', 'He always says good forests teach people how to be patient.', 'shy']], 'smile'],
+    ['Wait—listen. When wind hits the upper needles, it sounds just like rain.', [['"A dry mountain rainstorm."', 'Ooh, I\'m writing that phrase down in my scent diary tonight!', 'surprised'], ['"Almost makes me sleepy in a good way."', 'Then sit by the stone lantern for a minute before heading down.', 'smile']], 'smile'],
+    ['Look at the white mist weaving right between the pine branches.', [['"Like silk ribbons in the trees."', 'Wait—that\'s the prettiest thing you\'ve said all week, Max.', 'shy'], ['"Bet the whole village looks tiny below."', 'Tiny warm squares tucked inside green hills. Our little valley.', 'smile']], 'smile'],
+    ['Fresh cedar resin glints like honey along the fallen stump bark.', [['"Don\'t touch it—you\'ll stick for a week!"', 'Too late, tiny dab on my thumb. Now I smell like a cozy wooden chest!', 'smile'], ['"Good heart note for a perfume?"', 'Yes! Grounding and warm—like a hug that lasts past winter.', 'shy']], 'smile'],
+    ['Sometimes a squirrel darts right across the mossy stones and scolds us.', [['"Probably guarding pine cones."', 'Let\'s leave him all the fattest ones as rent for visiting his ridge.', 'smile'], ['"Think we\'ll spot a jay?"', 'Look up—flash of blue wings right past the tall cedar!', 'surprised']], 'smile'],
+  ],
+  lotus: [
+    ['The creek water clears right up once you walk east past the old mill.', [['"See the bright pebbles underneath?"', 'Green, white, and speckled grey—just like Xiao Yu\'s treasure box!', 'smile'], ['"Feels cooler here than by the bridge."', 'Shade from the weeping willows keeps the whole bank like a secret room.', 'smile']], 'smile'],
+    ['If you bruise a lotus leaf by mistake, your fingers smell like pond summer all day.', [['"Sweet, fresh, and a little green."', 'Exactly! Like stepping out right after a morning shower.', 'smile'], ['"I\'ll be careful carrying it home."', 'Wrap the stem in a damp handkerchief so it stays crisp.', 'smile']], 'smile'],
+    ['Xiao Yu thinks skipping five stones is a life achievement. She\'s probably right.', [['"Bet I can get four skips right now."', 'Go ahead—I\'ll count loudly from the wooden dock!', 'smile'], ['"Wait till you try her lucky pebble."', 'She guards that tin box like treasure—if she shares one with you, you\'re honored!', 'smile']], 'smile'],
+    ['Hear the steady wooden thump of the old grain mill wheel?', [['"Sounds like a slow heartbeat."', 'Thump, splash, thump, splash. Somehow comforting after a noisy week.', 'shy'], ['"Think it\'s been turning since our parents were kids?"', 'Even longer! Wet oak smells like old rainstorms from ten summers ago.', 'smile']], 'smile'],
+    ['Look at the pink lotus buds peeking wide between the round green pads.', [['"They look like folded paper lanterns."', 'Morning lanterns floating across the water—I wish we could light one tonight.', 'smile'], ['"Which shade do you like best?"', 'The pale blush ones near the willow shade. Soft and quiet.', 'shy']], 'smile'],
+    ['Dragonflies love hovering right over the warm flat rocks.', [['"A red one just landed near your sleeve!"', 'Don\'t breathe—its wings look like stained glass in the sun.', 'surprised'], ['"Good luck for catching fireflies later."', 'Let\'s save our best wishes for dusk.', 'smile']], 'smile'],
+  ],
+  tea: [
+    ['Grandma Su says tea harvested before noon keeps half the sunlight inside it.', [['"No wonder it smells so warm and toasted."', 'Like sweet straw and green leaves cooled inside a ceramic teapot.', 'smile'], ['"Want to inspect a tender bud?"', 'Just one—look how bright pale green the curled tip is!', 'smile']], 'smile'],
+    ['Walking up the green terrace rows makes the whole valley look small.', [['"And everything smells like spring again."', 'Even in late summer! Green shoots have their own way of feeling new.', 'smile'], ['"Better view than from the market road."', 'Wait until dusk hits those terraced ridges—pure gold stripes.', 'smile']], 'smile'],
+    ['Don\'t step on the young shoots—Grandma Su notices every single footprint.', [['"Tiptoeing strictly on the dirt path!"', 'Good student. Maybe she\'ll reward you with extra dried jasmine later.', 'smile'], ['"She has eyes like a hawk."', 'And a nose like a bloodhound—nobody sneaks unripe peaches past her!', 'smile']], 'smile'],
+    ['See those white cotton shirts drying outside the tea shed?', [['"Clean cotton and warm roasted leaves."', 'That\'s my favorite hillside combination in the whole county.', 'smile'], ['"Feels like a postcard from Qinghe."', 'If someone painted this terrace, I\'d hang it right beside my desk.', 'shy']], 'smile'],
+    ['When breeze sweeps east, wild osmanthus mixes straight into the tea hedges.', [['"That\'s why people linger up here."', 'I could walk these two dirt lanes every Saturday without getting bored.', 'smile'], ['"Save some breath for sorting the tray!"', 'Okay—next time let\'s sort the green leaves side by side.', 'smile']], 'smile'],
+    ['Tiny wildflowers along the terrace edge bow whenever wind climbs the slope.', [['"Wave back to them."', 'See? They all leaned east together. Cheerful little hillside.', 'smile'], ['"Which scent surprised you most out here?"', 'Sweet honey tea right beneath the cool mountain breeze.', 'shy']], 'smile'],
+  ],
+  shrine: [
+    ['From this overlook you can count every tiled roof in Qinghe.', [['"Look—our courtyard lamps are already glowing."', 'Little amber dots lined up down by the bridge. Everything looks peaceful from here.', 'smile'], ['"Can you spot the schoolyard flagpole?"', 'Right beside the jasmine wall! So tiny from up this high.', 'smile']], 'smile'],
+    ['My mother burned incense up here once before she moved away.', [['"Old cedar and quiet sandalwood smoke."', 'It lingers even years later. Maybe prayers leave a gentle scent too.', 'shy'], ['"Did she make a wish for you?"', 'She wished I\'d always keep good company. Guess her wish worked.', 'smile']], 'shy'],
+    ['When the bronze bell rings up here, time seems to pause for a full second.', [['"Ring it gently together?"', 'On three—one, two, three... listen how soft and long it fades across the valley.', 'smile'], ['"What does the echo sound like?"', 'Like the whole village whispering goodnight back to the mountain.', 'shy']], 'smile'],
+    ['Someone keeps sweeping fallen pine needles cleanly off the stone archway steps.', [['"Probably the elders from Bamboo Lane."', 'That kindness is what I\'ll brag about most whenever people ask where I grew up.', 'smile'], ['"Want to tidy one corner stone?"', 'Look—cleared a whole patch beside the lantern. Feels respectful.', 'smile']], 'smile'],
+    ['Golden dusk makes the red shrine eaves glow brighter than lanterns.', [['"You look happy standing in that light."', 'Maybe it\'s just the sunset—or maybe it\'s having someone quiet beside me.', 'shy'], ['"Stay until the first star comes out?"', 'I\'d like that very much, Max.', 'smile']], 'smile'],
+    ['Listen to the late cicadas singing straight beneath the warm stone lanterns.', [['"Want to catch a few glowing fireflies?"', 'Yes! Just let them drift free again before the stars get bright.', 'smile'], ['"A warm goodbye song from summer."', 'Then let\'s listen nicely so we remember every note.', 'shy']], 'smile'],
+  ],
 };
+const RINE_LINES = Object.fromEntries(Object.entries(RINE_CHATS).map(([k, arr]) => [k, arr.map(x => x[0])]));
 const LING_LINES = ['I lent her my cassette. She said the tape smells like the shop. That\'s Rine for you.', 'She keeps a notebook. Not a diary, a scent diary. She writes down what each day smelled like.', 'Her dad says the bus to the city leaves at six, after the festival. Everyone knows.', 'Don\'t give her just any flower. She only likes the smells that mean something to her.'];
 const SU_LINES = ['In my day you gave a girl a handkerchief, and that was that.', 'Orange soda, one mao. Mosquito coil, two. Don\'t waste your money on both.', 'The first colour TV in the village came last month. The whole square watched the same opera. Nobody went home.'];
 // ---------- 2-person walk-along object dialogues (OMORI / Faraway Town style) ----------
@@ -960,7 +1038,7 @@ const CLOSE = [
   'That autumn she wrote: "I told my mother about you. She said: invite him. So come for the Spring Festival." You went. You were so nervous you forgot your own name. She said it for you.'];
 
 // ---------- state ----------
-const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, lastSpawnHour: 7, att: 0, voice: 0, money: 0, inv: {}, fish: 0, bottle: null, known: new Set(), given: new Set(), clues: new Set(), shared: new Set(), guided: new Set(), banter: new Set(), companion: '', talked: {}, flags: {}, promise: false, festival: false, done: false,
+const S = { mode: 'title', ch: 1, day: 1, min: 7 * 60, lastSpawnHour: 7, att: 0, voice: 0, money: 0, inv: {}, fish: 0, bottle: null, known: new Set(), given: new Set(), clues: new Set(), shared: new Set(), guided: new Set(), banter: new Set(), companion: '', talked: {}, chatIdx: {}, chatDay: {}, flags: {}, promise: false, festival: false, done: false,
   date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false }, letter: false, photo: false, catFed: false, sniffDay: 0, memories: [], bond: 0, ending: '' };
 const has = f => !!S.flags[f];
 const flag = f => { S.flags[f] = true; };
@@ -1001,6 +1079,7 @@ function restore(d) {
   const dp = Array.isArray(d.picks) ? d.picks : [];
   Object.assign(S, src, {
     known: new Set(src.known || []), given: new Set(src.given || []), clues: new Set(src.clues || []), shared: new Set(src.shared || []), guided: new Set(src.guided || []), banter: new Set(src.banter || []), companion: src.companion || '',
+    chatIdx: src.chatIdx || {}, chatDay: src.chatDay || {},
     flags: src.flags || {}, voice: src.voice || 0, memories: src.memories || [], bond: src.bond || 0,
     lastSpawnHour: typeof src.lastSpawnHour === 'number' ? src.lastSpawnHour : Math.floor((src.min || 420) / 60),
     date: { ask: false, day: 0, on: false, evening: false, spark: 0, stops: {}, done: false, missed: false, ...(src.date || {}) },
@@ -1167,7 +1246,7 @@ room('home', 9, 7, 'Your house', WOOD, ['village', 6, 32.7], () => {
   NPC('Mom', { skin: SKIN, hair: '#3a2a1a', top: '#8a5a7a', legs: '#4a4a5a', bun: true }, 'home', 9.5, 6.6, () => [], () => S.min < 21.5 * 60);
   personSprite('Dad', { skin: SKIN, hair: '#2b1d14', top: '#4a5a6a', legs: '#2a3a4a' }, 'home', 5.5, 6.6, {
     talk: () => talkDad(),
-    where: () => S.ch === 1 && S.day === 4 ? (!has('bike') && S.min < 12 * 60 ? ['village', 7.3, 32.5] : S.min < 20 * 60 ? ['home', 5.5, 6.6] : null)
+    where: () => S.ch === 1 && S.day === 4 ? (!has('bike') && S.min < 20 * 60 ? ['village', 7.3, 32.5] : S.min < 20 * 60 ? ['home', 5.5, 6.6] : null)
       : (S.ch === 1 && (S.day === 5 || S.day === 8 || S.day === 14) && S.min < 20 * 60) || (S.ch === 2 && S.min < 19 * 60) ? ['home', 5.5, 6.6] : null,
   });
 });
@@ -1384,15 +1463,20 @@ room('maggie', 10, 7, 'MAGGIE\'S TAYLOR', WOOD, SHOP_DOORS.maggie, () => {
       ]);
     }
     const opts = [];
+    if (!has('summerDress') && !has('dressGiven')) opts.push('Summer Dress (-10 mao)');
     if (!has('silkRibbon') && !has('ribbonGiven')) opts.push('Silk Hair Ribbon (-6 mao)');
     if (!has('handkerchief')) opts.push('Linen Handkerchief (-3 mao)');
     opts.push('Just admiring the dresses');
     say([
-      ['Maggie', 'Welcome to MAGGIE\'S TAYLOR! City skirts, summer collars, or a silk hair ribbon for someone special—everything stitched by hand.'],
+      ['Maggie', 'Welcome to MAGGIE\'S TAYLOR! City skirts, summer collars, stitched dresses, or a silk hair ribbon for someone special—everything made by hand.'],
       ['Max', '(Ask Maggie to tailor or wrap something?)', opts]
     ], i => {
       const ch = opts[i];
-      if (ch.startsWith('Silk Hair Ribbon')) {
+      if (ch.startsWith('Summer Dress')) {
+        if (S.money < 10) return say([['Maggie', 'Ten mao for stitched cotton and embroidered jasmine buds, dear. Help Grandma Su, pick oranges, or skip stones and come right back!']]);
+        S.money -= 10; flag('summerDress'); toast('Bought Summer Dress at MAGGIE\'S TAYLOR!', 3.5);
+        say([['Maggie', 'Look at those tiny cream jasmine stitches along the hem. Wrap it neat—she\'s going to beam the second she sees it!']]);
+      } else if (ch.startsWith('Silk Hair Ribbon')) {
         if (S.money < 6) return say([['Maggie', 'Six mao for pure silk, dear. Deliver some tofu or pick oranges in the village and come right back!']]);
         S.money -= 6; flag('silkRibbon'); toast('Bought Silk Hair Ribbon at MAGGIE\'S TAYLOR!', 3.5);
         say([['Maggie', 'Wrapped in tissue paper with a sprig of dried cedar. Give it to her before the festival!']]);
@@ -1400,7 +1484,7 @@ room('maggie', 10, 7, 'MAGGIE\'S TAYLOR', WOOD, SHOP_DOORS.maggie, () => {
         if (S.money < 3) return say([['Maggie', 'Three mao for hemmed linen, sweetie.']]);
         S.money -= 3; flag('handkerchief'); addVoice(1); toast('Bought Linen Handkerchief!', 3);
       } else {
-        say([['Maggie', 'A boy standing in a dress shop usually means a girl is about to get on a bus. Am I right?']]);
+        say([['Maggie', 'A boy standing in a dress shop usually means a girl is about to light up when she sees what he picked. Am I right?']]);
       }
     });
   };
@@ -1688,7 +1772,7 @@ makeMap('village', 84, 58, { name: 'Qinghe Village', start: [6, 33] }, () => {
     talk: () => talkKang(),
     where: () => {
       if (S.ch !== 1) return null;
-      if (S.day === 4) return !has('bike') && S.min < 12 * 60 ? ['village', 8.3, 32.5] : S.min >= 12 * 60 && S.min < 17 * 60 ? ['village', 54.6, 8.0] : S.min >= 18 * 60 && S.min < 21.5 * 60 ? ['village', 13.8, 23.2] : null;
+      if (S.day === 4) return !has('bike') && S.min < 20 * 60 ? ['village', 8.3, 32.5] : S.min >= 12 * 60 && S.min < 17 * 60 ? ['village', 54.6, 8.0] : S.min >= 18 * 60 && S.min < 21.5 * 60 ? ['village', 13.8, 23.2] : null;
       if (S.day === 7) return S.min >= 17 * 60 && S.min < 20 * 60 ? ['village', 54.6, 8.0] : null;
       if (S.day === 11) return S.min < 17 * 60 ? ['village', 12.2, 22.8] : null;
       if (S.day === 20) return S.min < 22 * 60 ? ['village', 14.0, 23.8] : null;
@@ -2159,14 +2243,22 @@ function goal() {
   if (S.festival) return 'Rine is waiting on the hill. The festival ends at ten.';
   if (d.evening) return 'Rine is waiting at the bridge. Catch fireflies.';
   if (d.on) return 'A date. The last bus home leaves at half past six.';
+  if (S.day === 1) return !S.talked.mom ? 'Talk to Mom by the stove inside your house.' : !S.talked.ever ? 'Meet Rine in Class 2 or at the hill at dusk.' : `Collect Qinghe's signature scents (${S.known.size}/9).`;
+  if (S.day === 2) return !has('tofuTaken') && S.min < 12 * 60 ? 'Talk to Mom at home for the tofu delivery.' : has('tofuTaken') && !has('helpedTofu2') && S.min < 12 * 60 ? 'Deliver warm tofu to Grandma Su at the square.' : 'Check Class 2 or explore Qinghe for Rine\'s scents.';
+  if (S.day === 3) return !S.known.has('rose') ? 'Ask Grandma Su about Rine\'s mother.' : !S.letter && !S.talked.post ? 'Talk to Postman Chen near the market square.' : 'Check Class 2 & gather scents for your Scent Diary.';
+  if (S.day === 4) return !has('bike') ? 'Meet Dad & Kang outside your house to fix the bicycle chain.' : !has('suTea4') ? 'Help Grandma Su sort tea leaves at the square.' : !has('lunch4Done') ? 'Talk to Dad inside your house before nightfall.' : 'Explore the West Tea Fields or visit the hill.';
   if (S.day === 5) return 'Rainy Sunday: study group at the Lin house. Talk to Dad before dusk.';
-  if (S.day === 8) return 'Talk to Uncle Lin about Misty Pine Ridge, and visit Rine up north in the afternoon.';
+  if (S.day === 6) return !has('arc_yu_1') && S.min >= 12 * 60 && S.min < 17 * 60 ? 'Visit Lotus Creek (East trail) to skip stones with Xiao Yu.' : `Collect Qinghe's signature scents (${S.known.size}/9). Festival is night 20.`;
+  if (S.day === 7) return !has('lav7Done') && S.min >= 12 * 60 && S.min < 17 * 60 ? 'Visit Rine in the Terraced Tea Fields (West trail).' : 'Visit Rine on the hill at dusk (17:00).';
+  if (S.day === 8) return !has('linPine8') ? 'Talk to Uncle Lin inside the Lin house about Misty Pine Ridge.' : 'Visit Rine up north at Misty Pine Ridge.';
   if (S.day === 9 && d.ask) return 'Today at 15:30: meet Rine at the bus stop.';
+  if (S.day === 10) return !has('arc_radio_2') ? 'Help Uncle Zhao tune his shortwave radio in the square.' : 'Visit Rine or gather scents around Qinghe.';
   if (S.day === 11) return !has('sq8Done') ? 'Go to the market square.' : !has('riv8Done') ? 'Find Rine by the river.' : 'Talk to Ling or explore before dusk.';
   if (S.day === 12) return 'Last bell of term: visit Class 2, then ask Ling about Hillside Shrine.';
   if (S.day === 13) return 'Visit Rine at the Hillside Shrine & Overlook at dusk.';
   if (S.day === 14) return 'Rainy afternoon: check on Rine at the Lin house and Dad at home.';
   if (S.day === 15) return 'Act III begins: ask Ling or Grandma Su for clues on any missing scents.';
+  if (S.day === 16) return !has('pine16Done') ? 'Visit Rine at Misty Pine Ridge (North trail).' : 'Check on neighbors & missing scents before dusk.';
   if (S.day === 17) return !has('lanternsHelped') ? 'Help Uncle Zhao string festival lanterns in Qinghe Square.' : 'Enjoy the square lanterns and check your Scent Diary.';
   if (S.day === 18) return 'Say goodbye at Class 2 and visit Rine at Hillside Shrine this evening.';
   if (S.day === 19) return !has('suit9Done') ? 'Visit the Lin house.' : !has('riv9Done') ? 'Find Rine by the river.' : 'Prepare your final bottle at your desk.';
@@ -2175,6 +2267,92 @@ function goal() {
   if (S.promise) return 'Festival night (day 20): be on the hill.';
   return `Collect Qinghe's signature scents (${S.known.size}/9). Festival is night 20.`;
 }
+// ---------- smart minimap mission pinpoint system ----------
+const VILLAGE_DOORS = { home: [6, 32.5, 'Your house'], lin: [21, 32.5, 'Lin house'], school: [12, 10.5, 'School'], shop: [18, 20.5, 'Su\'s shop'] };
+const TRAILHEADS = {
+  tea_fields: [2.2, 21.8, 'W→Tea'],
+  pine_ridge: [42.5, 2.2, 'N→Pine'],
+  lotus_creek: [81.0, 21.8, 'E→Creek'],
+  hill_shrine: [81.0, 6.8, 'NE→Shrine'],
+};
+const ZONE_EXITS = {
+  pine_ridge: [20.5, 29.2, 'S→Village'],
+  lotus_creek: [2.2, 16.0, 'W→Village'],
+  tea_fields: [41.2, 16.0, 'E→Village'],
+  hill_shrine: [2.2, 15.0, 'Village'],
+};
+function missionTarget() {
+  const [rm, rx, ry] = rineSpot();
+  if (S.ch === 2) {
+    if (S.memories.length === 3 && S.min >= 17 * 60) return { map: 'village', x: 53.3, y: 7.7, label: 'Hill' };
+    return { map: rm, x: rx, y: ry, label: 'Rine' };
+  }
+  if (S.festival) return (!S.bottle && !S.promise) ? { map: 'home', x: 9.0, y: 3.4, label: 'Desk' } : { map: 'village', x: 53.3, y: 7.7, label: 'Rine' };
+  if (S.date.evening) return { map: 'village', x: 33.5, y: 22.9, label: 'Bridge' };
+  if (S.date.on) {
+    if (S.min >= 17 * 60 + 30) return { map: 'town', x: 4.5, y: 22.5, label: 'Bus' };
+    if (!S.date.stops.cinema) return { map: 'cinema', x: 6.5, y: 5.5, label: 'Cinema' };
+    if (!S.date.stops.photo) return { map: 'photo', x: 4.5, y: 3.4, label: 'Photo' };
+    if (!S.date.stops.maggie) return { map: 'maggie', x: 6.8, y: 5.4, label: 'Maggie' };
+    if (!S.date.stops.flower) return { map: 'flower', x: 6.0, y: 4.4, label: 'Flowers' };
+    if (!S.date.stops.pond) return { map: 'town', x: 23.5, y: 44.5, label: 'Pond' };
+    return { map: 'town', x: 4.5, y: 22.5, label: 'Bus' };
+  }
+  if (S.day === 1) return !S.talked.mom ? { map: 'home', x: 9.5, y: 6.6, label: 'Mom' } : !S.talked.ever ? { map: rm, x: rx, y: ry, label: 'Rine' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 2) return (!has('tofuTaken') && S.min < 12 * 60) ? { map: 'home', x: 9.5, y: 6.6, label: 'Mom' } : (has('tofuTaken') && !has('helpedTofu2') && S.min < 12 * 60) ? { map: 'village', x: 15.2, y: 23.1, label: 'Su' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 3) return !S.known.has('rose') ? { map: 'village', x: 15.2, y: 23.1, label: 'Su' } : (inClass() && !has('examDone')) ? { map: 'school', x: 9.5, y: 4.7, label: 'Class 2' } : (!S.letter && !S.talked.post) ? { map: 'village', x: 13.2, y: 20.4, label: 'Chen' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 4) return !has('bike') ? { map: 'village', x: 7.3, y: 32.5, label: 'Dad & Kang' } : !has('suTea4') ? { map: 'village', x: 15.2, y: 23.1, label: 'Su' } : (S.min >= 12 * 60 && S.min < 17 * 60 && !has('hill4Done')) ? { map: 'village', x: 53.3, y: 7.7, label: 'Hill' } : !has('lunch4Done') ? { map: 'home', x: 5.5, y: 6.6, label: 'Dad' } : { map: 'tea_fields', x: 14.0, y: 16.8, label: 'Tea' };
+  if (S.day === 5) return (!has('zhang5Done') || !has('diaryDone')) ? { map: 'lin', x: 9.4, y: 6.6, label: 'Lin house' } : !has('dad5Done') ? { map: 'home', x: 5.5, y: 6.6, label: 'Dad' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 6) return (!has('arc_yu_1') && S.min >= 12 * 60 && S.min < 17 * 60) ? { map: 'lotus_creek', x: 21.2, y: 23.0, label: 'Creek' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 7) return (!has('lav7Done') && S.min >= 12 * 60 && S.min < 17 * 60) ? { map: 'tea_fields', x: 27.5, y: 20.0, label: 'Tea' } : (!has('hill7Done') && S.min >= 17 * 60) ? { map: 'village', x: 53.3, y: 7.7, label: 'Hill' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 8) return !has('linPine8') ? { map: 'lin', x: 7.5, y: 5.5, label: 'Uncle Lin' } : !has('pine8Done') ? { map: 'pine_ridge', x: 20.5, y: 8.2, label: 'Pine' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 9) return (S.date.ask && !S.date.done) ? { map: 'village', x: 10.2, y: 40.2, label: 'Bus' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 10) return !has('arc_radio_2') ? { map: 'village', x: 16.4, y: 23.7, label: 'Zhao' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 11) return !has('sq8Done') ? { map: 'village', x: 13.5, y: 22.8, label: 'Square' } : !has('riv8Done') ? { map: 'village', x: 34.0, y: 20.5, label: 'Bridge' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 12) return (inClass() && !has('notebookDone')) ? { map: 'school', x: 9.5, y: 4.7, label: 'Class 2' } : !has('shrineHint12') ? { map: 'village', x: 12.5, y: 23.6, label: 'Ling' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 13) return !has('shrine13Done') ? { map: 'hill_shrine', x: 27.5, y: 15.5, label: 'Shrine' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 14) return !has('plan14Done') ? { map: 'lin', x: 9.4, y: 6.6, label: 'Rine' } : !has('dad14Done') ? { map: 'home', x: 5.5, y: 6.6, label: 'Dad' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 15) {
+    const miss = NOTES.find(k => !S.clues.has(k) && !S.known.has(k));
+    if (miss) return { map: 'village', x: 12.5, y: 23.6, label: 'Ling' };
+    return { map: rm, x: rx, y: ry, label: 'Rine' };
+  }
+  if (S.day === 16) return !has('pine16Done') ? { map: 'pine_ridge', x: 20.5, y: 8.2, label: 'Pine' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 17) return !has('lanternsHelped') ? { map: 'village', x: 16.4, y: 23.7, label: 'Zhao' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 18) return !has('desk18Done') ? { map: 'school', x: 9.5, y: 4.7, label: 'Class 2' } : !has('shrine18Done') ? { map: 'hill_shrine', x: 27.5, y: 15.5, label: 'Shrine' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 19) return !has('suit9Done') ? { map: 'lin', x: 9.4, y: 6.6, label: 'Lin house' } : !has('riv9Done') ? { map: 'village', x: 34.0, y: 20.5, label: 'Bridge' } : !S.bottle ? { map: 'home', x: 9.0, y: 3.4, label: 'Desk' } : { map: rm, x: rx, y: ry, label: 'Rine' };
+  if (S.day === 20) return (!S.bottle && !S.promise) ? { map: 'home', x: 9.0, y: 3.4, label: 'Desk' } : { map: 'village', x: 53.3, y: 7.7, label: 'Hill' };
+  return { map: rm, x: rx, y: ry, label: 'Rine' };
+}
+function secondaryTarget() {
+  if (S.ch !== 1 || S.festival || S.date.on || S.date.evening) return null;
+  const unshared = NOTES.find(k => S.inv[k] && !S.shared.has(k));
+  if (unshared) { const [rm, rx, ry] = rineSpot(); return { map: rm, x: rx, y: ry, label: 'Share' }; }
+  const miss = NOTES.find(k => !S.known.has(k));
+  if (!miss) return null;
+  if (SPOTS[miss] && SPOTS[miss][0]) return { map: 'village', x: SPOTS[miss][0][0], y: SPOTS[miss][0][1], label: SHORT_ING[miss] || miss };
+  for (const [zid, arr] of Object.entries(ZONE_SPOTS)) {
+    const f = arr.find(([k]) => k === miss);
+    if (f) return { map: zid, x: f[1], y: f[2], label: SHORT_ING[miss] || miss };
+  }
+  return null;
+}
+function resolvePin(t) {
+  if (!t || !cur) return null;
+  if (t.map === cur.id) return { x: t.x, y: t.y, label: t.label, direct: true };
+  if (cur.id === 'village') {
+    if (VILLAGE_DOORS[t.map]) return { x: VILLAGE_DOORS[t.map][0], y: VILLAGE_DOORS[t.map][1], label: t.label, direct: false };
+    if (TRAILHEADS[t.map]) return { x: TRAILHEADS[t.map][0], y: TRAILHEADS[t.map][1], label: TRAILHEADS[t.map][2], direct: false };
+    if (t.map === 'town' || SHOP_DOORS[t.map]) return { x: 10.7, y: 41.2, label: 'Bus→' + t.label, direct: false };
+  }
+  if (cur.id === 'town') {
+    if (SHOP_DOORS[t.map]) return { x: SHOP_DOORS[t.map][1], y: SHOP_DOORS[t.map][2], label: t.label, direct: false };
+    return { x: 4.5, y: 22.5, label: 'Bus→Village', direct: false };
+  }
+  if (ZONE_EXITS[cur.id]) return { x: ZONE_EXITS[cur.id][0], y: ZONE_EXITS[cur.id][1], label: ZONE_EXITS[cur.id][2], direct: false };
+  return null;
+}
+const missionPin = () => resolvePin(missionTarget());
 // ---------- picture + text guide card (new map, new activity, new day) ----------
 const GUIDE_KEY = 'qinghe-1986-guides';
 let guidesOn = (() => { try { return localStorage.getItem(GUIDE_KEY) !== '0'; } catch { return true; } })();
@@ -2186,7 +2364,7 @@ const MAP_GUIDES = {
   lin: { title: 'The Lin House', body: 'Rine and Uncle Lin live here. Look closely at photos, Uncle Lin\'s thermos, and Rine\'s Scent Diary.', tipDesktop: 'E — talk or inspect', tipMobile: 'ACT — talk or inspect', art: 'lin' },
   shop: { title: 'Grandma Su\'s Shop', body: 'Sell spare botanicals or buy 1986 snacks and mosquito coils here when the counter is open.', tipDesktop: 'E — talk at counter', tipMobile: 'ACT — talk at counter', art: 'shop' },
   town: { title: 'Qinghe Town', body: 'Three nostalgia districts! Visit shops along Commercial Ave & Middle Alley, or gather blooms in Lakeside Park.', tipDesktop: 'Enter doors or sit on benches', tipMobile: 'Walk into doors · ACT on shops', art: 'town' },
-  maggie: { title: 'MAGGIE\'S TAYLOR', body: 'Buy a Crimson Silk Hair Ribbon for 6 mao to gift to Rine — she even ties it in class!', tipDesktop: 'E — talk to Maggie', tipMobile: 'ACT — talk to Maggie', art: 'maggie' },
+  maggie: { title: 'MAGGIE\'S TAYLOR', body: 'Buy an embroidered Summer Dress (10 mao) or Crimson Silk Hair Ribbon (6 mao) to gift to Rine — she loves them!', tipDesktop: 'E — talk to Maggie', tipMobile: 'ACT — talk to Maggie', art: 'maggie' },
   flower: { title: 'Qinghe Flower Shop', body: 'Pick up fresh botanical stems or a tied Wildflower Bouquet to gift to Rine.', tipDesktop: 'E — talk to Florist A-Lan', tipMobile: 'ACT — talk to Florist A-Lan', art: 'flower' },
   barber: { title: 'Red Star Barber Shop', body: 'Uncle Chen offers a neat 2-mao trim that boosts your confidence and Rine\'s attention.', tipDesktop: 'E — talk to Uncle Chen', tipMobile: 'ACT — talk to Uncle Chen', art: 'town_shop' },
   cassettes: { title: 'Silver Sound Cassettes', body: 'Browse 1986 cassette tapes from Teresa Teng & classic films with Boss Wu.', tipDesktop: 'E — talk to Boss Wu', tipMobile: 'ACT — talk to Boss Wu', art: 'town_shop' },
@@ -2427,8 +2605,9 @@ function showDayGuide(force = false) {
 }
 let hudHtml = '';
 function hud() {
-  const h = Math.floor(S.min / 60), m = Math.floor(S.min % 60);
-  const html = `<div class="cal"><b>${S.ch === 2 ? 1987 : 1986}</b><i>${S.day}</i><s>of ${DAYS[S.ch]}</s></div><div class="slip panel"><div class="now">${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${phase()}</div><div class="place">${cur.name || ''}${S.companion ? ' · With ' + (S.companion === 'rine' ? 'Rine' : 'Ling') : ''}</div><div class="goal">${goal()}</div></div>`;
+  const h = Math.floor(S.min / 60), m = Math.floor(S.min % 60), mp = missionPin();
+  const pinLine = mp && cur.outdoor ? ` · ★ ${mp.label}` : (missionTarget() && !cur.outdoor ? ` · ★ ${missionTarget().label}` : '');
+  const html = `<div class="cal"><b>${S.ch === 2 ? 1987 : 1986}</b><i>${S.day}</i><s>of ${DAYS[S.ch]}</s></div><div class="slip panel"><div class="now">${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${phase()}${pinLine}</div><div class="place">${cur.name || ''}${S.companion ? ' · With ' + (S.companion === 'rine' ? 'Rine' : 'Ling') : ''}</div><div class="goal">${goal()}</div></div>`;
   if (html !== hudHtml) $('hud').innerHTML = hudHtml = html;
   if (uiMode !== 'mobile') return;
   const owned = Object.keys(ING).filter(k => S.inv[k]);
@@ -2442,6 +2621,7 @@ function hud() {
       S.letter && 'Letter',
       S.photo && 'Photo',
       has('carryingTofu') && 'Tofu',
+      has('summerDress') && !has('dressGiven') && 'Dress',
       has('silkRibbon') && !has('ribbonGiven') && 'Ribbon',
       has('bouquet') && !has('bouquetGiven') && 'Bouquet',
       has('luckyStone') && 'Stone',
@@ -2456,6 +2636,7 @@ const keepsakes = () => [
   S.letter && 'A letter for the Lin family',
   S.photo && 'A photograph',
   has('carryingTofu') && 'Warm tofu basket (for Grandma Su)',
+  has('summerDress') && !has('dressGiven') && 'Summer dress (Maggie\'s Taylor)',
   has('silkRibbon') && !has('ribbonGiven') && 'Silk hair ribbon (Maggie\'s Taylor)',
   has('bouquet') && !has('bouquetGiven') && 'Wildflower bouquet',
   has('luckyStone') && 'Xiao Yu\'s lucky creek stone',
@@ -2466,14 +2647,50 @@ function drawMini() {
   $('mini').style.display = cur.outdoor ? 'block' : 'none'; if (!cur.outdoor) return;
   const ms = Math.min(3, 192 / cur.W, 132 / cur.H), mw = cur.W * ms, mh = cur.H * ms, ox = (192 - mw) / 2, oy = (132 - mh) / 2;
   mm.fillStyle = '#efe3c4'; mm.fillRect(0, 0, 192, 132); mm.drawImage(cur.mm, 0, 0, cur.W * 3, cur.H * 3, ox, oy, mw, mh);
-  for (const p of people) if (p.m.visible && p.map === cur.id) { mm.fillStyle = '#000'; mm.fillRect(ox + p.x * ms - 2, oy + p.y * ms - 2, 5, 5); mm.fillStyle = p === max ? '#fff' : p === rine ? '#ff6f91' : '#ffe14d'; mm.fillRect(ox + p.x * ms - 1, oy + p.y * ms - 1, 3, 3); }
+  const pulse = .5 + .5 * Math.sin(performance.now() / 240);
+  // Secondary soft clue dot (unshared scent / active missing botanical)
+  const mt = missionTarget(), st = secondaryTarget(), sp = st && (!mt || st.map !== mt.map || Math.hypot(st.x - mt.x, st.y - mt.y) > 2.5) ? resolvePin(st) : null;
+  if (sp) {
+    const sx = ox + sp.x * ms, sy = oy + sp.y * ms;
+    mm.fillStyle = '#14303a'; mm.beginPath(); mm.arc(sx, sy, 4, 0, 6.28); mm.fill();
+    mm.fillStyle = '#6ce0ff'; mm.beginPath(); mm.arc(sx, sy, 2.5, 0, 6.28); mm.fill();
+  }
+  // NPC dots (Max drawn on top so MC is always visible on every map)
+  for (const p of people) if (p !== max && p.m.visible && p.map === cur.id) {
+    mm.fillStyle = '#000'; mm.fillRect(ox + p.x * ms - 2, oy + p.y * ms - 2, 5, 5);
+    mm.fillStyle = p === rine ? '#ff6f91' : '#ffe14d'; mm.fillRect(ox + p.x * ms - 1, oy + p.y * ms - 1, 3, 3);
+  }
+  // Primary pulsing mission pinpoint diamond + short label
+  const mp = resolvePin(mt);
+  if (mp) {
+    const px = Math.max(8, Math.min(184, ox + mp.x * ms)), py = Math.max(8, Math.min(124, oy + mp.y * ms));
+    const r = 4.5 + pulse * 3.5;
+    mm.strokeStyle = `rgba(220,50,47,${.45 + .5 * pulse})`; mm.lineWidth = 2;
+    mm.beginPath(); mm.arc(px, py, r, 0, 6.28); mm.stroke();
+    mm.save(); mm.translate(px, py); mm.rotate(Math.PI / 4);
+    mm.fillStyle = '#3a120c'; mm.fillRect(-4.5, -4.5, 9, 9);
+    mm.fillStyle = '#ffd24a'; mm.fillRect(-3.2, -3.2, 6.4, 6.4);
+    mm.restore();
+    if (mp.label) {
+      mm.font = 'bold 9px monospace';
+      const tw = mm.measureText(mp.label).width;
+      const lx = Math.max(2, Math.min(190 - tw - 4, px - tw / 2 - 2));
+      const ly = py > 18 ? py - 15 : py + 7;
+      mm.fillStyle = 'rgba(42,24,14,.86)'; mm.fillRect(lx, ly, tw + 4, 11);
+      mm.fillStyle = '#ffe99c'; mm.textAlign = 'left'; mm.fillText(mp.label, lx + 2, ly + 8.5);
+    }
+  }
+  // MC white indicator ALWAYS drawn at current (max.x, max.y) on every outdoor map
+  const mx = ox + max.x * ms, my = oy + max.y * ms;
+  mm.fillStyle = '#000'; mm.fillRect(mx - 3, my - 3, 6, 6);
+  mm.fillStyle = '#ffffff'; mm.fillRect(mx - 2, my - 2, 4, 4);
 }
 
 // ---------- moving between maps ----------
 function flash() { const f = $('flash'); f.style.transition = 'none'; f.style.opacity = 1; requestAnimationFrame(() => { f.style.transition = 'opacity .25s'; f.style.opacity = 0; }); }
 function go(id, x, y, opt) {
   const m = MAPS[id]; if (!m) return console.error('no map', id);
-  cur.group.visible = false; cur = m; m.group.visible = true; m.group.add(max.m); max.x = x; max.y = y; max.moving = false; max.running = false;
+  cur.group.visible = false; cur = m; m.group.visible = true; m.group.add(max.m); max.map = id; max.x = x; max.y = y; max.moving = false; max.running = false;
   zoomNow = zoomGoal(); applyZoom();
   trail.length = 0; const comp = activeCompanion(); if (comp) { comp.x = x - .85; comp.y = y; comp.map = id; trail.push([x - .85, y]); }
   flash(); toast(m.name, 2.5); save(); parts.length = 0; if (booted) sfx('door');
@@ -2569,20 +2786,61 @@ function talkRine() {
     });
   }
   if (S.bottle) return giveBottle();
+  if (has('summerDress') && !has('dressGiven')) {
+    flag('dressGiven'); delete S.flags.summerDress; addAtt(12); addVoice(2); S.talked.rine = S.day;
+    const v = ((S.day + S.att) % 3);
+    const lines = [
+      [
+        ['Max', '(You hand over the soft folded cotton dress from MAGGIE\'S TAYLOR. Fresh lavender tissue slips onto your palm.)'],
+        ['Rine', 'Wait—a summer dress with embroidered jasmine buds?! Max, you actually had Auntie Maggie sew this for me?', null, 'surprised'],
+        ['Rine', '(Her eyes shine brighter than the lantern lamps.) I\'m going to wear this to the festival—watch me twirl!', null, 'smile'],
+      ],
+      [
+        ['Max', '(Cream cotton, tiny gold buttons, and stitched jasmine petals along the hem.)'],
+        ['Rine', 'Oh... it\'s the prettiest thing I\'ve ever held. How did you pick the exact color I love?', null, 'surprised'],
+        ['Rine', '(She hugs the parcel carefully against her chest, smiling wide.) Thank you, Max. Really, truly thank you.', null, 'smile'],
+      ],
+      [
+        ['Max', '(The tissue paper smells faintly of Maggie\'s cedar box and summer rain.)'],
+        ['Rine', 'Is this really for me? Wait—my cheeks are burning, don\'t tease!', null, 'shy'],
+        ['Rine', 'You didn\'t have to spend all your errand money on me... I love it so much.', null, 'smile'],
+      ],
+    ][v];
+    return say(lines, () => toast('Rine loved the Summer Dress! (+12♥)', 4));
+  }
   if (has('silkRibbon') && !has('ribbonGiven')) {
     flag('ribbonGiven'); delete S.flags.silkRibbon; addAtt(8); addVoice(1); S.talked.rine = S.day;
-    return say([
-      ['Max', '(You hold out the crimson tissue parcel from MAGGIE\'S TAYLOR. Dried cedar drifts out as she opens it.)'],
-      ['Rine', 'A silk hair ribbon...? Wait—you went all the way to Maggie\'s shop in town for this?'],
-      ['Rine', '(She ties it gently around her ponytail, cheeks warm.) Now don\'t stare at the back of my head in class—or wait. Maybe you are allowed to.']
-    ]);
+    const v = ((S.day + S.att) % 3);
+    const lines = [
+      [
+        ['Max', '(You hold out the crimson tissue parcel from MAGGIE\'S TAYLOR. Dried cedar drifts out as she opens it.)'],
+        ['Rine', 'A crimson silk hair ribbon...? Wait—you went all the way to Maggie\'s shop in town for this?', null, 'surprised'],
+        ['Rine', '(She ties it neatly into her ponytail, beaming brightly.) There! How does it look? You\'re definitely allowed to smile too.', null, 'smile'],
+      ],
+      [
+        ['Max', '(A folded square of tissue holding a ribbon smooth as creek water.)'],
+        ['Rine', 'Oh! I saw this silk roll in Auntie Maggie\'s window once... you really remembered?', null, 'surprised'],
+        ['Rine', '(She smoothes the ribbon ends against her collar, eyes happy and shy.) Best gift I got all summer, Max.', null, 'shy'],
+      ],
+      [
+        ['Max', '(Crimson silk catches the sunlight right between your hands.)'],
+        ['Rine', 'For me? Thank you, Max! It matches the red festival lanterns!', null, 'smile'],
+        ['Rine', '(She laughs softly and pins it neatly.) Now I\'ll think of Qinghe every time I tie my hair.', null, 'smile'],
+      ],
+    ][v];
+    return say(lines, () => toast('Rine loved the Silk Hair Ribbon!', 4));
   }
   if (has('bouquet') && !has('bouquetGiven')) {
     flag('bouquetGiven'); delete S.flags.bouquet; addAtt(6); S.talked.rine = S.day;
-    return say([
+    const v = (S.day % 2);
+    const lines = v === 0 ? [
       ['Max', '(You hand her the kraft-paper bouquet from Qinghe Flower Shop.)'],
-      ['Rine', '(She buries her nose in the stems and smiles.) Roses, jasmine, and wildflowers all in one bundle... You actually remembered every flower I liked.']
-    ]);
+      ['Rine', '(She buries her nose in the stems and smiles.) Roses, jasmine, and wildflowers all in one bundle... You actually remembered every flower I liked.', null, 'smile']
+    ] : [
+      ['Max', '(Freshly tied blooms wrapped in brown paper and hemp twine.)'],
+      ['Rine', 'They\'re still cool with morning water! Thank you, Max—my whole desk is going to smell like summer.', null, 'smile']
+    ];
+    return say(lines, () => toast('Rine loved the Wildflower Bouquet!', 4));
   }
   const shareKey = S.talked.ever ? NOTES.find(k => S.inv[k] && !S.shared.has(k)) : null;
   if (shareKey) {
@@ -2597,13 +2855,7 @@ function talkRine() {
   }
   if (S.companion === 'rine' && !S.date.on && !S.date.evening) {
     const curPlaceKey = cur.id === 'pine_ridge' ? 'pine' : cur.id === 'lotus_creek' ? 'lotus' : cur.id === 'tea_fields' ? 'tea' : cur.id === 'hill_shrine' ? 'shrine' : cur.id === 'school' ? 'school' : cur.id === 'lin' ? 'home' : place;
-    const line = (RINE_LINES[curPlaceKey] || RINE_LINES.hill)[(S.banter.size + S.day) % 3];
-    return say([
-      ['Rine', line],
-      ['Max', `(Rine is walking with you. ${S.banter.size ? `You have shared ${S.banter.size} moment${S.banter.size === 1 ? '' : 's'} together.` : 'Inspect trees, shops, or benches nearby.'})`, ['Keep walking together', 'Let\'s head back for now']]
-    ], i => {
-      if (i === 1) { stopCompanion('Rine heads back to her spot.'); say([['Rine', 'Okay. Tell me if you find a new scent down the lane!']]); }
-    });
+    return runRineChat(curPlaceKey, { companionMode: true });
   }
   if (first) addAtt(5);
   S.talked.rine = S.day;
@@ -2649,18 +2901,44 @@ function talkRine() {
     return say([['Rine', 'Thank you for... nothing, on Day 9. The truck was loud, Max. You weren\'t there.']]);
   }
   const ls = [];
-  if (S.att >= 10 && first && place === 'hill') ls.push(['Rine', 'Oh. You again. Good.']);
-  ls.push(['Rine', (RINE_LINES[place] || RINE_LINES.hill)[(S.att + S.day) % 3]]);
+  if (S.att >= 10 && first && place === 'hill') ls.push(['Rine', 'Oh. You again. Good.', null, 'smile']);
+  if (has('dressGiven') && first && ((S.day + S.att) % 3 === 0)) ls.push(['Rine', 'I wore the summer dress you got me from Maggie\'s! Every auntie on the lane stopped to smile.', null, 'smile']);
+  else if (has('ribbonGiven') && first && ((S.day + S.att) % 3 === 1)) ls.push(['Rine', 'Look—still wearing the crimson ribbon! Makes the wind feel brighter.', null, 'smile']);
   const asked = maybeAskDate(ls);
-  const walkReady = !asked && !S.date.ask && !S.companion && !inClass() && S.min >= 12 * 60 && S.min < 19 * 60 + 30 && (S.day >= 6 || S.att >= 12);
-  if (!asked && S.day >= 4 && S.day <= 8 && S.att < 15 && !S.date.done) {
-    ls.push(['Rine', 'You\'re looking at me like you want to say something.'], ['Rine', '...Ask me when you mean it.']);
+  if (asked) {
+    ls.unshift(['Rine', (RINE_LINES[place] || RINE_LINES.hill)[(S.chatIdx[place] || 0) % (RINE_LINES[place] || RINE_LINES.hill).length], null, 'smile']);
+    return say(ls, i => { if (i === 0) return askOut(); });
   }
-  if (walkReady) ls.push(['Max', '(Ask Rine to walk around Qinghe with you?)', ['"Walk with me for a bit?"', '"See you later."']]);
-  say(ls, i => {
-    if (asked && i === 0) return askOut();
-    if (walkReady && i === 0) { startCompanion('rine'); return say([['Rine', 'Sure! Let\'s see what Qinghe smells like together.']]); }
-    if (S.att < 22) hint('hill', 'Rine goes to the hill every evening. She only opens up to people she notices.');
+  const walkReady = !S.date.ask && !S.companion && !inClass() && S.min >= 12 * 60 && S.min < 19 * 60 + 30 && (S.day >= 6 || S.att >= 12);
+  return runRineChat(place, { prefix: ls, walkReady, first });
+}
+function runRineChat(place, opt = {}) {
+  const pool = RINE_CHATS[place] || RINE_CHATS.hill;
+  const idx = (S.chatIdx[place] || 0) % pool.length;
+  S.chatIdx[place] = (idx + 1) % pool.length;
+  const [opener, replies, mood] = pool[idx];
+  const labels = replies.map(r => r[0]);
+  if (opt.companionMode) labels.push('Let\'s head back for now');
+  else if (opt.walkReady) labels.push('"Walk around Qinghe with me?"');
+  const script = [...(opt.prefix || []), ['Rine', opener, null, mood || 'smile'], ['Max', opt.companionMode ? '(Keep chatting while walking?)' : '(How do you reply?)', labels]];
+  const dailyBonus = S.chatDay[place] !== S.day;
+  return say(script, i => {
+    if (opt.companionMode && i === replies.length) {
+      stopCompanion('Rine heads back to her spot.');
+      return say([['Rine', 'Okay. Tell me if you find a new scent down the lane!', null, 'smile']]);
+    }
+    if (opt.walkReady && i === replies.length) {
+      startCompanion('rine');
+      return say([['Rine', 'Sure! Let\'s see what Qinghe smells like together.', null, 'smile']]);
+    }
+    const r = replies[i] || replies[0];
+    if (dailyBonus) { S.chatDay[place] = S.day; addAtt(2); }
+    if (!r[0].startsWith('(')) addVoice(1);
+    const out = [['Rine', r[1], null, r[2] || 'smile']];
+    if (!opt.companionMode && S.day >= 4 && S.day <= 8 && S.att < 15 && !S.date.done && !S.date.ask && idx === 0) {
+      out.push(['Max', '(Keep talking to her and sharing scents—she\'s warming up fast!)']);
+    }
+    say(out, () => { if (!opt.companionMode && S.att < 22) hint('hill', 'Rine goes to the hill every evening. Chat with her across different spots!'); });
   });
 }
 function offerRineWalk() {
@@ -4265,7 +4543,10 @@ function press(k) {
       if (isGo(k)) return pick(oi);
       return;
     }
-    if (isGo(k)) typed < full.length ? typed = full.length : nextLine();
+    if (isGo(k)) {
+      if (typed < full.length) { typed = full.length; $('txt').textContent = full; if (opts) drawOpts(); }
+      else nextLine();
+    }
     return;
   }
   if (S.mode === 'craft') return craftKey(k);
@@ -4863,7 +5144,7 @@ async function bootGame() {
   $('begin').style.display = 'block';
   $('titleBtns').style.display = 'flex';
   applyAudioPrefs(); applyHudPref(); applyRunPref(); applyGuidesPref(); setUIMode(uiMode, true); initCapacitor();
-  if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, swayers, DAYS, ING, CORE_NOTES, NOTES, CLUES, COMPANION_BANTER, worldAct, signpostTravel, clue, arcProgress, activeCompanion, startCompanion, stopCompanion, teaSortGame, skipGame, radioGame, shrineFireflyGame, play, S, max, rine, ling, people, picks, go, clock, respawnNotesHourly, showGuide, hideGuide, showDayGuide, get guideOpen() { return guideOpen; }, get guidesOn() { return guidesOn; }, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
+  if (new URLSearchParams(location.search).has('debug')) window.G = { VERSION, MAPS, TREES, swayers, DAYS, ING, CORE_NOTES, NOTES, CLUES, COMPANION_BANTER, RINE_CHATS, worldAct, signpostTravel, missionTarget, missionPin, secondaryTarget, resolvePin, clue, arcProgress, activeCompanion, startCompanion, stopCompanion, teaSortGame, skipGame, radioGame, shrineFireflyGame, play, S, max, rine, ling, people, picks, go, clock, respawnNotesHourly, showGuide, hideGuide, showDayGuide, get guideOpen() { return guideOpen; }, get guidesOn() { return guidesOn; }, sleep, sitWait, nextDay, toast, save, exportSave, importSaveText, setUIMode, openSettings, openDiary, toggleHud, toggleRunMode, setRunMode(on, silent) { runMode = !!on; applyRunPref(); if (!silent) toast(runMode ? 'Run mode' : 'Walk mode', 2); }, get runMode() { return runMode; }, get running() { return isRunning(); }, get moveSpeed() { return isRunning() ? 7.2 : 4.2; }, has, flag, talkRine, talkDad, talkKang, talkMom, talkLing, talkSu, festivalTalk, photo, finish, say, get hudMin() { return hudMin; }, get diaryOpen() { return diaryOpen; }, get settingsOpen() { return settingsOpen; }, get audioPrefs() { return { muted, music: volMusic, sfx: volSfx }; }, setAudioPrefs(o) { if ('muted' in o) muted = !!o.muted; if ('music' in o) volMusic = clampVol(o.music, volMusic); if ('sfx' in o) volSfx = clampVol(o.sfx, volSfx); applyAudioPrefs(); }, get sfxLog() { return sfxLog; }, person, viewTex, nearest, get fxStats() { return fxStats; }, get portraitInfo() { return { visible: $('portrait').style.display === 'block', who: dlgWho, expr: dlgExpr, key: portraitKey }; }, get uiMode() { return uiMode; }, get mg() { return mg; }, get cur() { return cur; }, get opts() { return opts; }, get theme() { return theme; }, get notes() { return notes; }, get audio() { return actx; }, get muted() { return muted; } };   // for automated smoke tests
   requestAnimationFrame(frame);
 }
 bootGame().catch(err => { console.error(err); setLoad(0, 'Load error: ' + (err && err.message || err)); });

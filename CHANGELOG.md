@@ -2,6 +2,12 @@
 
 All notable updates and beta releases for **The Scent of 1986** (`qinghe-1986`).
 
+## [Beta v1.1.1] - 2026-12-22
+- **Minimap MC Dot Fix & Smart Mission Pinpoints**: Fixed `max.map` never updating in `go()`, which caused Max's white minimap dot to disappear outside Qinghe Village. Added a pulsing gold/red diamond mission pinpoint (`missionTarget()` / `resolvePin()`) on every outdoor minimap with short labels, HUD slip hint, automatic door/trailhead/bus routing when the objective is indoors or on another map, and a softer cyan secondary dot for active scent clues.
+- **Dad & Kang Day 4 Mission Clarity**: Added explicit Day 4 morning card and HUD `goal()` text pointing to Dad & Kang outside Max's house, kept them waiting in the yard until the bicycle chain repair finishes, and pinned `Dad & Kang` directly on the minimap.
+- **MAGGIE'S TAYLOR Happy Gift Fix & Summer Dress**: Fixed the `stare at the back` portrait regex bug in `inferExpr()` that made Rine look sad when receiving the Silk Hair Ribbon, added explicit happy/shy/surprised portrait moods, added an embroidered **Summer Dress** (`10 mao`) gift at `MAGGIE'S TAYLOR`, and added 3 joyful reaction variants each for the Dress & Ribbon (plus 2 for the Bouquet) with follow-up callbacks.
+- **66 Interactive Rine Mini-Chats**: Replaced Rine's 3-line static `RINE_LINES` pool with 66 non-repeating interactive mini-chats (6 per location across all 11 locations) featuring rotating MC reply choices, happy/shy expressions, `+1` voice, and a daily `+2` attention bonus per spot.
+
 ## [Beta v1.1.0] - 2026-12-17
 - **Companion Walk-Along & 46+ Two-Person Object Dialogues**: Invite Rine (or Ling) to walk beside you across Qinghe Village, 1986 Town shops, interiors, and all 4 nature trails. Inspecting props (school bulletin board, flagpole, bike rack, Postman Chen's mailbox, drying laundry, radio mast, shrine bell, shops, and more) switches narration into responsive two-person banter tracked in your Scent Diary.
 - **4 Multi-Day Villager Micro-Arcs**: Evolving Act I → Act III neighborhood stories for the Stray Calico Cat (earning trust to napping on Rine's stoop), Uncle Zhao's Static Radio, Xiao Yu's Creek Treasures (lucky 7-skip stone), and Grandma Su's Drying Herbs (dried osmanthus sachet), complete with a dedicated `NEIGHBORHOOD STORIES & WALK-ALONGS` Scent Diary section.
